@@ -1165,10 +1165,13 @@ body.student #studentApp{display:block}
   #tab-help .hp-sec>summary::before{display:none}
   #tab-help .hp-ok,#tab-help .hp-warn,#tab-help .hp-tip,#tab-help th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body.printing header,body.printing main{display:none!important}
-  body.printing #printArea{display:block}
-  .sheet{width:210mm;height:296mm;overflow:hidden;break-after:page}
-  .sheet:last-child,.codes-print:last-child{break-after:auto}
-  .sheet svg{display:block;width:210mm;height:296mm}
+  /* Хэвлэхэд зөвхөн хуудас: мэдэгдэл, цонх, суулгах товч гэх мэт бусад бүх зүйл нуугдана (тэдгээр нь 2-р хуудас үүсгэдэг байсан) */
+  body.printing>*:not(#printArea){display:none!important}
+  html:has(body.printing),body.printing{margin:0!important;padding:0!important;background:#fff!important;height:auto!important;min-height:0!important;overflow:visible!important}
+  body.printing #printArea{display:block;margin:0;padding:0}
+  .sheet{width:210mm;height:295mm;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  .sheet:last-child,.codes-print:last-child{break-after:auto;page-break-after:auto}
+  .sheet svg{display:block;width:210mm;height:295mm}
   /* Нэг A4-т 2 / 4 хуудас: хүрээ бүрт 4 мм зай (хэвлэгч захыг хэвлэдэггүй), хайчлах тасархай зураас */
   .nup{display:grid;overflow:hidden;break-after:page}
   .nup:last-child{break-after:auto}
@@ -1177,6 +1180,8 @@ body.student #studentApp{display:block}
   .nup .cell{box-sizing:border-box;padding:4mm;overflow:hidden;outline:.2mm dashed #aaa;outline-offset:-.1mm}
   .nup .cell svg{display:block;width:100%;height:100%}
   .codes-print{color:#000;font-family:Arial,sans-serif}}
+/* A4 биш (Letter г.м. богино) цаас сонгогдсон хөтөч/принтер: хуудсыг жигд жижгэрүүлж нэг хуудсанд багтаана — уншигч өөрчлөлтгүй уншина */
+@media print and (max-height:285mm) and (orientation:portrait){.sheet{width:auto;height:274mm}.sheet svg{width:194mm;height:274mm;margin:0 auto}}
 /* PDF-ээс шалгалт үүсгэх цонх */
 .pi-dlg{width:min(1180px,96vw);max-height:94vh;border:1px solid var(--line);border-radius:18px;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35)}
 .pi-dlg::backdrop{background:rgba(10,20,16,.55)}
@@ -3074,7 +3079,8 @@ function fixCodes(c){
 db.classes.forEach(fixCodes);
 let entryCls='',editId=null,rosterCls='',entryVar=0;
 function openExam(id){const prev=state&&state.id;state=db.exams.find(e=>e.id===id)||db.exams[0];
-  if(state.id!==prev){entryCls=examCls(state)||entryCls;const s=document.getElementById("sCls");if(s)s.innerHTML="";}  // шалгалт солиход тэр шалгалтын анги сонгогдоно
+  if(state.id!==prev){entryCls=examCls(state)||entryCls;const s=document.getElementById("sCls");if(s)s.innerHTML="";
+    db.live={id:state.id,n:((db.live&&db.live.n)||0)+1};}  // шалгалт солиход тэр шалгалтын анги сонгогдоно; "одоо авч буй шалгалт"-ыг бусад төхөөрөмжид дамжуулна
   db.cur=state.id;draft=[];selId=null;filterCls='';filterVar='';editId=null;
   finalCls='';   // нэгдсэн анализ шинэ шалгалтын ангиас эхэлнэ
   matOpen='';    // шалгалт солиход материал дахин түгжигдэнэ
@@ -6254,7 +6260,7 @@ function renderOmrExam(){
   const el=$('#omrExam');if(!el)return;
   el.innerHTML=`Уншсан хуудас <b>"${esc(state.exam.title||'Нэргүй шалгалт')}"</b> шалгалтад орно `
     +`(${state.exam.questions.length} асуулт${state.exam.date?', '+esc(state.exam.date):''}). `
-    +`<span class="hint">Өөр шалгалт руу оруулах бол "Шалгалтын сан" хэсгээс эхлээд тэр шалгалтаа сонгоно уу.</span>`;
+    +`<span class="hint">Өөр ангийн (жишээ нь 10-р ангийн) хуудас уншуулбал тэр ангийн шалгалт руу өөрөө шилжинэ. Ижил ангийн өөр шалгалт бол "Шалгалтын сан" хэсгээс сонгоно уу.</span>`;
 }
 $('#scanVar').addEventListener('change',e=>{scanVar=+e.target.value;
   const m=$('#omrMsg');m.style.color='';m.textContent=VNAMES[scanVar]+' хувилбарын хуудсуудыг уншина.';});
@@ -8543,24 +8549,43 @@ function omrMatch(it){
 }
 /* Хуудсан дээрх анги нь сонгосон шалгалтын ангиас өөр бол — буруу шалгалт сонгогдсон байх магадлалтай */
 const gradeBad=gr=>{const g=examGrade(state);return!!(g&&+gr&&+gr!==g);};
+/* Хуудсан дээрх анги нээлттэй шалгалтынхаас өөр бол тохирох шалгалтыг олно:
+   компьютер дээр сүүлд нээсэн шалгалт → тэр ангийн хамгийн сүүлийн шалгалт → тэр түвшний хамгийн сүүлийн шалгалт */
+function scanExamFor(r){
+  const g=+r.grade;if(!g)return null;
+  const c=db.classes.find(k=>{const p=classParts(k.name);return p.grade===r.grade&&grpNorm(p.letter)===grpNorm(r.letter);});
+  const ok=e=>e&&e!==state&&examGrade(e)===g&&(e.exam.questions||[]).length>0;
+  const L=db.live&&db.exams.find(e=>e.id===db.live.id);if(ok(L))return L;
+  const all=db.exams.filter(ok).sort((a,b)=>(b.exam.date||'').localeCompare(a.exam.date||''));
+  return(c&&all.find(e=>examCls(e)===c.name))||all[0]||null;
+}
 const omrReady=it=>it.r.ok&&it.cls&&it.name&&!gradeBad(it.r.grade)&&!it.r.idAmb&&!it.r.amb.some(Boolean)&&!it.vNeed
   &&(it.r.p3idx||[]).every(i=>it.answers[i]!=='');
 /* Хуудасны хувилбар: хуудсан дээр будсан бол түүгээр, хувилбарын баганагүй хуучин хуудас бол дээрх цэснээс (scanVar) */
 const omrVar=r=>r.vb!=null&&r.vb>=0&&r.vb<vCount()?r.vb:scanVar;
 const omrVNeed=r=>vCount()>1&&!r.p3&&r.vb!=null&&(r.vb<0||r.vbAmb||r.vb>=vCount());
 async function omrAdd(files){
-  const m=$('#omrMsg'),qs=state.exam.questions,letters=sheetLetters(),auto=$('#omrAuto').checked;let k=0,autoN=0;
+  const m=$('#omrMsg'),letters=sheetLetters(),auto=$('#omrAuto').checked;let k=0,autoN=0,sw=null,lastCls='';
   for(const f of files){k++;m.style.color='';m.textContent='Уншиж байна: '+k+' / '+files.length+'...'+(autoN?' ('+autoN+' хадгалагдсан)':'');await new Promise(r=>setTimeout(r,20));
     const it={id:uid(),file:f.name,saved:false};
-    try{const im=await omrLoad(f);it.r=omrRead(im,qs,letters);}catch(e){it.r={ok:false,error:e.message};}
+    try{const im=await omrLoad(f);it.r=omrRead(im,state.exam.questions,letters);
+      /* Өөр ангийн хуудас бол тохирох шалгалт руу өөрөө шилжиж, дахин уншина */
+      if(it.r.ok&&gradeBad(it.r.grade)){const ex2=scanExamFor(it.r);
+        if(ex2){openExam(ex2.id);sw=ex2;omrItems=omrItems.filter(x=>x.ex===state.id);it.r=omrRead(im,state.exam.questions,letters);}}
+    }catch(e){it.r={ok:false,error:e.message};}
+    it.ex=state.id;
     if(it.r.ok){omrMatch(it);it.answers=it.r.answers.slice();it.v=omrVar(it.r);it.vNeed=omrVNeed(it.r);
       const dup=omrItems.find(x=>x.saved&&x.cls===it.cls&&x.name===it.name&&x.answers.join()===it.answers.join());
       if(dup){it.dup=true;}
-      else if(auto&&omrReady(it)){omrSave(it);it.auto=true;autoN++;}}
+      else if(auto&&omrReady(it)){omrSave(it);it.auto=true;autoN++;}
+      if(it.cls)lastCls=it.cls;}
     if(!it.dup)omrItems.push(it);renderOmr();}
-  save();renderRoster();renderList();
+  /* Хариултын бүртгэлд уншуулсан ангийг сонгоно */
+  if(lastCls&&db.classes.some(c=>c.name===lastCls)){entryCls=lastCls;if(!state.exam.cls)state.exam.cls=lastCls;}
+  save();renderEntry();
   const need=omrItems.filter(i=>!i.saved).length;
-  m.style.color='';m.textContent=files.length+' зураг уншлаа.'+(autoN?' '+autoN+' хуудас шууд хадгалагдлаа.':'')+(need?' '+need+' хуудсыг доор шалгаж хадгална уу.':' Бүгд хадгалагдлаа.')+(need?'':gapMsg());
+  m.style.color='';m.textContent=(sw?'«'+(sw.exam.title||'Шалгалт')+'» шалгалт автоматаар сонгогдлоо (хуудсан дээрх ангиар). ':'')+files.length+' зураг уншлаа.'+(autoN?' '+autoN+' хуудас шууд хадгалагдлаа.':'')+(need?' '+need+' хуудсыг доор шалгаж хадгална уу.':' Бүгд хадгалагдлаа.')+(need?'':gapMsg());
+  if(sw)toast('Шалгалт автоматаар сонгогдлоо: '+(sw.exam.title||'Шалгалт'));
   if(need){const f=document.querySelector('.omr-card:not(.saved)');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});}
 }
 const omrScore=it=>{const qs=state.exam.questions,e=qs.reduce((s,q,i)=>s+qEarn(qv(q,it.v),it.answers[i]),0),t=qs.reduce((s,q)=>s+(+q.points||0),0);return{e,t,p:t?e/t*100:0};};
@@ -8911,7 +8936,11 @@ function liveTick(){
     const flag=(why)=>{const fk=(id.cls+id.name||idTxt)+'|'+key;if(LS.flagged[fk])return;LS.flagged[fk]=1;
       const it={id:uid(),file:'Камер '+new Date().toLocaleTimeString(),saved:false,r:omrRead(im,qs,sheetLetters())};
       if(it.r.ok){omrMatch(it);it.answers=it.r.answers.slice();it.v=omrVar(it.r);it.vNeed=omrVNeed(it.r);omrItems.push(it);}};
-    if(gradeBad(r.grade)){liveBanner(`<big>⚠ Өөр ангийн хуудас</big>Энэ хуудас ${+r.grade}-р ангийнх, харин сонгосон шалгалт ${examGrade(state)}-р ангийнх. Хадгалсангүй. "Дуусгах" дараад зөв шалгалтаа сонгоно уу.`,"warn");return;}
+    if(gradeBad(r.grade)){const ex2=scanExamFor(r);
+      if(ex2){openExam(ex2.id);if(id.cls)entryCls=id.cls;LS.key='';LS.stable=0;LS.saved={};
+        const tb=LS.el.querySelector('.ls-top b');if(tb)tb.textContent=state.exam.title||'Шалгалт';
+        liveBanner(`<big>Шалгалт сонгогдлоо</big>Хуудсан дээрх анги (${esc(r.grade+(r.letter||''))})-аар «${esc(state.exam.title||'Шалгалт')}» шалгалт руу шилжлээ. Хуудсаа хөдөлгөөнгүй барина уу.`,'ok');return;}
+      liveBanner(`<big>⚠ Өөр ангийн хуудас</big>Энэ хуудас ${+r.grade}-р ангийнх, харин сонгосон шалгалт ${examGrade(state)}-р ангийнх. Хадгалсангүй. "Дуусгах" дараад зөв шалгалтаа сонгоно уу.`,"warn");return;}
     if(!id.name||r.idAmb){liveBanner(`<big>Сурагч танигдсангүй</big>Хуудсан дээр: ${idTxt}. Шалгах жагсаалтад нэмлээ, дараа нь гараар сонгоно.`,'warn');if(LS.stable>=3)flag();return;}
     if(nAmb){liveBanner(`<big>${esc(id.name)}</big>${nAmb} асуулт эргэлзээтэй (${r.amb.map((a,i)=>a?i+1:0).filter(Boolean).join(', ')}). Гэрэлтэй газар тэгш барина уу.`+(LS.stable>=5?' Шалгах жагсаалтад нэмлээ.':''),'warn');if(LS.stable>=5)flag();return;}
     /* Хувилбар: хуудсан дээрх дугуйгаар (будаагүй/хоёр будсан бол шалгуулна), хуучин хуудсанд цэснээс */
@@ -8929,7 +8958,7 @@ function liveTick(){
     const info=`<big>✓ ${pad2(+r.code)} ${esc(id.name)}</big>${pgN}${r1(earned)} / ${r1(total)} оноо, ${Math.round(pct)}%, ${levelOf(pct)} түвшин${vTxt}`;
     if(ex)ex.answers=ans.slice();else state.students.push({id:uid(),cls:id.cls,name:id.name,answers:ans.slice(),v:r.p3?0:vv});
     if(ex&&!r.p3)ex.v=vv;
-    LS.saved[pk]=key;LS.count++;save();
+    LS.saved[pk]=key;LS.count++;entryCls=id.cls;if(!state.exam.cls)state.exam.cls=id.cls;save();
     ccfg().queue.push({id:uid(),examId:state.id,cls:id.cls,name:id.name,answers:cloudAns(r,ans)});save();
     if(navigator.vibrate)navigator.vibrate(80);beep();
     $('#lsCount').textContent='Уншсан: '+LS.count;
@@ -10900,6 +10929,7 @@ function merge3(L,S,B){
     const inL=k in L,inS=k in S,hB=B.k[k]||null;
     const lc=(inL?h32(JSON.stringify(L[k])):null)!==hB,sc=(inS?h32(JSON.stringify(S[k])):null)!==hB;
     if(lc&&sc&&k==='classes')out[k]=mergeClasses(L[k],S[k]);
+    else if(lc&&sc&&k==='live')out[k]=((L[k]&&L[k].n)||0)>=((S[k]&&S[k].n)||0)?L[k]:S[k];
     else if(lc){if(inL)out[k]=L[k];}
     else if(sc){if(inS)out[k]=S[k];}
     else if(inL)out[k]=L[k];
@@ -10919,17 +10949,25 @@ function merge3(L,S,B){
 /* Үүлнээс ирсэн баримтыг программд тавина. Нээлттэй шалгалт, хэрэглэгчийн байрлал хэвээр. */
 function applyDoc(d){
   const keep={};LOCAL_ONLY.forEach(k=>{if(k in db)keep[k]=db[k];});
-  const cur=db.cur;
+  const cur=db.cur,myLive=db.live;
   /* хуучин хуулбар руу "буцаах" нь нөгөө төхөөрөмжийн өөрчлөлтийг дарж устгах тул түүхийг цэвэрлэнэ */
   undoStack.length=0;const ub=document.getElementById('undoBar');if(ub)ub.remove();
   db=Object.assign({},clone(d||{}),keep);
   if(!db.exams||!db.exams.length){const e=blank(5);db.exams=[e];}
   db.classes=db.classes||[];db.classes.forEach(fixCodes);
-  const id=db.exams.some(e=>e.id===cur)?cur:db.exams[0].id;
+  let id=db.exams.some(e=>e.id===cur)?cur:db.exams[0].id;
+  /* Утсан дээр: компьютер дээр шинээр нээсэн шалгалт (анги нь хамт) руу өөрөө шилжинэ —
+     хуудас уншуулахад зөв шалгалт сонгогдсон байна. Камер нээлттэй үед солихгүй. */
+  const L=db.live,sw=!!(L&&L.id!==id&&(L.n||0)>((myLive&&myLive.n)||0)&&followLive()&&db.exams.some(e=>e.id===L.id));
+  if(sw)id=L.id;
   state=db.exams.find(e=>e.id===id);db.cur=id;
+  if(sw){entryCls=examCls(state)||entryCls;draft=[];editId=null;const s=document.getElementById('sCls');if(s)s.innerHTML='';}
   mem=db;try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}
   refreshAll();
+  if(sw)toast('💻 Компьютер дээр нээсэн шалгалт сонгогдлоо: '+(state.exam.title||'Шалгалт')+(entryCls?' ('+entryCls+')':''));
 }
+/* Нөгөө төхөөрөмж дээр нээсэн шалгалтыг дагах эсэх: утас, таблет дээр (хуруугаар удирддаг) дагана */
+const followLive=()=>!LS&&!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 function syncSave(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(
   {uid:AUTH.sess&&AUTH.sess.user.id,rev:SYNC.rev,base:SYNC.base,dirty:SYNC.dirty}));}catch(e){}}
 function syncLoad(){try{return JSON.parse(localStorage.getItem(SYNC_KEY)||'null');}catch(e){return null;}}
