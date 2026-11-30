@@ -486,7 +486,19 @@ td input,td select{min-width:70px}
 .ex-del{border:0;background:transparent;font:inherit;font-size:1rem;width:34px;height:34px;border-radius:8px;cursor:pointer;opacity:.6;padding:0}
 .ex-row:hover .ex-del,.ex-del:focus-visible{opacity:1}
 .ex-del:hover{background:var(--stain-soft);opacity:1}
-.del-dlg{width:min(560px,calc(100vw - 32px));border:1px solid var(--line);border-radius:18px;padding:20px 22px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.ex-act{display:flex;gap:4px;justify-content:flex-end}
+.ex-edit{border:0;background:transparent;font:inherit;font-size:1rem;width:34px;height:34px;border-radius:8px;cursor:pointer;opacity:.6;padding:0}
+.ex-row:hover .ex-edit,.ex-edit:focus-visible{opacity:1}
+.ex-edit:hover{background:var(--leaf-soft);opacity:1}
+.ex-dutuu{display:inline-block;background:#FFF1C2;color:#7A5200;border:1px solid #F2C94C;border-radius:6px;padding:0 6px;font-weight:700}
+.ex-ok{color:var(--leaf)}
+.ok-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.ok-bar.need{background:#FFF8E1;border-color:#F2C94C}
+.ok-bar .btn{margin:0}
+.ok-dlg label{display:block;font-weight:600;margin:10px 0 4px}
+.ok-dlg input,.ok-dlg select{width:100%}
+@media (prefers-color-scheme:dark){.ok-bar.need{background:rgba(242,201,76,.12)}.ex-dutuu{background:rgba(242,201,76,.18);color:#F2C94C}}
+.del-dlg{width:min(560px,calc(100vw - 32px));border:1px solid var(--line);border-radius:18px;padding:20px 22px;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.3)}
 .del-dlg::backdrop{background:rgba(16,26,22,.45)}
 .fix-dlg{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:16px 18px}
 .fix-dlg table{width:100%;border-collapse:collapse;font-size:.92rem}
@@ -504,7 +516,7 @@ td input,td select{min-width:70px}
 .del-opt.keep:hover,.del-opt.keep:focus-visible{box-shadow:0 0 0 3px rgba(4,120,87,.25)}
 .del-opt.all:hover,.del-opt.all:focus-visible{border-color:var(--stain);background:var(--stain-soft)}
 .ex-warn{color:var(--iodine)}
-.ex-row{display:grid;grid-template-columns:92px minmax(0,1fr) 128px 112px 34px;gap:14px;align-items:center;width:100%;text-align:left;
+.ex-row{display:grid;grid-template-columns:92px minmax(0,1fr) 128px 112px 72px;gap:14px;align-items:center;width:100%;text-align:left;
   border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 16px;font:inherit;color:var(--ink);cursor:pointer;border-radius:0}
 .ex-row:last-child{border-bottom:0}
 .ex-row:hover{background:var(--bg)}
@@ -532,10 +544,10 @@ td input,td select{min-width:70px}
 .vana-tile.g b{color:var(--leaf)}.vana-tile.m b{color:var(--iodine)}.vana-tile.b b{color:var(--stain)}
 .vana-sum{margin:0;padding-left:20px;line-height:1.7}.vana-sum li{margin:4px 0}
 @media(max-width:660px){
-  .ex-row{grid-template-columns:auto minmax(0,1fr) auto 34px;gap:4px 10px;padding:10px 12px}
-  .ex-t{grid-column:1/-1;grid-row:2}
-  .ex-d{grid-column:2;grid-row:1;justify-self:end}.ex-n{grid-column:3;grid-row:1}
-  .ex-del{grid-column:4;grid-row:1;opacity:.6}
+  .ex-row{grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 10px;padding:10px 12px}
+  .ex-t{grid-column:1/4;grid-row:2}
+  .ex-d{grid-column:2;grid-row:1;justify-self:end}.ex-n{grid-column:3/5;grid-row:1;justify-self:end}
+  .ex-act{grid-column:4;grid-row:2}.ex-del,.ex-edit{opacity:.6}
   .ex-tools input{max-width:none}
 }
 /* Шалгалтын мэдээлэл: ногоон толгойтой карт, талбар бүр өнгөт тэмдэгтэй */
@@ -1374,6 +1386,7 @@ body.student #studentApp{display:block}
       </div>
       <div class="msg" id="qbulkMsg" role="status"></div>
     </div>
+    <div id="okBar" class="ok-bar" hidden></div>
     <section class="xi" aria-label="Шалгалтын мэдээлэл">
       <div class="xi-head">
         <span class="xi-logo" aria-hidden="true">🧬</span>
@@ -3161,6 +3174,7 @@ function lostInfo(n1,n2,n3,n4){
 const UNDO_NOTE='\n\nБуцаах товч 30 секунд гарч ирнэ. Гэхдээ хуудсаа хаавал сэргээх боломжгүй.';
 /* Шалгалтын анги: сурагчдын ангиас (хамгийн олон нь), эсвэл нэрнээс ("12 ...", "11-р анги") */
 function examGrade(e){
+  if(+e.exam.grade>=1&&+e.exam.grade<=12)return+e.exam.grade;   // багш "Хадгалах" цонхонд өөрөө сонгосон
   const cnt={};(e.students||[]).forEach(s=>{const g=+classParts(s.cls).grade;if(g)cnt[g]=(cnt[g]||0)+1;});
   const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(top)return+top;
   const t=String(e.exam.title||'');
@@ -3202,7 +3216,7 @@ function renderExams(){
     if(seenK[k])dupOf[e.id]=true;else seenK[k]=1;});
   box.innerHTML=list.length?list.map(e=>{const g=examGrade(e),n=e.students.length,cur=e.id===state.id;
     const cls=[...new Set(e.students.map(s=>s.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'mn',{numeric:true}));
-    const sub=[cur?'<b class="ex-cur">● Нээлттэй</b>':'',dupOf[e.id]?'<b class="ex-warn">⚠ Давхардсан</b>':'',!n?'<span class="ex-warn">Хариултгүй</span>':'',
+    const sub=[cur?'<b class="ex-cur">● Нээлттэй</b>':'',examNeedsOk(e)?'<b class="ex-dutuu">Дутуу</b>':e.exam.ok?'<span class="ex-ok">✓ Хадгалсан</span>':'',dupOf[e.id]?'<b class="ex-warn">⚠ Давхардсан</b>':'',!n?'<span class="ex-warn">Хариултгүй</span>':'',
       e.exam.online?'📱 Цахим':'',e.exam.matGone&&!hasMaterial(e)?'📊 Зөвхөн дүн':'',cls.length?esc(cls.slice(0,6).join(', ')+(cls.length>6?'…':'')):'',
       e.exam.questions?e.exam.questions.length+' асуулт':''].filter(Boolean).join(' · ');
     return`<div class="ex-row${cur?' on':''}${n?'':' ex-empty'}" role="option" tabindex="0" aria-selected="${cur}" data-id="${e.id}">
@@ -3210,10 +3224,61 @@ function renderExams(){
       <span class="ex-t"><span>${esc(examName(e))}</span><small>${sub}</small></span>
       <span class="ex-d">📅 ${esc(e.exam.date||'огноогүй')}</span>
       <span class="ex-n">👥 ${n} сурагч</span>
-      <button type="button" class="ex-del" data-del="${e.id}" title="Энэ шалгалтыг устгах" aria-label="${esc(examName(e))} шалгалтыг устгах">🗑</button></div>`;}).join('')
+      <span class="ex-act"><button type="button" class="ex-edit" data-edit="${e.id}" title="Шалгалтын нэр, анги засах" aria-label="${esc(examName(e))} шалгалтын нэр, анги засах">✏️</button><button type="button" class="ex-del" data-del="${e.id}" title="Энэ шалгалтыг устгах" aria-label="${esc(examName(e))} шалгалтыг устгах">🗑</button></span></div>`;}).join('')
     :`<p class="ex-none">${q?'"'+esc($('#exFind').value)+'" нэртэй шалгалт олдсонгүй.':'Энэ ангид шалгалт алга.'}</p>`;
   $('#curTitle').textContent=state.exam.title?'📄 '+examLabel(state):'';
   $('#curTitle').title=state.exam.title?'Одоо нээлттэй шалгалт':'';
+}
+/* ---------- Шалгалтыг хадгалах: нэр, ангийг багш өөрөө баталгаажуулна ----------
+   Өгөгдөл ард нь үргэлж өөрөө хадгалагддаг. "Хадгалах" нь шалгалтыг түгжихгүй — зөвхөн нэр, анги зөв гэж
+   тэмдэглэнэ (exam.ok, exam.grade). Хариулт ороогүй, хадгалаагүй шинэ шалгалт "Дутуу" гэж харагдаж,
+   Хариултын хуудас, Цахим шалгалт, Хариултын бүртгэл, Анализ руу ороход асуух цонх гарна. */
+var OK_LATER=new Set(),OK_ON=false;   // "Дараа хадгалах" — энэ удаад дахин асуухгүй
+function examNeedsOk(e){return!!e&&!e.exam.ok&&!(e.students||[]).length;}
+function renderOkBar(){
+  const b=document.getElementById('okBar');if(!b)return;const e=state,g=examGrade(e),need=examNeedsOk(e);
+  b.hidden=false;b.classList.toggle('need',need);
+  b.innerHTML=need
+    ?`<span>⚠ <b>Шалгалт хадгалагдаагүй байна.</b> Нэр, ангийг шалгаад хадгална уу.</span><button type="button" class="btn" id="okBarBtn">💾 Хадгалах</button>`
+    :e.exam.ok?`<span class="ex-ok"><b>✓ Хадгалсан</b> · ${g?g+'-р анги':'анги сонгоогүй'}</span><button type="button" class="btn ghost" id="okBarBtn">✏️ Засах</button>`
+    :`<span>${g?g+'-р анги':'Анги тодорхойгүй'}</span><button type="button" class="btn ghost" id="okBarBtn">✏️ Нэр, анги засах</button>`;
+  $('#okBarBtn').onclick=()=>okDlg(state,'edit',!need);
+}
+function okAsk(where){
+  if(!OK_ON||!$('#lock').hidden||!examNeedsOk(state)||OK_LATER.has(state.id)||document.querySelector('dialog[open]'))return;
+  okDlg(state,where,false);
+}
+function okDlg(e,where,edit){
+  let d=document.getElementById('okDlg');
+  if(!d){d=document.createElement('dialog');d.id='okDlg';d.className='del-dlg ok-dlg';d.setAttribute('aria-labelledby','okTitle');document.body.appendChild(d);}
+  const g0=examGrade(e),n=(e.students||[]).length,scanRisk=where==='s-sheet'||where==='entry';
+  d.innerHTML=`<form novalidate>
+    <h2 id="okTitle" style="margin-top:0">${edit?'✏️ Шалгалтын нэр, анги':'💾 Шалгалтаа хадгалах уу?'}</h2>
+    <p class="hint" style="margin:0 0 4px">${edit?'Нэр, ангийг засаад «Хадгалах» дарна уу. Асуулт, хариултыг хүссэн үедээ засаж болно.'
+      :'Шалгалтын нэр, ангийг шалгаад «Хадгалах» дарна уу. Утсаар уншуулахад зөв шалгалт өөрөө сонгогдох нь энэ ангиас хамаарна.'}</p>
+    <label for="okName">Шалгалтын нэр</label><input id="okName" value="${esc(e.exam.title||'')}" placeholder="Жишээ нь: Биологи — явцын сорил 1" autocomplete="off">
+    <label for="okGrade">Анги</label><select id="okGrade"><option value="">— Сонгоно уу —</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${i+1===g0?' selected':''}>${i+1}-р анги</option>`).join('')}</select>
+    ${scanRisk&&!edit?'<p class="hint" style="margin:8px 0 0">Хариултын хуудас хэвлэх, уншуулахад анги хамгийн чухал.</p>':''}
+    <div class="btns"><button class="btn" type="submit">✓ Хадгалах</button><button class="btn ghost" type="button" data-x>${edit?'Болих':'Дараа хадгалах'}</button>${edit&&e.exam.ok?'<button class="btn ghost" type="button" data-undo>Дутуу болгох</button>':''}</div>
+    <div class="msg" id="okMsg" role="status" style="color:var(--stain)"></div></form>`;
+  const f=d.querySelector('form'),m=d.querySelector('#okMsg');
+  const later=()=>{d.close();if(edit)return;OK_LATER.add(e.id);
+    toast(scanRisk&&!g0?'⚠ Анги сонгоогүй тул уншуулахад шалгалт буруу сонгогдож болзошгүй. «Миний шалгалтууд»-аас ✏️ дарж хадгална уу.'
+      :'Шалгалт «Дутуу» хэвээр. Дараа «Миний шалгалтууд»-аас ✏️ дарж хадгална уу.');};
+  d.querySelector('[data-x]').onclick=later;
+  d.oncancel=ev=>{ev.preventDefault();later();};
+  const u=d.querySelector('[data-undo]');if(u)u.onclick=()=>{e.exam.ok=0;d.close();save();refreshAll();toast('Шалгалт «Дутуу» боллоо.');};
+  f.onsubmit=ev=>{ev.preventDefault();
+    const name=d.querySelector('#okName').value.replace(/\s+/g,' ').trim(),g=+d.querySelector('#okGrade').value;
+    if(!name){m.textContent='Шалгалтын нэрийг бичнэ үү.';d.querySelector('#okName').focus();return;}
+    if(!g){m.textContent='Ангийг сонгоно уу.';d.querySelector('#okGrade').focus();return;}
+    if(n&&g0&&g!==g0&&!confirm('Энэ шалгалтад '+n+' сурагчийн хариулт байна. Ангийг '+g0+'-р ангиас '+g+'-р анги болгож солих уу?'))return;
+    e.exam.title=name;e.exam.grade=g;e.exam.ok=1;
+    if(e.exam.cls&&clsGrade(e.exam.cls)&&clsGrade(e.exam.cls)!==g)e.exam.cls='';   // өөр түвшний анги сонгогдсон байвал цэвэрлэнэ
+    if(e===state&&entryCls&&clsGrade(entryCls)&&clsGrade(entryCls)!==g)entryCls=examCls(state);
+    OK_LATER.delete(e.id);d.close();save();refreshAll();
+    toast('✓ «'+name+'» хадгалагдлаа ('+g+'-р анги).');};
+  d.showModal();setTimeout(()=>{const i=d.querySelector(edit?'#okName':g0&&e.exam.title?'button[type=submit]':e.exam.title?'#okGrade':'#okName');if(i)i.focus();},30);
 }
 let draft=[], filterCls='', filterVar='', selId=null, VR=[];
 /* Анализын хувилбарын шүүлтүүр: '' = бүгд, '0' = зөвхөн А, '1' = зөвхөн Б ... */
@@ -3230,6 +3295,7 @@ function go(tab){
   if(tab==='final')renderFinal();
   if(tab==='vocab')renderVocab();
   if(tab==='setup')renderCloud();
+  if(tab==='entry'||tab==='analysis')setTimeout(()=>okAsk(tab),250);   // хадгалаагүй шинэ шалгалт бол асууна
   window.scrollTo(0,0);
   document.body.classList.remove('sc');
   if(window.secMark)setTimeout(window.secMark,0);
@@ -3243,7 +3309,7 @@ document.addEventListener('click',e=>{
 function renderSetup(){
   $('#title').value=state.exam.title;
   $('#edate').value=state.exam.date||'';
-  renderExams();renderRosterSetup();renderSheetPanel();renderVariants();impRender();if(typeof renderCloud==='function'&&$('#cApi'))renderCloud();
+  renderExams();renderOkBar();renderRosterSetup();renderSheetPanel();renderVariants();impRender();if(typeof renderCloud==='function'&&$('#cApi'))renderCloud();
   {const so=$('#s-online');if(so&&!so.classList.contains('sec-off')&&window.oeRender)oeRender();}
   const [n1,n2,n3,n4]=partCount();
   $('#qcount').value=n1;$('#qcount2').value=n2;$('#qcount3').value=n3;$('#qcount4').value=n4;$('#optn').value=optN();
@@ -4723,6 +4789,7 @@ $('#edate').addEventListener('change',()=>setTimeout(renderSheetPanel));
 $('#edate').addEventListener('change',e=>{state.exam.date=e.target.value;save();});
 $('#exList').addEventListener('click',e=>{
   const d=e.target.closest('.ex-del');if(d){e.stopPropagation();deleteExam(d.dataset.del);return;}
+  const ed=e.target.closest('.ex-edit');if(ed){e.stopPropagation();const x=db.exams.find(k=>k.id===ed.dataset.edit);if(x)okDlg(x,'edit',true);return;}
   const b=e.target.closest('.ex-row');if(!b||b.dataset.id===state.id)return;openExam(b.dataset.id);});
 $('#exList').addEventListener('keydown',e=>{const b=e.target.closest('.ex-row');
   if(!b||e.target!==b||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();if(b.dataset.id!==state.id)openExam(b.dataset.id);});
@@ -10768,6 +10835,7 @@ function buildSecNav(box){
     if(name==='vocab'){if(window.vTabShown)vTabShown(id);
       const top=nav.parentElement.getBoundingClientRect().top+scrollY-hdrH()-8;if(scrollY>top)scrollTo(0,Math.max(0,top));return;}
     if(id==='s-online'&&window.oeRender)oeRender();
+    if(id==='s-sheet'||id==='s-online')setTimeout(()=>okAsk(id),250);
     const el=document.getElementById(id),top=(id==='s-mat'&&el?el:nav.parentElement).getBoundingClientRect().top+scrollY-hdrH()-(id==='s-mat'?snH(nav)+12:8);
     if(id==='s-mat'||scrollY>top)scrollTo(0,Math.max(0,top));
   };
@@ -10775,6 +10843,7 @@ function buildSecNav(box){
   secTab(first);
   let vfirst='v-sets';try{vfirst=localStorage.getItem('shalgalt-vocab-sec')||vfirst;}catch(x){}
   secTab(vfirst,'vocab');
+  setTimeout(()=>{OK_ON=true;},1500);   // ачааллын үеийн автомат шилжилтэд "Хадгалах" цонх гаргахгүй
 })();
 
 /* ---------- usage licence (time-limited activation codes) ---------- */
