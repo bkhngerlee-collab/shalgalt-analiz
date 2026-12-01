@@ -5094,15 +5094,19 @@ function parseQuestions(t){
 const KEY_HEAD=/^(?:зөв\s+)?(?:хариулт(?:ууд|ын\s+түлхүүр)?|түлхүүр|answers?(?:\s+key)?|key|mark\s+scheme)\s*[:\-–]?\s*/i;
 /* "1. B", "1-B", "1 ACF", мөн хаалттай "1. (D)" */
 const KEY_PAIR=/(\d{1,3})\s*[.)\-:=]?\s*\(?\s*([A-JА-ЗИКa-jа-зик]{1,5})\s*\)?(?=$|[\s,;.])/g;
+/* Түлхүүрийн доторх дэд гарчиг: "I. Тест", "II. Харгалзуулах", "III. Үнэн/худал", "2-р хэсэг" — алгасна */
+const KEY_SUB=/^(?:(?:I{1,3}|IV|V|VI)\s*[.)\-]?\s*(?:хэсэг)?|[1-6]\s*[-.]?\s*(?:р\s*)?хэсэг|(?:part|section)\s+[IVX\d]+)\s*[.:\-–]?\s*(?:[^\d\s][^\d]{0,40})?$|^(?:тест|сонгох(?:\s+даалгавар)?|харгалзуулах|үнэн\s*\/?\s*худал|true\s*(?:or|\/)\s*false|matching)\s*[:.]?$/i;
 function keyLine(s){
   const tf=piTfScan([s]);if(Object.keys(tf).length)return{tf,mc:{}};
+  /* "13. C (1b, 2d, 3a, 4c)" — хаалтан доторх харгалзуулалтын тайлбарыг хасна ("1. (D)" хэвээр) */
+  s=s.replace(/\s*\([^()]*\d\s*[a-zа-я][^()]*\)/gi,'');
   if(s.replace(KEY_PAIR,'').replace(/[\s,;.]/g,''))return null;
   const mc={};for(const m of s.matchAll(KEY_PAIR))mc[+m[1]]=m[2];
   return Object.keys(mc).length?{mc,tf:{}}:null;
 }
 function bulkKeys(t){
   const L=String(t||'').replace(/\r/g,'').split('\n'),C=L.map(cleanLine);
-  const take=(lines,cut)=>{const mc={},tf={};for(const s of lines){if(!s)continue;const r=keyLine(s);if(!r)return null;Object.assign(mc,r.mc);Object.assign(tf,r.tf);}
+  const take=(lines,cut)=>{const mc={},tf={};for(const s of lines){if(!s||KEY_SUB.test(s))continue;const r=keyLine(s);if(!r)return null;Object.assign(mc,r.mc);Object.assign(tf,r.tf);}
     return Object.keys(mc).length+Object.keys(tf).length>=2?{text:L.slice(0,cut).join('\n'),mc,tf}:null;};
   for(let i=C.length-1;i>=0;i--){const h=C[i].match(KEY_HEAD);if(!h)continue;
     const r=take([C[i].slice(h[0].length),...C.slice(i+1)],i);if(r)return r;break;}
@@ -5111,7 +5115,7 @@ function bulkKeys(t){
   return C.slice(j).filter(Boolean).length>=3?take(C.slice(j),j):null;
 }
 /* Төгсгөлийн агуулгын жагсаалт: "Агуулга" гарчиг + "1-10 Эсийн бүтэц", "11, 12, 15: Генетик" мөрүүд */
-const TOP_HEAD=/^(?:агуулга(?:ууд)?|сэдэв(?:үүд)?|topics?)\s*[:\-–]?\s*$/i;
+const TOP_HEAD=/^(?:агуулга(?:ууд|ар|ын\s+(?:хуваарь|задаргаа|жагсаалт))?|сэдэв(?:үүд)?|сэдвээр|topics?)\s*[:\-–]?\s*$/i;
 const TOP_LINE=/^((?:\d{1,3}\s*(?:-\s*\d{1,3})?\s*,\s*)*\d{1,3}\s*(?:-\s*\d{1,3})?)\s*(?:[.):\-]|-р\s+асуулт\s*[:\-]?)?\s+(\S.{1,79})$/;
 function topicNums(s){const ns=[];s.split(',').forEach(p=>{const m=p.trim().match(/^(\d{1,3})(?:\s*-\s*(\d{1,3}))?$/);if(!m)return;
   const a=+m[1],b=m[2]?+m[2]:a;for(let n=Math.min(a,b);n<=Math.max(a,b)&&n<=300;n++)ns.push(n);});return ns;}
@@ -5282,7 +5286,10 @@ function bulkImport(SRC,X){X=X||{};
     m.textContent=(m.textContent?m.textContent+' ':'')+(n?'✓ '+n+' задгай даалгаварт зөв хариултын санаа оноолоо.':'Задгай даалгаврын хариулт олдсон ч шалгалтад задгай даалгавар алга байна.');
     if(X.done)X.done(m,true);return;}
   if(KK.found&&!KK.text.replace(/\s+/g,'')&&!P3X.tasks.length){applyTailToExam(KK,m);if(X.done)X.done(m,true);return;}
-  const raw=KK.text;
+  /* "I. Тест (1–12)", "II. Харгалзуулах (13–16)" зэрэг хэсгийн гарчиг асуултын бичвэрт наалдахгүй.
+     Үнэн/худал, задгай, "… хэсэг" гарчгийг үлдээнэ — тэдгээрээр хэсгийг танина. */
+  const SEC_HEAD=/^\s*(?:I{1,3}|IV|V|VI)\s*[.)]\s*(?!.*(?:үнэн|худал|true|false|задгай|нээлттэй|хэсэг))[^\d\n]{2,50}?\s*(?:\(\s*\d{1,3}\s*[–\-—]\s*\d{1,3}\s*\))?\s*$/i;
+  const raw=KK.text.split('\n').filter(l=>!SEC_HEAD.test(l)).join('\n');
   const tbl=parseTable(raw);
   /* Автомат горимд хоёр аргаар уншаад илүү сайн таньсныг нь сонгоно.
      Хувилбаргүй үлдсэн асуулт бүр нь буруу хуваасны шинж — түүнийг хасна. */
@@ -7173,7 +7180,7 @@ function sheetSVG(opts){
   if(L.horiz)return sheetSVGM(opts,L);
   let g='';
   L.fid.forEach(([x,y])=>g+=`<rect x="${x}" y="${y}" width="${L.fs}" height="${L.fs}" fill="#000"/>`);
-  g+=denseMarkSVG();
+  g+=denseMarkSVG()+sideMarkSVG();
   /* opts.v: -1 = хувилбарыг сурагч өөрөө будна; 0..3 = тэр хувилбарын хуудас (дугуй нь урьдчилан будсан) */
   const ov=opts.v==null?-1:+opts.v;
   if(L.vb)g+=`<rect x="${VMARK.x}" y="${VMARK.y}" width="${VMARK.s}" height="${VMARK.s}" fill="#000"/>`;
@@ -7211,7 +7218,7 @@ function sheetSVG(opts){
     q.opts.forEach(o=>g+=`<circle cx="${o.x}" cy="${o.y}" r="${r}" fill="#fff" stroke="#555" stroke-width=".25"/><text x="${o.x}" y="${o.y+0.9}" font-size="2.5" fill="#b0b0b0" text-anchor="middle">${o.v}</text>`);
   });
   const P0=sheet3Layout().page0;
-  g+=tfRowsSVG(P0,r);
+  g+=P0.side?tfSideSVG(P0,r):tfRowsSVG(P0,r);
   if(P0.p3.length){
     const y0=P0.p3[0].y-7;
     g+=`<line x1="14" y1="${y0}" x2="196" y2="${y0}" stroke="#000" stroke-width=".35"/>
@@ -7268,12 +7275,34 @@ function tfItem(x,bx,y){
 }
 /* Үнэн/худал ба задгай даалгаврыг эхлээд 1-р хуудасны үлдсэн зайд багтаана
    (цаас хэмнэнэ), багтахгүйг нь л тусдаа хуудсанд гаргана. */
+/* Хажуугийн Ү/Х (2026-12): энгийн загварт тест нэг-хоёр баганад багтаж, баруун тал хоосон үлдэхэд
+   Ү/Х-ыг тэр зайд байрлуулна — тэгснээр нэмэлт хуудас гарахгүй. Ийм хуудсанд SMARK тэмдэг хэвлэгдэх тул
+   тэмдэггүй (өмнө хэвлэсэн) хуудсыг хуучин загвараар нь уншина. */
+const SMARK={x:160,y:10,s:6};
+const sideMarkSVG=()=>sheet3Layout().page0.side?`<rect x="${SMARK.x}" y="${SMARK.y}" width="${SMARK.s}" height="${SMARK.s}" fill="#000"/>`:'';
+/* Хажуугийн Ү/Х: гарчиг нь хар зурвас, мөр бүрт нэг асуулт */
+function tfSideSVG(P0,r){
+  let g='';
+  (P0.slots||[]).forEach(h=>{g+=`<rect x="${h.x}" y="${h.y}" width="84" height="5.2" fill="#000"/><text x="${h.x+2}" y="${h.y+3.8}" font-size="3.1" font-weight="700" fill="#fff">III хэсэг: үнэн / худал</text><text x="${h.x+82}" y="${h.y+3.8}" font-size="2.5" fill="#fff" text-anchor="end">Ү = үнэн, Х = худал</text>`;
+    for(let s=0;s<TF_N;s++)g+=`<text x="${h.x+(TFX[s*2]+TFX[s*2+1])/2}" y="${h.y+8.4}" font-size="2.6" fill="#666" text-anchor="middle">${s+1}</text>`;});
+  P0.tf.forEach(row=>row.items.forEach(it=>{g+=`<text x="${it.x+7.5}" y="${it.y+1.2}" font-size="3.2" font-weight="700" text-anchor="end">${it.i+1}</text>`;
+    it.opts.forEach(o=>g+=`<circle cx="${o.x}" cy="${o.y}" r="${r}" fill="#fff" stroke="#555" stroke-width=".25"/>`
+      +`<text x="${o.x}" y="${o.y+0.9}" font-size="2.3" fill="#b0b0b0" text-anchor="middle">${o.v}</text>`);}));
+  return g;
+}
+let SHEET_SOVR=null;   // уншиж байх үед: хуудсан дээрх SMARK-аас тогтоосон загвар
 function sheet3Layout(){
+  const L=sheetLayout(state.exam.questions,sheetLetters());
+  if(L.horiz||SHEET_SOVR===false)return sheet3Base(L,false);
+  if(SHEET_SOVR===true)return sheet3Base(L,true);
+  const a=sheet3Base(L,false);if(!a.extra.length)return a;
+  const b=sheet3Base(L,true);return b.page0.side&&b.extra.length<a.extra.length?b:a;
+}
+function sheet3Base(L,side){
   const qs=state.exam.questions,tf=[],p3=[];
   qs.forEach((q,i)=>{if(isP4(q))tf.push({q,i});else if(isP3(q))p3.push({q,i});});
   const page0={tf:[],p3:[],tfTop:0},extra=[];
   if(!tf.length&&!p3.length)return{page0,extra};
-  const L=sheetLayout(qs,sheetLetters());
   const BANDS=[[78,142],[150,P3BOT]];
   let target=page0,band=-1,y=L.bottom+9,end=P3BOT;
   const nextRegion=()=>{
@@ -7281,12 +7310,20 @@ function sheet3Layout(){
     else{target={tf:[],p3:[],tfTop:0};extra.push(target);band=0;}
     y=BANDS[band][0];end=BANDS[band][1];};
   /* Шахуу загвар: Ү/Х-ыг 1-р хуудасны баганын үлдсэн зайд (нэг мөрөнд нэг асуулт) */
-  let rest=tf;
-  if(L.horiz){rest=tf.slice();page0.slots=[];
-    for(const s of (L.tfSlots||[])){let yy=s.y0,hdr=null;
+  let rest=tf,slots=L.horiz?(L.tfSlots||[]):[];
+  if(side&&!L.horiz){
+    /* Тестийн баганын баруун талын хоосон зай: II хэсэг байвал түүний гарчиг хүртэл, үгүй бол хуудасны доод хүртэл */
+    const xr=L.q.length?Math.max(...L.q.map(q=>q.opts[q.opts.length-1].x))+L.r+5:16,y1=L.q2.length?L.y2-3:P3BOT;
+    for(let x=xr;x+84<=196;x+=88)slots.push({x,y0:147,y1});}
+  if(slots.length){rest=tf.slice();page0.slots=[];
+    for(const s of slots){let yy=s.y0,hdr=null;
       while(rest.length&&yy+(hdr?0:TFHEAD+2.5)+TFH<=s.y1){if(!hdr){hdr={x:s.x,y:yy};page0.slots.push(hdr);yy+=TFHEAD+2.5;}
         const x=rest.shift();page0.tf.push({y:yy,items:[tfItem(x,s.x,yy)]});yy+=TFH;}}
-    if(page0.tf.length)page0.tfTop=page0.slots[0].y;}
+    if(page0.tf.length)page0.tfTop=page0.slots[0].y;
+    if(!L.horiz){if(!page0.tf.length)return{page0,extra};   // хажууд зай алга — энэ хувилбар хэрэггүй
+      page0.side=true;
+      /* Хажуу дүүрсэн бол үлдсэн Ү/Х нэмэлт хуудсанд; задгай даалгавар хоёулангийнх нь доор */
+      const used=Math.max(...page0.tf.map(r=>r.y));y=rest.length?P3BOT:Math.max(L.bottom,used)+9;}}
   const rows=[];for(let k=0;k<rest.length;k+=2)rows.push(rest.slice(k,k+2));
   rows.forEach(r=>{
     let need=TFH+(target.tf.length?0:TFHEAD),g=0;
@@ -7338,7 +7375,7 @@ function sheet3SVG(page,pno,total,opts){
   L.fid.forEach(([x,y])=>g+=`<rect x="${x}" y="${y}" width="${L.fs}" height="${L.fs}" fill="#000"/>`);
   for(let k=0;k<Math.min(P3MARK.max,pno);k++)
     g+=`<rect x="${p3MarkX(k)}" y="${P3MARK.y}" width="${P3MARK.s}" height="${P3MARK.s}" fill="#000"/>`;
-  g+=denseMarkSVG();
+  g+=denseMarkSVG()+sideMarkSVG();
   g+=`<text x="22" y="17" font-size="5.5" font-weight="700">${page.tf.length&&!page.p3.length?'Үнэн / худал':'Үргэлжлэл'}</text>
     <text x="188" y="17" font-size="3.2" text-anchor="end">${esc(state.exam.date||'')}</text>
     <text x="22" y="25" font-size="3.8">${esc(state.exam.title||'Шалгалт')} — ${pno+1} / ${total+1} хуудас</text>
@@ -8520,7 +8557,10 @@ function omrRead(im,qs,letters,opt){opt=opt||{};
     var hasVB=vref-vink>45;
     /* Шахуу загварын тэмдэг (MMARK) */
     const mref=av(MMARK.x+MMARK.s+3,MMARK.y,MMARK.x+MMARK.s+11,MMARK.y+MMARK.s),mink=av(MMARK.x+1.5,MMARK.y+1.5,MMARK.x+MMARK.s-1.5,MMARK.y+MMARK.s-1.5);
-    SHEET_MOVR=mref-mink>45;}
+    SHEET_MOVR=mref-mink>45;
+    /* Хажуугийн Ү/Х-тай хуудасны тэмдэг (SMARK) */
+    const sref=av(SMARK.x+SMARK.s+3,SMARK.y,SMARK.x+SMARK.s+11,SMARK.y+SMARK.s),sink=av(SMARK.x+1.5,SMARK.y+1.5,SMARK.x+SMARK.s-1.5,SMARK.y+SMARK.s-1.5);
+    SHEET_SOVR=sref-sink>45;}
   try{
   const map=best.map,L=sheetLayout(qs,letters);
   const score=(cx,cy)=>{
@@ -8606,7 +8646,7 @@ function omrRead(im,qs,letters,opt){opt=opt||{};
   res.idCrop=pno?crop(14,29,196,34+5*7.2+4):L.horiz?crop(L.idBox[0],L.idBox[1]-1,L.idBox[2],L.idBox[3]+1)
     :crop(16,48,(L.vb&&hasVB?L.vb[0].x+9:L.code[L.code.length-1].x+7),L.top+9*L.dy+8);
   res.preview=cv.toDataURL('image/jpeg',.8);return res;
-  }finally{SHEET_OVR=null;SHEET_MOVR=null;}
+  }finally{SHEET_OVR=null;SHEET_MOVR=null;SHEET_SOVR=null;}
 }
 let omrItems=[];
 function omrMatch(it){
