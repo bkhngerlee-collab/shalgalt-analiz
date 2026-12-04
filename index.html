@@ -8826,7 +8826,7 @@ function omrSave(it){
   const ex=state.students.find(x=>x.cls===it.cls&&x.name===it.name);
   const n=state.exam.questions.length;
   const ans=mergeAns(it.r,it.r.p3?it.answers:toCanon(it.v||0,it.answers),ex,n);
-  if(ex){ex.answers=ans;if(!it.r.p3)ex.v=it.v||0;}
+  if(ex){ex.answers=ans;if(!it.r.p3)ex.v=it.v||0;if(!ex.src)ex.src='scan';}
   else state.students.push({id:uid(),cls:it.cls,name:it.name,answers:ans,v:it.r.p3?0:(it.v||0),src:'scan'});
   it.saved=true;
   if(vcfg().api&&vcfg().key){ccfg().queue.push({id:uid(),examId:state.id,cls:it.cls,name:it.name,answers:cloudAns(it.r,ans)});setTimeout(cloudPoll,300);}
@@ -8921,7 +8921,7 @@ function applyScans(list){
     const st=ex.students.find(x=>x.cls===sc.cls&&x.name===sc.name),old=(st&&st.answers)||[];
     /* null = "энэ хуудсан дээр байгаагүй" — хуучин хариултыг нь хэвээр үлдээнэ */
     const a=[];for(let i=0;i<L;i++){const v=raw[i];a.push(v==null?(old[i]||''):String(v));}
-    if(st)st.answers=a;else ex.students.push({id:uid(),cls:sc.cls,name:sc.name,answers:a});
+    if(st){st.answers=a;if(!st.src)st.src='scan';}else ex.students.push({id:uid(),cls:sc.cls,name:sc.name,answers:a,src:'scan'});
     ensureRoster(sc.cls,sc.name);n++;});
   return{n,unk,other,orph};
 }
@@ -9063,7 +9063,7 @@ function liveTick(){
     const pgN=extraIdx().length?`<small>${(r.p3||0)+1}-р хуудас уншлаа${r.p3?'':(extraIdx().length?' — дараа нь 2-р хуудсыг харуул':'')}</small><br>`:'';
     const vTxt=vCount()>1&&!r.p3?` · ${esc(grpShow(VNAMES[vv]))} хувилбар`:'';
     const info=`<big>✓ ${pad2(+r.code)} ${esc(id.name)}</big>${pgN}${r1(earned)} / ${r1(total)} оноо, ${Math.round(pct)}%, ${levelOf(pct)} түвшин${vTxt}`;
-    if(ex)ex.answers=ans.slice();else state.students.push({id:uid(),cls:id.cls,name:id.name,answers:ans.slice(),v:r.p3?0:vv});
+    if(ex){ex.answers=ans.slice();if(!ex.src)ex.src='scan';}else state.students.push({id:uid(),cls:id.cls,name:id.name,answers:ans.slice(),v:r.p3?0:vv,src:'scan'});
     if(ex&&!r.p3)ex.v=vv;
     LS.saved[pk]=key;LS.count++;entryCls=id.cls;if(!state.exam.cls)state.exam.cls=id.cls;save();
     ccfg().queue.push({id:uid(),examId:state.id,cls:id.cls,name:id.name,answers:cloudAns(r,ans)});save();
