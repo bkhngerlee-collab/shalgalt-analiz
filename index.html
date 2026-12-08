@@ -3299,7 +3299,7 @@ function renderExams(){
   let mon=null;
   box.innerHTML=list.length?list.map(e=>{const g=examGrade(e),n=e.students.length,cur=e.id===state.id;
     const cls=[...new Set(e.students.map(s=>s.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'mn',{numeric:true}));
-    const sub=[cur?'<b class="ex-cur">● Нээлттэй</b>':'',examNeedsOk(e)?'<b class="ex-dutuu">Дутуу</b>':e.exam.ok?'<span class="ex-ok">✓ Бэлэн</span>':'',dupOf[e.id]?'<b class="ex-warn">⚠ Давхардсан</b>':'',
+    const sub=[cur?'<b class="ex-cur">● Нээлттэй</b>':'',examNeedsOk(e)?'<b class="ex-dutuu">Дутуу</b>':e.exam.ok?'<span class="ex-ok">✓ Хадгалсан</span>':'',dupOf[e.id]?'<b class="ex-warn">⚠ Давхардсан</b>':'',
       e.exam.online?'📱 Цахим':'',e.exam.matGone&&!hasMaterial(e)?'📊 Зөвхөн дүн':'',cls.length?esc(cls.slice(0,6).join(', ')+(cls.length>6?'…':'')):'',
       e.exam.questions?e.exam.questions.length+' асуулт':'',n?n+' сурагч':''].filter(Boolean).join(' · ');
     const m=exMonth(e.exam.date),head=m!==mon?`<div class="ex-mon" role="presentation">${esc(m)}</div>`:'';mon=m;
@@ -3324,13 +3324,8 @@ function renderExams(){
 var OK_LATER=new Set(),OK_ON=false;   // "Дараа шалгана" — энэ удаад дахин асуухгүй
 function examNeedsOk(e){return!!e&&!e.exam.ok&&!(e.students||[]).length;}
 function renderOkBar(){
-  const b=document.getElementById('okBar');if(!b)return;const e=state,g=examGrade(e),need=examNeedsOk(e);
-  b.hidden=false;b.classList.toggle('need',need);
-  b.innerHTML=need
-    ?`<span>📝 <b>Шалгалтын нэр, ангийг шалгана уу.</b> Оруулсан бүх зүйл автоматаар хадгалагдсан.</span><button type="button" class="btn" id="okBarBtn">✓ Бэлэн болгох</button>`
-    :e.exam.ok?`<span class="ex-ok"><b>✓ Бэлэн</b> · ${g?g+'-р анги':'анги сонгоогүй'}</span><button type="button" class="btn ghost" id="okBarBtn">✏️ Засах</button>`
-    :`<span>${g?g+'-р анги':'Анги тодорхойгүй'}</span><button type="button" class="btn ghost" id="okBarBtn">✏️ Нэр, анги засах</button>`;
-  $('#okBarBtn').onclick=()=>okDlg(state,'edit',!need);
+  // Шар мөрийг хассан: нэр, ангийг Хариултын хуудас / Цахим / Бүртгэл / Анализ руу ороход «💾 Хадгалах» цонхоор асууна.
+  const b=document.getElementById('okBar');if(b)b.hidden=true;
 }
 function okAsk(where){
   if(!OK_ON||!$('#lock').hidden||!examNeedsOk(state)||OK_LATER.has(state.id)||document.querySelector('dialog[open]'))return;
@@ -3341,18 +3336,18 @@ function okDlg(e,where,edit){
   if(!d){d=document.createElement('dialog');d.id='okDlg';d.className='del-dlg ok-dlg';d.setAttribute('aria-labelledby','okTitle');document.body.appendChild(d);}
   const g0=examGrade(e),n=(e.students||[]).length,scanRisk=where==='s-sheet'||where==='entry';
   d.innerHTML=`<form novalidate>
-    <h2 id="okTitle" style="margin-top:0">${edit?'✏️ Шалгалтын нэр, анги':'✓ Шалгалт бэлэн үү?'}</h2>
-    <p class="hint" style="margin:0 0 4px">${edit?'Нэр, ангийг засаад «Бэлэн болгох» дарна уу. Асуулт, хариултыг хүссэн үедээ засаж болно.'
-      :'✓ Таны оруулсан бүх зүйл автоматаар хадгалагдсан. Шалгалтын нэр, ангийг шалгаад «Бэлэн болгох» дарна уу. Утсаар уншуулахад зөв шалгалт өөрөө сонгогдох нь энэ ангиас хамаарна.'}</p>
+    <h2 id="okTitle" style="margin-top:0">${edit?'✏️ Шалгалтын нэр, анги':'💾 Шалгалтаа хадгалах уу?'}</h2>
+    <p class="hint" style="margin:0 0 4px">${edit?'Нэр, ангийг засаад «Хадгалах» дарна уу. Асуулт, хариултыг хүссэн үедээ засаж болно.'
+      :'Шалгалтын нэр, ангийг шалгаад «Хадгалах» дарна уу. Утсаар уншуулахад зөв шалгалт өөрөө сонгогдох нь энэ ангиас хамаарна.'}</p>
     <label for="okName">Шалгалтын нэр</label><input id="okName" value="${esc(e.exam.title||'')}" placeholder="Жишээ нь: Биологи — явцын сорил 1" autocomplete="off">
     <label for="okGrade">Анги</label><select id="okGrade"><option value="">— Сонгоно уу —</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${i+1===g0?' selected':''}>${i+1}-р анги</option>`).join('')}</select>
     ${scanRisk&&!edit?'<p class="hint" style="margin:8px 0 0">Хариултын хуудас хэвлэх, уншуулахад анги хамгийн чухал.</p>':''}
-    <div class="btns"><button class="btn" type="submit">✓ Бэлэн болгох</button><button class="btn ghost" type="button" data-x>${edit?'Болих':'Дараа шалгана'}</button>${edit&&e.exam.ok?'<button class="btn ghost" type="button" data-undo>Дутуу болгох</button>':''}</div>
+    <div class="btns"><button class="btn" type="submit">💾 Хадгалах</button><button class="btn ghost" type="button" data-x>${edit?'Болих':'Дараа'}</button>${edit&&e.exam.ok?'<button class="btn ghost" type="button" data-undo>Дутуу болгох</button>':''}</div>
     <div class="msg" id="okMsg" role="status" style="color:var(--stain)"></div></form>`;
   const f=d.querySelector('form'),m=d.querySelector('#okMsg');
   const later=()=>{d.close();if(edit)return;OK_LATER.add(e.id);
-    toast(scanRisk&&!g0?'⚠ Анги сонгоогүй тул уншуулахад шалгалт буруу сонгогдож болзошгүй. «Миний шалгалтууд»-аас ✏️ дарж бэлэн болгоно уу.'
-      :'Шалгалт «Дутуу» хэвээр. Дараа «Миний шалгалтууд»-аас ✏️ дарж бэлэн болгоно уу.');};
+    toast(scanRisk&&!g0?'⚠ Анги сонгоогүй тул уншуулахад шалгалт буруу сонгогдож болзошгүй. «Миний шалгалтууд»-аас ⋯ → ✏️ дарж хадгална уу.'
+      :'Шалгалт «Дутуу» хэвээр. Дараа «Миний шалгалтууд»-аас ⋯ → ✏️ дарж хадгална уу.');};
   d.querySelector('[data-x]').onclick=later;
   d.oncancel=ev=>{ev.preventDefault();later();};
   const u=d.querySelector('[data-undo]');if(u)u.onclick=()=>{e.exam.ok=0;d.close();save();refreshAll();toast('Шалгалт «Дутуу» боллоо.');};
@@ -3365,7 +3360,7 @@ function okDlg(e,where,edit){
     if(e.exam.cls&&clsGrade(e.exam.cls)&&clsGrade(e.exam.cls)!==g)e.exam.cls='';   // өөр түвшний анги сонгогдсон байвал цэвэрлэнэ
     if(e===state&&entryCls&&clsGrade(entryCls)&&clsGrade(entryCls)!==g)entryCls=examCls(state);
     OK_LATER.delete(e.id);d.close();save();refreshAll();
-    toast('✓ «'+name+'» бэлэн боллоо ('+g+'-р анги).');};
+    toast('✓ «'+name+'» хадгалагдлаа ('+g+'-р анги).');};
   d.showModal();setTimeout(()=>{const i=d.querySelector(edit?'#okName':g0&&e.exam.title?'button[type=submit]':e.exam.title?'#okGrade':'#okName');if(i)i.focus();},30);
 }
 let draft=[], filterCls='', filterVar='', selId=null, VR=[];
