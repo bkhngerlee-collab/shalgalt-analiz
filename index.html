@@ -585,7 +585,18 @@ td input,td select{min-width:70px}
 .xi-f{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;min-width:0;box-shadow:0 1px 2px rgba(16,26,22,.03)}
 .xi-f label{display:flex;align-items:center;gap:9px;margin:0 0 8px;font-weight:600;font-size:.88rem;color:var(--ink);line-height:1.25}
 .xi-f input,.xi-f select{border-radius:10px}
-.xi-span2{grid-column:span 2}
+.xi-span2{grid-column:span 2}.xi-span3{grid-column:span 3}
+@media(max-width:980px){.xi-span3{grid-column:1/-1}}
+/* Шалгалтын материалын дээд мөр: нэр, анги, шинэ шалгалт */
+.mat-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin:10px 0 12px;padding:12px 14px;border:2px solid var(--leaf);border-radius:16px;background:var(--leaf-soft)}
+.mat-head .mh-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mat-head .mh-name{flex:1 1 280px}
+.mat-head label{margin:0;font-weight:600;font-size:.85rem}
+.mat-head select{min-width:150px}
+.mat-head .btn{margin:0;white-space:nowrap}
+.mat-head .mh-st{flex-basis:100%;font-size:.82rem;color:var(--muted)}
+.mat-head .mh-st.ok{color:var(--leaf);font-weight:600}
+@media(max-width:560px){.mat-head .mh-f:not(.mh-name){flex:1 1 140px}.mat-head .btn{flex:1 1 140px}}
 .xi-ic{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;font-style:normal;font-size:.95rem;line-height:1}
 .c-blue{background:#E3EDFF}.c-green{background:#DDF3E6}.c-violet{background:#ECE6FF}.c-amber{background:#FFF0D6}
 .c-purple{background:#F1E6FB}.c-teal{background:#D9F2F2}.c-red{background:#FFE3E3}
@@ -1384,6 +1395,12 @@ body.student #studentApp{display:block}
 
   <div class="panel" id="s-mat">
     <h2>Шалгалтын материал</h2>
+    <div class="mat-head" id="matHead">
+      <div class="mh-f mh-name"><label for="title">Шалгалтын нэр</label><input id="title" placeholder="Жишээ: Биологи — явцын сорил 1" autocomplete="off"></div>
+      <div class="mh-f"><label for="matGrade">Анги</label><select id="matGrade"><option value="">— Сонгоно уу —</option></select></div>
+      <button type="button" class="btn ghost" id="matNew">＋ Шинэ шалгалт</button>
+      <span class="mh-st" id="matSt" role="status"></span>
+    </div>
     <p class="hint">Асуулт бүрийн агуулга (сэдэв), зөв хариулт, оноог оруулна. Асуултын текст, хариултын хувилбаруудыг оруулбал сурагч хариулт бөглөхдөө асуултаа харж бөглөнө. Ижил агуулгатай асуултууд анализ дээр нэгтгэгдэнэ.</p>
     <div id="matLock"></div>
     <div class="imp-hub" id="impHub">
@@ -1438,7 +1455,6 @@ body.student #studentApp{display:block}
       </div>
       <div class="msg" id="qbulkMsg" role="status"></div>
     </div>
-    <div id="okBar" class="ok-bar" hidden></div>
     <section class="xi" aria-label="Шалгалтын мэдээлэл">
       <div class="xi-head">
         <span class="xi-logo" aria-hidden="true">🧬</span>
@@ -1447,14 +1463,13 @@ body.student #studentApp{display:block}
         <span class="xi-art" aria-hidden="true">🌿📚🎓</span>
       </div>
       <div class="xi-body">
-        <div class="xi-f"><label for="title"><i class="xi-ic c-blue" aria-hidden="true">🏆</i>Шалгалтын нэр</label><input id="title" placeholder="Жишээ: Биологи, 11-р анги, I улирал"></div>
         <div class="xi-f"><label for="edate"><i class="xi-ic c-green" aria-hidden="true">📅</i>Огноо</label><input id="edate" type="date"></div>
         <div class="xi-f"><label for="qcount"><i class="xi-ic c-violet" aria-hidden="true">✅</i>I хэсэг (тест): асуултын тоо</label><input id="qcount" type="number" min="1" max="60"></div>
         <div class="xi-f"><label for="optn"><i class="xi-ic c-amber" aria-hidden="true">🔤</i>I хэсэг: сонголтын тоо</label><select id="optn">
           <option value="3">3 (A–C)</option><option value="4">4 (A–D)</option><option value="5">5 (A–E)</option></select></div>
         <div class="xi-f"><label for="qcount4"><i class="xi-ic c-purple" aria-hidden="true">⚖️</i>III хэсэг: үнэн/худал (0–60)</label><input id="qcount4" type="number" min="0" max="60"></div>
         <div class="xi-f"><label for="qcount3"><i class="xi-ic c-teal" aria-hidden="true">✍️</i>IV хэсэг: задгай даалгавар (0–6)</label><input id="qcount3" type="number" min="0" max="6"></div>
-        <div class="xi-f xi-span2"><label for="vcount"><i class="xi-ic c-green" aria-hidden="true">📊</i>Шалгалтын хувилбар (А, Б…)</label><select id="vcount">
+        <div class="xi-f xi-span3"><label for="vcount"><i class="xi-ic c-green" aria-hidden="true">📊</i>Шалгалтын хувилбар (А, Б…)</label><select id="vcount">
           <option value="1">1 хувилбар</option><option value="2">2 хувилбар (А, Б)</option>
           <option value="3">3 хувилбар (А, Б, В)</option><option value="4">4 хувилбар (А, Б, В, Г)</option></select></div>
         <div class="xi-p2">
@@ -3588,7 +3603,7 @@ function rubPanelHtml(d,qs){
 
 /* ---------- setup ---------- */
 function renderSetup(){
-  $('#title').value=state.exam.title;
+  $('#title').value=state.exam.title;renderMatHead();
   $('#edate').value=state.exam.date||'';
   renderExams();renderOkBar();renderRosterSetup();renderSheetPanel();renderVariants();impRender();renderBloomBox();if(typeof renderCloud==='function'&&$('#cApi'))renderCloud();
   {const so=$('#s-online');if(so&&!so.classList.contains('sec-off')&&window.oeRender)oeRender();}
@@ -5068,8 +5083,27 @@ $('#qtable').addEventListener('paste',e=>{
   e.preventDefault();setQImg(t,f);
 });
 
-$('#title').addEventListener('input',e=>{state.exam.title=e.target.value;save();});
-$('#title').addEventListener('change',renderSheetPanel);
+$('#title').addEventListener('input',e=>{state.exam.title=e.target.value;matAutoOk();save();matStatus();});
+$('#title').addEventListener('change',()=>{renderSheetPanel();renderExams();});
+/* Материалын дээд мөр: нэр + анги бөглөгдмөгц шалгалт «✓ Хадгалсан» болно (тусдаа товч, цонхгүй) */
+function matAutoOk(){state.exam.ok=String(state.exam.title||'').trim()&&+state.exam.grade?1:0;if(state.exam.ok)OK_LATER.delete(state.id);}
+function matStatus(){const s=$('#matSt');if(!s)return;const t=String(state.exam.title||'').trim(),g=+state.exam.grade;
+  s.classList.toggle('ok',!!(t&&g));
+  s.textContent=t&&g?'✓ Хадгалсан — асуулт, хариулт бүгд автоматаар хадгалагдана.':!t&&!g?'Шалгалтын нэрийг бичээд ангиа сонгоно уу.':!t?'Шалгалтын нэрийг бичнэ үү.':'Ангиа сонгоно уу — хариултын хуудас уншуулахад хэрэгтэй.';}
+function renderMatHead(){const s=$('#matGrade');if(!s)return;
+  if(s.options.length<2)s.insertAdjacentHTML('beforeend',Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}-р анги</option>`).join(''));
+  s.value=+state.exam.grade>=1&&+state.exam.grade<=12?String(+state.exam.grade):'';matStatus();}
+$('#matGrade').addEventListener('change',e=>{const g=+e.target.value,g0=examGrade(state),n=state.students.length;
+  if(n&&g0&&g!==g0&&!confirm('Энэ шалгалтад '+n+' сурагчийн хариулт байна. Ангийг '+g0+'-р ангиас '+(g?g+'-р анги':'хоосон')+' болгож солих уу?')){renderMatHead();return;}
+  state.exam.grade=g;
+  if(g&&state.exam.cls&&clsGrade(state.exam.cls)&&clsGrade(state.exam.cls)!==g)state.exam.cls='';   // өөр түвшний анги сонгогдсон байвал цэвэрлэнэ
+  if(g&&entryCls&&clsGrade(entryCls)&&clsGrade(entryCls)!==g)entryCls=examCls(state);
+  matAutoOk();save();refreshAll();});
+function newExamGo(){addExam(blank(5));secTab('s-mat');
+  const h=$('#matHead');if(h)h.scrollIntoView({behavior:'smooth',block:'center'});
+  const t=$('#title');if(t)setTimeout(()=>t.focus({preventScroll:true}),350);
+  const m=$('#qbulkMsg');if(m){m.style.color='';m.textContent='Шинэ шалгалт үүслээ. Дээр нэр, ангиа бичээд материалаа эдгээр аргуудын аль нэгээр оруулна уу.';}}
+$('#matNew').addEventListener('click',newExamGo);
 $('#edate').addEventListener('change',()=>setTimeout(renderSheetPanel));
 $('#edate').addEventListener('change',e=>{state.exam.date=e.target.value;save();});
 $('#exList').addEventListener('click',e=>{
@@ -5125,9 +5159,7 @@ $('#exGrades').addEventListener('click',e=>{if(e.target.closest('#exSetGrades'))
   try{localStorage.setItem('shalgalt-ex-grade',exGrade);}catch(x){}renderExams();});
 $('#exFind').addEventListener('input',renderExams);
 /* Шинэ шалгалт → шууд «Шалгалтын материал» (Word, PDF, хуулах, гараар) руу */
-$('#newExam').addEventListener('click',()=>{addExam(blank(5));secTab('s-mat');
-  const h=document.getElementById('impHub')||document.getElementById('s-mat');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});
-  const m=$('#qbulkMsg');if(m){m.style.color='';m.textContent='Шинэ шалгалт үүслээ. Материалаа доорх аргуудын аль нэгээр оруулна уу — нэр, ангийг дараа нь засаж болно.';}});
+$('#newExam').addEventListener('click',newExamGo);
 /* Ижил асуулттай дахин шалгалт (мөрийн «⋯» цэснээс): асуулт хуулагдаж, хариулт хоосон шинэ шалгалт */
 function copyExam(src){
   const e=blank(1);e.exam=JSON.parse(JSON.stringify(src.exam));e.exam.title=(src.exam.title||'Шалгалт')+' (давтан)';e.exam.date=today();
