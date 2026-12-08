@@ -897,6 +897,28 @@ tr.pick{cursor:pointer} tr.pick:hover{background:var(--bg)} tr.sel{background:va
 @media (prefers-color-scheme:dark){.tfb[aria-pressed="true"]{color:#0e1a15}}
 @media (max-width:560px){.tfgrid{grid-template-columns:22px 1fr}.tfpick{grid-column:2}}
 .p3bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;font-size:.85rem;color:var(--muted)}
+/* Блумын түвшин */
+.bl-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 0 36px}
+.bl-row .bl-sel{width:auto;min-width:0;max-width:220px;padding:3px 8px;font-size:.82rem;border-radius:999px;font-weight:600}
+.bl-row .bl-sel:not([style*="background"]){color:var(--muted);border-style:dashed}
+.bl-sug{border:1px dashed var(--iodine,#b7791f);background:transparent;color:var(--ink);border-radius:999px;padding:3px 10px;font-size:.8rem;cursor:pointer}
+.bl-sug:hover{background:var(--iodine-soft,#fff4dc)}
+.bl-sug small{color:var(--muted)}
+.bl-chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.bl-box{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 10px;background:var(--surface)}
+.bl-box>summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;list-style:none}
+.bl-box>summary::-webkit-details-marker{display:none}
+.bl-box>summary::before{content:'▸';color:var(--muted)}.bl-box[open]>summary::before{content:'▾'}
+.bl-box>summary small{color:var(--muted)}
+.bl-strip{display:inline-flex;width:140px;height:10px;border-radius:5px;overflow:hidden;gap:1px;background:var(--line)}
+.bl-strip i{display:block;height:100%}
+.bl-tab td,.bl-tab th{padding:5px 8px;vertical-align:middle}
+.bl-tab input{width:64px;padding:3px 6px;text-align:right}
+.bl-verbs{font-size:.82rem;color:var(--muted)}
+.bl-ok{color:var(--leaf,#2e7d4f);font-weight:700}.bl-low{color:var(--stain,#b23b3b);font-weight:700}.bl-hi{color:var(--iodine,#b7791f);font-weight:700}
+.bl-sum td{border-top:2px solid var(--line)}
+.bl-line{margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:.88rem}
+@media(max-width:700px){.bl-row{margin-left:0}.bl-tab thead th:nth-child(2),.bl-tab td.bl-verbs,.bl-sum td:nth-child(2){display:none}}
 .p3bar span{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 8px;
   border:1.5px solid var(--line);border-radius:999px;color:var(--ink);font-size:.8rem}
 .p3bar small{flex:1 1 100%;color:var(--muted)}
@@ -1435,6 +1457,7 @@ body.student #studentApp{display:block}
       <div class="msg" id="pdfVarMsg" role="status" style="flex-basis:100%;margin:0"></div>
     </div>
     <div style="margin-top:14px">
+      <div id="bloomBox"></div>
       <div class="qtools"><button type="button" class="btn ghost" id="qOpenAll">▾ Бүх асуултын текстийг дэлгэх</button>
         <button type="button" class="btn ghost" id="qCloseAll">▴ Бүгдийг хураах</button></div>
       <div id="qtable"></div>
@@ -3305,11 +3328,121 @@ document.addEventListener('click',e=>{
   if(t)go(t.dataset.tab||t.dataset.go);
 });
 
+/* ==========================================================================
+   БЛУМЫН АНГИЛАЛ (Anderson & Krathwohl, 2001) — ТОХИРГОО
+   Түвшний нэр, өнгө, үйл үгийг өөрчлөх бол ЗӨВХӨН ЭНЭ ХЭСГИЙГ засна.
+   • id      — асуулт дээр q.bloom = id хэлбэрээр хадгалагдана. Хадгалсан өгөгдөл эвдэрхгүйн тулд id-г бүү соль.
+   • mn / en — асуултын текстээс түвшин санал болгох үгийн ЭХЛЭЛ (regex). Үгийн эхнээс таарна:
+               'нэрл' → «нэрлэ», «нэрлэнэ үү», «нэрлээрэй». Олон түвшинд таарвал ХАМГИЙН ДЭЭД нь санал болно.
+               Энэ нь зөвхөн САНАЛ — эцсийн түвшинг багш сонгоно.
+   • cw      — гарын авлага, тайлбарт харуулах Cambridge-ийн командын үгс.
+   ========================================================================== */
+const BLOOM=[
+  {id:1,name:'Санах',bg:'#F6C08F',ink:'#3a1a12',cw:'Define, State, Identify, Give',ex:'нэрлэ, тодорхойл, жагсаа, харгалзуул',
+   mn:['нэрл','тодорхойл','жагса','аль нь','юу вэ','юу гэ','хэд вэ','хэдэн','хэзээ','хаана','хэн бэ','нөхөж','нөхнө','дугуйл','зааж','заана уу','харгалзуул','ямар нэр'],
+   en:['define','state\\b','identify','give\\b','name\\b','list\\b','label','recall','which','match']},
+  {id:2,name:'Ойлгох',bg:'#F29B5E',ink:'#3a1a12',cw:'Describe, Outline',ex:'тайлбарла, ялга, ангил, жишээ гарга',
+   mn:['тайлбарл','ялга(?!р)','ангил','жишээ гарга','жишээ бич','өөрийн үгээр','тоймл','дүрсл','илэрхийл'],
+   en:['describe','outline','summari[sz]e','classify','illustrate']},
+  {id:3,name:'Хэрэглэх',bg:'#E9762F',ink:'#fff',cw:'Calculate, Predict, Sketch',ex:'тооцоол, таамагла, шийд, дараалалд оруул',
+   mn:['тооцоол','бодож','бодно уу','бодоорой','таамагл','шийд','хэмжиж','хэмжинэ үү','зурж үзүүл','дараалалд','байрлуул','хувиар илэрхийл'],
+   en:['calculate','predict','sketch','plot\\b','draw\\b','apply','use the\\b']},
+  {id:4,name:'Задлан шинжлэх',bg:'#C2522A',ink:'#fff',cw:'Explain, Compare, Determine',ex:'харьцуул, шалтгааныг ол, яагаад, хамаарлыг тайлбарла',
+   mn:['харьцуул','шалтгаа','яагаад','хамаарал','хамаарлыг','шинжл','дүгнэлт гарга','нөлөөл','юунаас','ялгаа, төстэй'],
+   en:['explain','compare','analy[sz]e','determine','deduce','interpret','contrast','why']},
+  {id:5,name:'Үнэлэх',bg:'#9B3530',ink:'#fff',cw:'Evaluate, Suggest',ex:'үнэл, зөвтгө, үндэслэ, алдааг ол',
+   mn:['үнэл','зөвтг','үндэсл','шүүмжл','нотол','дэмж','санал бол','хэр найдвартай','зөв үү','сайжруул','алдаа','аль нь илүү'],
+   en:['evaluate','suggest','justify','assess','discuss','judge','critici[sz]e','recommend']},
+  {id:6,name:'Бүтээх',bg:'#7B2532',ink:'#fff',cw:'Suggest + plan (AO3)',ex:'төлөвлө, зохион бүтээ, таамаглал дэвшүүл',
+   mn:['төлөвл','зохион бүтээ','зохиож','зохионо уу','бүтээж','бүтээнэ үү','загвар гарга','боловсруул','санаачл','таамаглал дэвшүүл'],
+   en:['design','plan\\b','devise','formulate','create','invent','suggest (?:an? )?(?:method|plan|experiment|investigation)']}
+];
+/* ---- доорх функцууд дээрх тохиргоог ашиглана; ихэвчлэн өөрчлөх шаардлагагүй ---- */
+const BLOOM_RX=BLOOM.map(b=>[...b.mn.map(s=>new RegExp('(?:^|[^0-9a-zа-яёөү])('+s+')','i')),
+  ...b.en.map(s=>new RegExp('\\b('+s+')','i'))]);
+const bloomOf=q=>{const v=+(q&&q.bloom)||0;return v>=1&&v<=BLOOM.length?v:0;};
+const bloomB=id=>BLOOM[id-1]||null;
+const bloomStyle=id=>{const b=bloomB(id);return b?`background:${b.bg};color:${b.ink};border-color:${b.bg}`:'';};
+/* Асуултын (А хувилбарын) толгой текстээс түвшин таана: олон таарвал хамгийн дээд түвшин */
+function bloomGuess(q){
+  const t=' '+String(q&&q.text||'').toLowerCase().replace(/\s+/g,' ')+' ';
+  if(t.trim().length<3)return null;
+  let best=null;
+  BLOOM.forEach((b,k)=>BLOOM_RX[k].forEach(rx=>{const m=t.match(rx);if(m&&(!best||b.id>best.lv))best={lv:b.id,w:m[1].trim()};}));
+  return best;
+}
+const bloomPlan=()=>BLOOM.map((b,k)=>Math.max(0,+((state.exam.bloomPlan||[])[k])||0));
+const bloomCount=()=>BLOOM.map(b=>state.exam.questions.filter(q=>bloomOf(q)===b.id).length);
+function bloomSugHTML(i,g){const b=bloomB(g.lv);
+  return`<button type="button" class="bl-sug" data-i="${i}" data-f="blsug" data-v="${g.lv}" title="Асуултын текстэд «${esc(g.w)}» гэсэн үг байна. Дарвал энэ түвшинг тавина.">💡 ${esc(b.name)}? <small>«${esc(g.w)}»</small></button>`;}
+function bloomRowHTML(q,i){
+  const lv=bloomOf(q),g=lv?null:bloomGuess(q);
+  return`<div class="bl-row" data-blr="${i}"><select data-i="${i}" data-f="bloom" class="bl-sel" style="${bloomStyle(lv)}" aria-label="${esc(qN(i))}-р асуултын Блумын түвшин">
+    <option value="0">Блумын түвшин —</option>${BLOOM.map(b=>`<option value="${b.id}"${b.id===lv?' selected':''}>${b.id}. ${esc(b.name)}</option>`).join('')}</select>
+    <span class="bl-sw">${g?bloomSugHTML(i,g):''}</span></div>`;
+}
+function bloomRefreshRow(i){const r=document.querySelector(`#qtable .bl-row[data-blr="${i}"]`),q=state.exam.questions[i];if(r&&q)r.outerHTML=bloomRowHTML(q,i);}
+let blTimer=0;
+function bloomSugLater(i){clearTimeout(blTimer);blTimer=setTimeout(()=>{const q=state.exam.questions[i];if(q&&!bloomOf(q))bloomRefreshRow(i);renderBloomBox();},450);}
+/* Мини өнгөт зурвас: түвшин бүрийн асуултын тоо (тавиагүй нь саарал) */
+function bloomStrip(cnt,none){const n=cnt.reduce((a,b)=>a+b,0)+none;if(!n)return'';
+  return`<span class="bl-strip" aria-hidden="true">${cnt.map((c,k)=>c?`<i style="flex:${c};background:${BLOOM[k].bg}" title="${esc(BLOOM[k].name)}: ${c}"></i>`:'').join('')}${none?`<i style="flex:${none};background:var(--line)" title="Тавиагүй: ${none}"></i>`:''}</span>`;}
+let blOpen=null;
+function renderBloomBox(){
+  const el=$('#bloomBox');if(!el)return;
+  const qs=state.exam.questions;if(!qs.length){el.innerHTML='';return;}
+  const plan=bloomPlan(),cnt=bloomCount(),none=qs.filter(q=>!bloomOf(q)).length,tag=qs.length-none;
+  const sug=qs.filter(q=>!bloomOf(q)&&bloomGuess(q)).length,pSum=plan.reduce((a,b)=>a+b,0);
+  const open=blOpen!=null?blOpen:pSum>0;
+  const st=(p,c)=>!p?(c?'<span class="bl-ok">—</span>':''):c===p?'<span class="bl-ok">✓</span>':c<p?`<span class="bl-low">⚠ ${p-c} дутуу</span>`:`<span class="bl-hi">+${c-p} илүү</span>`;
+  el.innerHTML=`<details class="bl-box"${open?' open':''}><summary><b>🎯 Блумын түвшин</b>${bloomStrip(cnt,none)}
+      <small>${tag}/${qs.length} асуултад тавьсан${pSum?` · төлөвлөгөө ${pSum}`:''}${sug?` · 💡 ${sug} санал`:''}</small></summary>
+    <p class="hint" style="margin:8px 0">Асуулт бүрийн доор түвшнийг сонгоно. <b>💡</b> санал нь асуултын үйл үгээс автоматаар гарна — зөвхөн санал, эцсийн шийдвэр багшийнх.
+      «Төлөвлөсөн» баганад түвшин бүрээс хэдэн асуулт авахаа бичвэл аль нь дутуу байгааг харуулна.</p>
+    <div class="scroll"><table class="bl-tab"><thead><tr><th>Түвшин</th><th>Жишээ үйл үг · командын үг</th><th class="num">Төлөвлөсөн</th><th class="num">Одоо</th><th>Байдал</th></tr></thead>
+      <tbody>${BLOOM.map((b,k)=>`<tr><td><span class="bl-chip" style="${bloomStyle(b.id)}">${b.id}. ${esc(b.name)}</span></td>
+        <td class="bl-verbs">${esc(b.ex)} · <i>${esc(b.cw)}</i></td>
+        <td class="num"><input type="number" min="0" max="99" data-bp="${k}" value="${plan[k]||''}" placeholder="–" aria-label="${esc(b.name)} түвшний төлөвлөсөн асуултын тоо"></td>
+        <td class="num"><b>${cnt[k]}</b></td><td>${st(plan[k],cnt[k])}</td></tr>`).join('')}
+        <tr class="bl-sum"><td><b>Нийт</b></td><td>${none?`<span class="bl-low">${none} асуултад түвшин тавиагүй</span>`:'<span class="bl-ok">Бүх асуултад тавьсан ✓</span>'}</td>
+          <td class="num"><b>${pSum||'–'}</b></td><td class="num"><b>${tag}</b></td><td>${pSum&&pSum!==qs.length?`<small>асуулт ${qs.length}</small>`:''}</td></tr></tbody></table></div>
+    <div class="btns" style="margin:8px 0 0">
+      <button type="button" class="btn ghost" id="blApply"${sug?'':' disabled'}>💡 Саналыг тавих${sug?' ('+sug+' асуулт)':''}</button>
+      <button type="button" class="btn ghost" id="blClear"${tag?'':' disabled'}>Түвшнийг арилгах</button></div>
+  </details>`;
+  const d=el.querySelector('details');d.addEventListener('toggle',()=>{blOpen=d.open;});
+}
+/* Шинжилгээ: түвшин бүрийн дундаж гүйцэтгэл (тавиагүй асуулт тооцоонд орохгүй) */
+function bloomStats(qPct){
+  const qs=state.exam.questions;
+  return BLOOM.map(b=>{const idx=qs.map((q,i)=>i).filter(i=>bloomOf(qs[i])===b.id);
+    return{b,idx,pct:idx.length?idx.reduce((a,i)=>a+qPct[i],0)/idx.length:null};});
+}
+function bloomPanelHtml(d,qs){
+  const S=bloomStats(d.qPct),have=S.filter(s=>s.idx.length),none=qs.filter(q=>!bloomOf(q)).length;
+  if(!have.length)return`<div class="panel noprint" data-sec="Блум"><h2>Блумын түвшин тус бүрийн гүйцэтгэл</h2>
+    <p class="hint" style="margin:0">Асуултуудад Блумын түвшин тавиагүй байна. «Шалгалт, материал» хэсэгт асуулт бүрийн доор түвшнийг сонговол (эсвэл 💡 саналыг тавивал) энд сурагчид аль түвшинд сул байгаа нь гарна.</p></div>`;
+  const hi=have.slice().sort((a,b)=>b.pct-a.pct)[0],lo=have.slice().sort((a,b)=>a.pct-b.pct)[0];
+  return`<div class="panel" data-sec="Блум" data-badge="${have.filter(s=>s.pct<60).length}" data-badge-title="60%-аас доош гүйцэтгэлтэй Блумын түвшин"><h2>Блумын түвшин тус бүрийн гүйцэтгэл</h2>
+    <p class="hint">Ижил түвшний асуултуудын дундаж, Санахаас Бүтээх рүү.</p>
+    ${have.map(s=>bar(s.b.id+'. '+s.b.name+' ('+s.idx.length+' асуулт: '+s.idx.map(i=>qN(i)).join(', ')+')',s.pct)).join('')}
+    ${have.length>1&&hi!==lo?`<p style="margin:8px 0 0"><span class="${lvl(lo.pct)==='bad'?'b':'m'}">Хамгийн сайн: <b>${esc(hi.b.name)}</b> (${Math.round(hi.pct)}%). Хамгийн сул: <b>${esc(lo.b.name)}</b> (${Math.round(lo.pct)}%) — энэ түвшний асуултаар нэмэлт дасгал хийлгэхийг зөвлөнө.</span></p>`:''}
+    ${none?`<p class="hint" style="margin:6px 0 0">${none} асуултад түвшин тавиагүй тул энэ тооцоонд ороогүй.</p>`:''}
+  </div>`;
+}
+/* Сурагчийн дэлгэрэнгүйд: түвшин бүрээр авсан хувь */
+function bloomStudentLine(r,qs){
+  const out=BLOOM.map(b=>{const idx=qs.map((q,i)=>i).filter(i=>bloomOf(qs[i])===b.id);if(!idx.length)return'';
+    const P=idx.reduce((a,i)=>a+(+qs[i].points||0),0),E=idx.reduce((a,i)=>a+r.earn[i],0),p=P>0?E/P*100:idx.filter(i=>r.ok[i]).length/idx.length*100;
+    return`<span class="bl-chip" style="${bloomStyle(b.id)}">${esc(b.name)} ${Math.round(p)}%</span>`;}).filter(Boolean);
+  return out.length?`<div class="bl-line">Блумын түвшнээр: ${out.join(' ')}</div>`:'';
+}
+
 /* ---------- setup ---------- */
 function renderSetup(){
   $('#title').value=state.exam.title;
   $('#edate').value=state.exam.date||'';
-  renderExams();renderOkBar();renderRosterSetup();renderSheetPanel();renderVariants();impRender();if(typeof renderCloud==='function'&&$('#cApi'))renderCloud();
+  renderExams();renderOkBar();renderRosterSetup();renderSheetPanel();renderVariants();impRender();renderBloomBox();if(typeof renderCloud==='function'&&$('#cApi'))renderCloud();
   {const so=$('#s-online');if(so&&!so.classList.contains('sec-off')&&window.oeRender)oeRender();}
   const [n1,n2,n3,n4]=partCount();
   $('#qcount').value=n1;$('#qcount2').value=n2;$('#qcount3').value=n3;$('#qcount4').value=n4;$('#optn').value=optN();
@@ -3355,6 +3488,7 @@ function qTableHTML(lk){
 function qCardHTML(base,i,v,lk){
   const q=qv(base,v),p2=isP2(base),p3=isP3(base),p4=isP4(base),o=q.opts||[],B=v>0,dv=B?` data-vr="${v}"`:'';
   const [n1,n2,n3,n4]=partCount(),multi=n2||n3||n4,N=esc(qN(i)),lab=(B?VNAMES[v]+' хувилбарын ':'')+N;
+  const bl=B?'':bloomRowHTML(base,i);   // Блумын түвшин — зөвхөн А хувилбарын картанд (бүх хувилбарт нэг)
   const head=!multi?''
     :i===0&&n1?`<div class="part-head">I хэсэг <small>${opts1().join(' ')} — нэг зөв хариулттай тест</small></div>`
     :i===n1&&n2?`<div class="part-head">II хэсэг <small>${isP2M(base)?'хүснэгт — мөр (a, b, c …) бүрт '+m2Dig()[0]+'–'+m2Dig().slice(-1)+' цифрээс нэг':opts2()[0]+'–'+opts2()[p2N()-1]+', чадвар шаардсан даалгавар'}</small></div>`
@@ -3375,6 +3509,7 @@ function qCardHTML(base,i,v,lk){
       <option value="all"${md==='all'?' selected':''}>Бүгдийг зөв</option></select>
     <input data-i="${i}" data-f="points" type="number" min="0" step="0.5" value="${esc(base.points)}" aria-label="${N}-р асуултын оноо">`}
     ${nav}</div>
+    ${bl}
     <div class="p3bar"><small>4 зөв = ${pt(4)} оноо, 3 зөв = ${pt(3)}, 2 зөв = ${pt(2)}, 1 зөв = ${pt(1)}, 0 зөв = ${pt(0)}</small></div>
     <textarea data-i="${i}"${dv} data-f="text" placeholder="Асуултын толгой. Жишээ: Эсийн тухай дараах мэдэгдлүүдийг үнэл." aria-label="${lab}-р асуултын текст">${esc(q.text||'')}</textarea>
     ${safeImg(q.img)?`<div class="qimg"><img src="${safeImg(q.img)}" alt="${lab}-р асуултын зураг">
@@ -3396,6 +3531,7 @@ function qCardHTML(base,i,v,lk){
       <option value="pts"${base.scale==='pts'?' selected':''}>Шууд оноо</option></select>
     <input data-i="${i}" data-f="points" type="number" min="1" max="10" step="1" value="${esc(p3Max(base))}" aria-label="${N}-р даалгаврын оноо">`}
     ${nav}</div>
+    ${bl}
     <div class="p3bar">Хуудсан дээр: ${steps.map(s=>`<span>${esc(s.label)}</span>`).join('')}
       <small>${base.scale==='pts'?'Та авсан оноог нь шууд будна: '+steps.map(s=>s.pts).join(', ')
         :'Оноо: '+steps.slice().reverse().map(s=>s.label+' = '+s.pts).join(', ')}</small></div>
@@ -3417,6 +3553,7 @@ function qCardHTML(base,i,v,lk){
     <input data-i="${i}"${dv} data-f="key" value="${esc(mNorm(q.key,R))}" placeholder="${D.slice(0,R).split('').reverse().join('').slice(0,R)}" aria-label="${lab}-р даалгаврын зөв хариулт (мөр бүрийн цифр)" title="Мөр бүрийн зөв цифр дараалан: 316524 эсвэл a3 b1 c6…" style="font-family:ui-monospace,Consolas,monospace;letter-spacing:.12em${mKeyDone(q)?'':';border-color:var(--stain)'}">
     <input data-i="${i}" data-f="points" type="number" min="0" step="0.5" value="${esc(base.points)}" aria-label="${N}-р даалгаврын оноо">
     ${nav}</div>
+    ${bl}
     <div class="p3bar"><small>Мөр бүрт ${D[0]}–${D[D.length-1]} цифрээс нэгийг будна. Зөв мөр бүр = ${r1((+base.points||0)/R)} оноо (${base.points||0} оноо ÷ ${R} мөр).</small></div>
     <textarea data-i="${i}"${dv} data-f="text" placeholder="Даалгаврын текст. Жишээ: Бүдүүвч зургийг ажиглаад (1–6) дугаартай хэсгүүдийг (a–f)-д тодорхойлсон үйл явцтай харгалзуул." aria-label="${lab}-р даалгаврын текст">${esc(q.text||'')}</textarea>
     <div class="qimg">${safeImg(q.img)?`<img src="${safeImg(q.img)}" alt="${lab}-р даалгаврын зураг">`:''}
@@ -3437,6 +3574,7 @@ function qCardHTML(base,i,v,lk){
   ${keyBox}
   ${`<input data-i="${i}" data-f="points" type="number" min="0" step="0.5" value="${esc(base.points)}" aria-label="${N}-р асуултын оноо">`}
   ${nav}</div>
+  ${bl}
   <details${open?' open':''}><summary>${q.text||q.img?'▾ Асуултын текст, зураг, хувилбарууд':'＋ Текст, зураг, хувилбар нэмэх'}</summary>
     <textarea data-i="${i}"${dv} data-f="text" placeholder="Асуултын текст" aria-label="${lab}-р асуултын текст">${esc(q.text||'')}</textarea>
     <div class="qimg">
@@ -6096,6 +6234,7 @@ $('#qtable').addEventListener('change',e=>{
 $('#qtable').addEventListener('input',e=>{
   const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null||f==='img')return;
   const Q=state.exam.questions[i],q=edObj(e.target);
+  if(f==='bloom'){const v=+e.target.value||0;if(v)Q.bloom=v;else delete Q.bloom;save();bloomRefreshRow(+i);renderBloomBox();return;}
   if(f==='stmt'){q.stmts=q.stmts||[];q.stmts[+e.target.dataset.j]=e.target.value;}
   else if(f==='sub'){q.subs=q.subs||[];q.subs[+e.target.dataset.j]=e.target.value;}
   else if(f==='opt'){q.opts=q.opts||[];q.opts[+e.target.dataset.k]=e.target.value;}
@@ -6111,6 +6250,32 @@ $('#qtable').addEventListener('input',e=>{
   if(f==='points'&&isP3(q)&&q.scale==='pts'){const b=e.target.closest('.qcard').querySelector('.p3bar');
     if(b)b.innerHTML='Хуудсан дээр: '+p3Steps(q).map(s=>`<span>${esc(s.label)}</span>`).join('')+'<small>Та авсан оноог нь шууд будна</small>';}
   save();
+  if(f==='text'&&!(+e.target.dataset.vr))bloomSugLater(+i);   // асуултын текст өөрчлөгдвөл Блумын саналыг шинэчилнэ
+});
+/* Блумын түвшин: 💡 санал дээр дарахад тавина */
+$('#qtable').addEventListener('click',e=>{
+  const b=e.target.closest('[data-f="blsug"]');if(!b)return;
+  const i=+b.dataset.i,q=state.exam.questions[i];if(!q)return;
+  q.bloom=+b.dataset.v;save();bloomRefreshRow(i);renderBloomBox();
+  const s=document.querySelector(`#qtable .bl-row[data-blr="${i}"] select`);if(s)s.focus();
+});
+/* Блумын төлөвлөгөө: түвшин бүрээс хэдэн асуулт авах; саналыг бөөнөөр тавих, арилгах */
+$('#bloomBox').addEventListener('input',e=>{
+  const k=e.target.dataset.bp;if(k==null)return;
+  const p=bloomPlan();p[+k]=Math.max(0,Math.min(99,parseInt(e.target.value,10)||0));
+  if(p.some(Boolean))state.exam.bloomPlan=p;else delete state.exam.bloomPlan;save();
+});
+$('#bloomBox').addEventListener('change',e=>{if(e.target.dataset.bp!=null){const y=e.target.getBoundingClientRect().top,k=e.target.dataset.bp;
+  renderBloomBox();const n=$(`#bloomBox [data-bp="${k}"]`);if(n){scrollBy(0,n.getBoundingClientRect().top-y);}}});
+$('#bloomBox').addEventListener('click',e=>{
+  const qs=state.exam.questions;
+  if(e.target.closest('#blApply')){
+    const todo=qs.map((q,i)=>[q,bloomOf(q)?null:bloomGuess(q)]).filter(x=>x[1]);if(!todo.length)return;
+    snap('Блумын түвшний санал');todo.forEach(([q,g])=>{q.bloom=g.lv;});save();renderSetup();
+    undoBar(todo.length+' асуултад Блумын түвшин тавилаа. Буруу байвал асуулт бүрийн доороос засна уу.');}
+  else if(e.target.closest('#blClear')){
+    if(!confirm('Бүх асуултын Блумын түвшнийг арилгах уу?'+UNDO_NOTE))return;
+    snap('Блумын түвшин арилгах');qs.forEach(q=>{delete q.bloom;});save();renderSetup();undoBar('Блумын түвшнийг арилгалаа.');}
 });
 /* Асуултын материал (текст, сонголт, мэдэгдэл, зураг — Б, В, Г хувилбарынх ч) — дүн бодоход хэрэггүй хэсэг.
    Зөв хариулт, агуулга, оноо, хэсэг, дугаар (1a), оноо тооцох журам үлдэнэ → анализ, дүн, тайлан хэвээр. */
@@ -6843,6 +7008,7 @@ function renderAnalysis(){
     const wt=[...new Set(wrong.map(topicOf))];
     detail=`<div class="detail"><h3>${esc(dName(sel.s.cls,sel.s.name))}${sel.s.cls?' ('+esc(sel.s.cls)+')':''}:${r1(sel.score)} / ${r1(d.total)} оноо, ${Math.round(sel.pct)}%, ${sel.lv} түвшин, ангидаа ${sel.rank}-р байр</h3>
       <div style="margin:6px 0 10px">${adviceHtml(sel.pct,wt)}</div>
+      ${bloomStudentLine(sel,qs)}
       <div class="btns noprint" style="margin:0 0 8px"><button type="button" class="btn ghost" data-fixs="${esc(sel.s.id)}">✏️ Хариулт засах${sFixed(sel.s)?" <small>(засвартай)</small>":""}</button></div>
       ${wrong.length?`<ul>${wrong.map(i=>
         `<li>${esc(qN(i))}-р асуулт (${esc(topicOf(i))}): ${sAns(sel.s,i)?'хариулсан '+esc(sAns(sel.s,i)):'хариулаагүй'}, зөв нь ${esc(qv(qs[i],sel.s.v).key)}</li>`).join('')}</ul>`
@@ -6904,6 +7070,8 @@ function renderAnalysis(){
     <p class="hint">Ижил агуулгатай асуултуудын дундаж, сайнаас сул руу эрэмбэлсэн.</p>
     ${d.topics.map(t=>bar(t.t+' ('+t.idx.length+' асуулт)',t.pct)).join('')}
   </div>
+
+  ${bloomPanelHtml(d,qs)}
 
   <div class="panel" data-sec="Түвшин"><h2>Түвшний үнэлгээ</h2>
     <p class="hint">Гүйцэтгэлийн хувиар тогтоосон түвшин бүрд хэдэн сурагч багтсан.</p>
