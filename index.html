@@ -918,6 +918,12 @@ tr.pick{cursor:pointer} tr.pick:hover{background:var(--bg)} tr.sel{background:va
 .bl-ok{color:var(--leaf,#2e7d4f);font-weight:700}.bl-low{color:var(--stain,#b23b3b);font-weight:700}.bl-hi{color:var(--iodine,#b7791f);font-weight:700}
 .bl-sum td{border-top:2px solid var(--line)}
 .bl-line{margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:.88rem}
+.rub{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--bg)}
+.rub-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:.92rem}.rub-h small{color:var(--muted)}
+.rub-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(160px,3fr) 76px 40px;gap:6px;margin-top:6px}
+.rub-row input,.rub-row select{margin:0}.rub-row .btn{margin:0;padding:0;min-width:0}
+.rubtot{font-size:.9rem;margin:4px 0 6px}.rubtot small{color:var(--muted)}
+@media(max-width:700px){.rub-row{grid-template-columns:1fr 76px 40px}.rub-row [data-rf="d"]{grid-column:1/-1;grid-row:2}}
 @media(max-width:700px){.bl-row{margin-left:0}.bl-tab thead th:nth-child(2),.bl-tab td.bl-verbs,.bl-sum td:nth-child(2){display:none}}
 .p3bar span{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 8px;
   border:1.5px solid var(--line);border-radius:999px;color:var(--ink);font-size:.8rem}
@@ -1028,6 +1034,7 @@ body.student #studentApp{display:block}
 .m2row>b{width:18px;text-align:center}
 .m2row>small{flex:1 1 160px;color:var(--muted);min-width:0}
 .m2row .opts button{width:34px;height:34px;font-size:.92rem}
+.m2row.rubrow>b{width:auto;min-width:90px;text-align:left}.m2row.rubrow{padding:4px 0;border-bottom:1px dashed var(--line)}
 /* 📥 Материал оруулах төв */
 .imp-hub{margin:12px 0 18px;padding:16px 18px;border:2px solid var(--leaf,#047857);border-radius:18px;background:linear-gradient(180deg,rgba(4,120,87,.07),rgba(4,120,87,.02))}
 .imp-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -3009,6 +3016,24 @@ function p3Steps(q){
   return TIER.map(t=>{const v=t[1]?Math.min(P,Math.max(1,Math.ceil(t[1]*P))):0;
     return{label:t[0],pts:v};});
 }
+/* Рубрик (задгай даалгавар): q.rub=[{n:'Шалгуур',d:'Бүтэн оноо авахын тулд…',m:2}]. Нийт оноо = m-ийн нийлбэр (≤10),
+   хуудсан дээр «Шууд оноо»-гоор будна — камер, дүн, анализ хуучнаараа ажиллана.
+   Сурагчийн шалгуур бүрийн оноо: s.rb[i]=[2,1,0] (гараар оруулсан үед). Дүн нь үргэлж s.answers[i] (нийт оноо); rb нь зөвхөн шалгуурын анализад. */
+const RUB_MAX=10,RUB_N=5;
+const hasRub=q=>isP3(q)&&Array.isArray(q.rub)&&q.rub.length>0;
+const rubSum=q=>q.rub.reduce((a,c)=>a+(+c.m||1),0);
+function rubFit(q){
+  if(!hasRub(q)){delete q.rub;return;}
+  q.rub=q.rub.slice(0,RUB_N).map(c=>({n:String(c.n||'').slice(0,60),d:String(c.d||'').slice(0,240),m:Math.max(1,Math.min(3,+c.m||1))}));
+  while(rubSum(q)>RUB_MAX){const c=q.rub.slice().reverse().find(x=>x.m>1);if(!c)break;c.m--;}
+  q.scale='pts';q.points=rubSum(q);
+}
+const RUB_SAMPLE=[{n:'Бүрэн',d:'Асуултын бүх хэсэгт хариулсан',m:2},{n:'Зөв',d:'Шинжлэх ухааны хувьд зөв ойлголт, нэр томьёо ашигласан',m:2},{n:'Тайлбар',d:'«Учир нь…» гэж шалтгааныг нь тайлбарласан',m:2}];
+/* Сурагчийн шалгуурын оноо — нийт оноотой таарч байвал л тооцно (дараа нь камераар нийт оноог өөрчилсөн бол хуучин задаргааг авахгүй) */
+function rubOf(s,i,q){
+  const r=s.rb&&s.rb[i];if(!Array.isArray(r)||r.length!==q.rub.length||(s.ovr&&s.ovr[i]!=null))return null;
+  const t=r.reduce((a,v)=>a+(+v||0),0);return t===parseInt(sAns(s,i),10)?r:null;
+}
 const qOpts=q=>isP2(q)?opts2():opts1();
 const keyNorm=v=>{const O=opts2();return[...new Set(String(v||'').toUpperCase().split('').map(ch=>{const k=LET10.indexOf(ch);
   const x=k>=0?OPTS10[k%10]:/[1-9]/.test(ch)?OPTS10[ch-1]:'';return O.includes(x)?x:'';}).filter(Boolean))].sort().join('');};
@@ -3118,7 +3143,7 @@ let entryCls='',editId=null,rosterCls='',entryVar=0;
 function openExam(id){const prev=state&&state.id;state=db.exams.find(e=>e.id===id)||db.exams[0];
   if(state.id!==prev){entryCls=examCls(state)||entryCls;const s=document.getElementById("sCls");if(s)s.innerHTML="";
     db.live={id:state.id,n:((db.live&&db.live.n)||0)+1};}  // шалгалт солиход тэр шалгалтын анги сонгогдоно; "одоо авч буй шалгалт"-ыг бусад төхөөрөмжид дамжуулна
-  db.cur=state.id;draft=[];selId=null;filterCls='';filterVar='';editId=null;
+  db.cur=state.id;draft=[];draftRb={};selId=null;filterCls='';filterVar='';editId=null;
   finalCls='';   // нэгдсэн анализ шинэ шалгалтын ангиас эхэлнэ
   matOpen='';    // шалгалт солиход материал дахин түгжигдэнэ
   save();renderSetup();}
@@ -3305,6 +3330,12 @@ function okDlg(e,where,edit){
   d.showModal();setTimeout(()=>{const i=d.querySelector(edit?'#okName':g0&&e.exam.title?'button[type=submit]':e.exam.title?'#okGrade':'#okName');if(i)i.focus();},30);
 }
 let draft=[], filterCls='', filterVar='', selId=null, VR=[];
+/* Рубриктэй даалгаврын шалгуурын оноо (гараар оруулах үед): draftRb[i]=[2,null,1]. Нийт оноотой таарахгүй бол тооцохгүй. */
+let draftRb={};
+function rubDraft(i,q){const r=draftRb[i];if(!Array.isArray(r)||r.length!==q.rub.length)return null;
+  return r.reduce((a,x)=>a+(x||0),0)===parseInt(draft[i],10)?r:null;}
+function rubSaveDraft(){const o={};state.exam.questions.forEach((q,i)=>{if(hasRub(q)){const r=rubDraft(i,q);if(r)o[i]=r.map(x=>x||0);}});
+  return Object.keys(o).length?o:null;}
 /* Анализын хувилбарын шүүлтүүр: '' = бүгд, '0' = зөвхөн А, '1' = зөвхөн Б ... */
 const varOn=()=>vCount()>1;
 const anaPick=list=>filterVar!==''&&varOn()?list.filter(s=>String(s.v||0)===filterVar):list;
@@ -3439,6 +3470,88 @@ function bloomStudentLine(r,qs){
   return out.length?`<div class="bl-line">Блумын түвшнээр: ${out.join(' ')}</div>`:'';
 }
 
+/* ---------- Рубрик: засварлах хайрцаг, карт хэвлэх, шинжилгээ ---------- */
+function rubBlock(i,q){
+  const R=hasRub(q)?q.rub:[],left=RUB_MAX-(R.length?rubSum(q):0);
+  return`<div class="rub">
+    <div class="rub-h"><b>📋 Рубрик</b><small>${R.length
+      ?`Шалгуур бүрээр оноо өгнө — нийт <b>${rubSum(q)}</b> оноо. Хуудсан дээр нийт оноогоо будна; шалгуур бүрийн оноог «Хариултын бүртгэл»-д дарж оруулбал анализ шалгуураар гарна.`
+      :'Шалгуур нэмбэл оноог шалгуур бүрээр (0–1–2) өгнө. Картаа даалгавартай хамт өгвөл сурагч «сайн хариулт гэж юу вэ»-г урьдчилан мэднэ.'}</small></div>
+    ${R.map((c,k)=>`<div class="rub-row">
+      <input data-rq="${i}" data-rk="${k}" data-rf="n" value="${esc(c.n)}" maxlength="60" placeholder="Шалгуур" aria-label="${k+1}-р шалгуурын нэр">
+      <input data-rq="${i}" data-rk="${k}" data-rf="d" value="${esc(c.d)}" maxlength="240" placeholder="Бүтэн оноо авахын тулд юу хийх вэ" aria-label="${k+1}-р шалгуурын тайлбар">
+      <select data-rq="${i}" data-rk="${k}" data-rf="m" aria-label="${k+1}-р шалгуурын оноо">${[1,2,3].map(m=>`<option value="${m}"${m===c.m?' selected':''}${m-c.m>left?' disabled':''}>0–${m}</option>`).join('')}</select>
+      <button type="button" class="btn ghost" data-rq="${i}" data-rk="${k}" data-ract="del" title="Шалгуурыг хасах" aria-label="${k+1}-р шалгуурыг хасах">✕</button></div>`).join('')}
+    <div class="btns" style="margin:8px 0 0">
+      ${!R.length?`<button type="button" class="btn ghost" data-rq="${i}" data-ract="sample">⚡ Жишээ: Бүрэн · Зөв · Тайлбар</button>`:''}
+      ${R.length<RUB_N&&left>=1?`<button type="button" class="btn ghost" data-rq="${i}" data-ract="add">＋ Шалгуур нэмэх</button>`:''}
+      ${R.length?`<button type="button" class="btn ghost" data-ract="print">🖨 Рубрик карт хэвлэх</button>
+        <button type="button" class="btn ghost" data-rq="${i}" data-ract="clear">Рубрикийг арилгах</button>`:''}</div>
+  </div>`;
+}
+/* Рубрик өөрчлөх: оноо (эсвэл Шатлал → Шууд оноо) өөрчлөгдөх бөгөөд сурагчид орсон бол асууна. Буцаах (undo) боломжтой. */
+function rubEdit(i,fn,label){
+  const q=state.exam.questions[i];if(!q||!isP3(q))return false;
+  if(matGuard())return false;
+  const t=JSON.parse(JSON.stringify(q));fn(t);rubFit(t);
+  const P0=p3Max(q),P1=p3Max(t),sc=(q.scale==='pts')!==(t.scale==='pts');
+  if(state.students.length&&(P0!==P1||sc)&&!confirm('⚠ Энэ даалгаврын оноо '+(sc?'«Шатлал»-аас «Рубрик» болж, ':'')+P0+' → '+P1+' оноо болно. '
+    +'Сурагчдын энэ даалгаврын оноог дахин шалгана уу.'+UNDO_NOTE+'\n\nҮргэлжлүүлэх үү?'))return false;
+  snap(label);fn(q);rubFit(q);save();renderSetup();renderSheetPanel();return true;
+}
+$('#qtable').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ract]');if(!b)return;
+  const a=b.dataset.ract,i=+b.dataset.rq,k=+b.dataset.rk;
+  if(a==='print'){rubPrint();return;}
+  if(a==='sample')rubEdit(i,q=>{q.rub=RUB_SAMPLE.map(c=>Object.assign({},c));},'Рубрик нэмэх');
+  else if(a==='add')rubEdit(i,q=>{const L=RUB_MAX-(hasRub(q)?rubSum(q):0);q.rub=(q.rub||[]).concat({n:'',d:'',m:Math.min(2,L)});},'Шалгуур нэмэх');
+  else if(a==='del')rubEdit(i,q=>{q.rub.splice(k,1);},'Шалгуур хасах');
+  else if(a==='clear'){if(matGuard()||!confirm('Энэ даалгаврын рубрикийг арилгах уу? Нийт оноо нь хэвээр үлдэнэ.'+UNDO_NOTE))return;
+    snap('Рубрик арилгах');delete state.exam.questions[i].rub;save();renderSetup();renderSheetPanel();}
+});
+$('#qtable').addEventListener('change',e=>{const t=e.target;if(t.dataset.rf!=='m')return;
+  const k=+t.dataset.rk;if(!rubEdit(+t.dataset.rq,q=>{q.rub[k].m=+t.value;},'Шалгуурын оноо'))renderSetup();});
+$('#qtable').addEventListener('input',e=>{const t=e.target,f=t.dataset.rf;if(f!=='n'&&f!=='d')return;
+  const q=state.exam.questions[+t.dataset.rq],c=hasRub(q)&&q.rub[+t.dataset.rk];if(!c)return;c[f]=t.value;save();});
+/* Сурагчдад өгөх рубрик карт — шалгалтын бүх рубриктэй даалгавар нэг хуудсанд */
+function rubPrint(){
+  const qs=state.exam.questions,T=qs.map((q,i)=>i).filter(i=>hasRub(qs[i]));if(!T.length)return;
+  const w=window.open('','_blank');if(!w){alert('Хөтөч шинэ цонх нээхийг хориглосон байна. Хаягийн мөрний баруун талаас зөвшөөрөөд дахин дарна уу.');return;}
+  const ttl=esc(state.exam.title||'Шалгалт');
+  w.document.write(`<!DOCTYPE html><html lang="mn"><head><meta charset="utf-8"><title>Рубрик карт · ${ttl}</title><style>
+    body{font-family:system-ui,"Segoe UI",Arial,sans-serif;color:#1f2a24;margin:14mm;font-size:12.5pt}
+    h1{font-size:17pt;margin:0 0 2px}.sub{color:#5b6b62;margin:0 0 12px;font-size:11pt}
+    .card{border:2px solid #1f7a5a;border-radius:10px;padding:10px 12px;margin:0 0 12px;break-inside:avoid}
+    .card h2{font-size:13.5pt;margin:0 0 4px}.tx{margin:0 0 8px;color:#333;font-size:11.5pt;white-space:pre-wrap}
+    table{width:100%;border-collapse:collapse}th,td{border:1px solid #9bb5a8;padding:6px 8px;text-align:left;vertical-align:top}
+    th{background:#e6f2ec;font-size:11pt}td.n{white-space:nowrap;text-align:center;width:70px}td.me{width:70px}
+    .tip{font-size:11pt;color:#5b6b62;margin:6px 0 0}@media print{body{margin:10mm}}</style></head><body>
+    <h1>📋 Рубрик карт</h1><p class="sub">${ttl} — хариултаа бичихээсээ өмнө уншаад, бичсэнийхээ дараа шалгуур бүрээр өөрийгөө шалгаарай.</p>
+    ${T.map(i=>{const q=qs[i];return`<div class="card"><h2>${esc(qN(i))}-р даалгавар · ${rubSum(q)} оноо</h2>
+      ${q.text?`<p class="tx">${esc(String(q.text).slice(0,400))}</p>`:''}
+      <table><thead><tr><th>Шалгуур</th><th>Бүтэн оноо авахын тулд</th><th>Оноо</th><th>Миний оноо</th></tr></thead><tbody>
+      ${q.rub.map((c,k)=>`<tr><td><b>${esc(c.n||(k+1)+'-р шалгуур')}</b></td><td>${esc(c.d||'')}</td><td class="n">0–${c.m}</td><td class="me"></td></tr>`).join('')}
+      </tbody></table></div>`;}).join('')}
+    <p class="tip">Сайн гэж юу болохыг урьдчилан мэдвэл илүү сайн бичнэ.</p></body></html>`);
+  w.document.close();w.focus();setTimeout(()=>{try{w.print();}catch(x){}},400);
+}
+/* Шинжилгээ: шалгуур бүрийн дундаж — зөвхөн шалгуураар задалж оруулсан сурагчид */
+function rubPanelHtml(d,qs){
+  const T=qs.map((q,i)=>i).filter(i=>hasRub(qs[i]));if(!T.length)return'';
+  let weak=0;
+  const body=T.map(i=>{const q=qs[i],got=d.rows.map(r=>rubOf(r.s,i,q)).filter(Boolean);
+    const head=`<h3 style="margin:14px 0 4px;font-size:1rem">${esc(qN(i))}-р даалгавар <small style="color:var(--muted);font-weight:500">· ${got.length} / ${d.n} сурагчийн оноо шалгуураар орсон</small></h3>`;
+    if(!got.length)return head+`<p class="hint" style="margin:0">Шалгуураар задалсан оноо алга. «Хариултын бүртгэл»-д сурагч бүрийн шалгуурын оноог дарж оруулбал энд гарна (камер зөвхөн нийт оноог уншина).</p>`;
+    const C=q.rub.map((c,k)=>({c,pct:got.reduce((a,r)=>a+(+r[k]||0),0)/(got.length*c.m)*100,zero:got.filter(r=>!(+r[k])).length}));
+    weak+=C.filter(x=>x.pct<60).length;
+    const lo=C.slice().sort((a,b)=>a.pct-b.pct)[0];
+    return head+C.map(x=>bar((x.c.n||'Шалгуур')+(x.c.d?' — '+x.c.d:''),x.pct)).join('')
+      +(C.length>1&&lo.pct<80?`<p style="margin:6px 0 0"><span class="${lvl(lo.pct)==='bad'?'b':'m'}">Хамгийн сул шалгуур: <b>${esc(lo.c.n||'Шалгуур')}</b> (${Math.round(lo.pct)}%, ${lo.zero} сурагч 0 оноо авсан). Энэ шалгуурын сайн жишээ хариултыг ангитайгаа хамт ярилцахыг зөвлөнө.</span></p>`:'');
+  }).join('');
+  return`<div class="panel" data-sec="Рубрик" data-badge="${weak}" data-badge-title="60%-аас доош гүйцэтгэлтэй шалгуур"><h2>Рубрикийн шалгуур тус бүрийн гүйцэтгэл</h2>
+    <p class="hint" style="margin:0">Задгай даалгаврын оноо шалгуур бүрээр — сурагчид аль хэсэгтээ оноо алдаж байгааг харуулна.</p>${body}</div>`;
+}
+
 /* ---------- setup ---------- */
 function renderSetup(){
   $('#title').value=state.exam.title;
@@ -3524,13 +3637,13 @@ function qCardHTML(base,i,v,lk){
         <button type="button" class="tfb" data-i="${i}"${dv} data-f="tfkey" data-j="${j}" data-v="Х" aria-pressed="${k[j]==='Х'}">Худал</button>
       </span>`).join('')}</div>
     </div>`;}
-  if(p3){const steps=p3Steps(base);
+  if(p3){const steps=p3Steps(base),rb=hasRub(base),lk=rb?' disabled title="Рубрикийн шалгууруудын оноогоор тогтоно"':'';
     return`${head}<div class="qcard p3">
     <div class="qhead"><b>${N}</b>${topic}
-    ${`<select data-i="${i}" data-f="scale" aria-label="${N}-р даалгаврын үнэлэх хэлбэр">
+    ${`<select data-i="${i}" data-f="scale" aria-label="${N}-р даалгаврын үнэлэх хэлбэр"${lk}>
       <option value="tier"${base.scale!=='pts'?' selected':''}>Шатлал</option>
-      <option value="pts"${base.scale==='pts'?' selected':''}>Шууд оноо</option></select>
-    <input data-i="${i}" data-f="points" type="number" min="1" max="10" step="1" value="${esc(p3Max(base))}" aria-label="${N}-р даалгаврын оноо">`}
+      <option value="pts"${base.scale==='pts'?' selected':''}>${rb?'Рубрик':'Шууд оноо'}</option></select>
+    <input data-i="${i}" data-f="points" type="number" min="1" max="10" step="1" value="${esc(p3Max(base))}" aria-label="${N}-р даалгаврын оноо"${lk}>`}
     ${nav}</div>
     ${bl}
     <div class="p3bar">Хуудсан дээр: ${steps.map(s=>`<span>${esc(s.label)}</span>`).join('')}
@@ -3545,6 +3658,7 @@ function qCardHTML(base,i,v,lk){
         <option value="6"${+base.lines===6?' selected':''}>6 мөр (≈45 үг)</option>
         <option value="10"${+base.lines===10?' selected':''}>10 мөр (≈75 үг)</option>
         <option value="0"${+base.lines===0?' selected':''}>Хоосон талбар (бодолт, зураг)</option></select></div></div>`}
+    ${B?'':rubBlock(i,base)}
     </div>`;}
   /* II хэсэг — хүснэгт: мөр (a, b, c …) бүрт нэг цифр */
   if(isP2M(base)){const R=+base.rows,D=m2Dig(),k=mNorm(q.key,R).padEnd(R,'-'),subs=q.subs||[];
@@ -4887,7 +5001,7 @@ $('#qtable').addEventListener('click',e=>{
     state.exam.questions.splice(i+1,0,nq);
     state.students.forEach(s=>s.answers.splice(i+1,0,''));
     shiftVariants(i+1,1);
-    draft=[];save();renderSetup();
+    draft=[];draftRb={};save();renderSetup();
     m.style.color='';m.textContent=(i+2)+'-р байранд шинэ '+(part===3?'задгай даалгавар':'асуулт')+' нэмэгдлээ. Дараагийнх нь нэгээр ухарлаа.';
     undoBar((i+2)+'-р байранд асуулт нэмэгдлээ.');
     const cards=document.querySelectorAll('#qtable .qcard');
@@ -4909,7 +5023,7 @@ $('#qtable').addEventListener('click',e=>{
   state.exam.questions.splice(i,1);
   state.students.forEach(s=>s.answers.splice(i,1));
   shiftVariants(i,-1);
-  draft=[];save();refreshAll();
+  draft=[];draftRb={};save();refreshAll();
   const m=$('#qbulkMsg');m.style.color='';
   m.textContent=(i+1)+'-р асуулт хасагдлаа. Одоо '+state.exam.questions.length+' асуулттай боллоо.';
   undoBar((i+1)+'-р асуулт хасагдлаа'+(hit?' ('+hit+' хариулт устсан).':'.'));
@@ -5308,7 +5422,7 @@ function applyTailToExam(K,m){
     if(K.seq.length!==P1.length)over.push('үсгийн тоо '+K.seq.length+', I хэсгийн асуулт '+P1.length);}
   const big=[...Object.keys(K.mc),...Object.keys(K.tf),...Object.keys(K.topics)].map(Number).filter(n=>n>QS.length);
   if(big.length)over.push(Math.min(...big)+'-с хойших дугаар шалгалтад байхгүй');
-  draft=[];save();refreshAll();$('#qbulk').value='';
+  draft=[];draftRb={};save();refreshAll();$('#qbulk').value='';
   undoBar((nk?nk+' асуултын хариулт':'')+(nk&&nt?', ':'')+(nt?nt+' асуултын агуулга':'')+' орлоо.');
   m.style.color=over.length||!nk&&!nt?'var(--iodine)':'';
   m.textContent=(nk||nt?'✓ Асуултууд хэвээр. '+(tv?VNAMES[tv]+' хувилбарын ':'')+(nk?nk+' асуултад зөв хариулт':'')+(nk&&nt?', ':'')+(nt?nt+' асуултад агуулга':'')+' оноолоо.':'Оноох зүйл олдсонгүй.')
@@ -5488,7 +5602,7 @@ function bulkImport(SRC,X){X=X||{};
     put(A1,b1);put(A2,b2);
     A4.forEach((qi,k)=>{const s=b4[k],Q=QS[qi];if(!s)return;Q.alt=Array.isArray(Q.alt)?Q.alt:[];
       Q.alt[tv]={text:s.text||'',opts:[],stmts:(s.stmts||[]).slice(),key:isP4(s)?tfNorm(s.key):''};if(s.img)Q.alt[tv].img=s.img;});
-    draft=[];save();refreshAll();$('#qbulk').value='';
+    draft=[];draftRb={};save();refreshAll();$('#qbulk').value='';
     undoBar(nm+' хувилбарын асуултууд орлоо.');
     const diff=b1.length!==A1.length||b2.length!==A2.length||b4.length!==A4.length;
     m.style.color=diff?'var(--iodine)':'';
@@ -5527,7 +5641,7 @@ function bulkImport(SRC,X){X=X||{};
     while(a3.length<keep3.length)a3.push('');a3.length=keep3.length;
     const a=s.answers.slice(0,n12);while(a.length<n12)a.push('');
     s.answers=[...a,...a4,...a3];while(s.answers.length<n)s.answers.push('');s.answers.length=n;});
-  draft=[];save();refreshAll();$('#qbulk').value='';
+  draft=[];draftRb={};save();refreshAll();$('#qbulk').value='';
   undoBar('Асуултууд солигдлоо ('+n+' асуулт).');
   m.style.color=noKey?'var(--iodine)':'';m.textContent=(tbl?'Хүснэгт танигдлаа. ':'')+'I хэсэгт '+p1.length+' асуулт'+(p2.length?', II хэсэгт '+p2.length+' асуулт':'')+(new4.length?', III хэсэгт (үнэн/худал) '+new4.length+' асуулт':'')+(new3.length?', IV хэсэгт (задгай) '+new3.length+' даалгавар':'')+' орлоо.'
     +(new3.length?' Задгай даалгаврын '+new3.filter(q=>q.key).length+'-д зөв хариултын санаа орлоо.':'')
@@ -6165,7 +6279,7 @@ function onCounts(){
     if(!confirm(msg)){renderSetup();return;}   // цуцалбал нүднүүд хуучин тоонд буцна
     snap(L.idx.length+' асуулт хасах');
   }
-  resizeParts(n1,n2,n3,n4);draft=[];save();refreshAll();
+  resizeParts(n1,n2,n3,n4);draft=[];draftRb={};save();refreshAll();
   if(L.idx.length)undoBar(L.idx.length+' асуулт хасагдлаа'+(L.ans?' ('+L.ans+' хариулт устсан).':'.'));
 }
 /* Байгаа асуултуудыг хэвээр нь үлдээж, доор нь шинэ асуулт нэмнэ */
@@ -6175,7 +6289,7 @@ function addQuestions(n){
   if(want===n1){const m=$('#qbulkMsg');m.style.color='var(--stain)';
     m.textContent='I хэсэгт дээд тал нь 60 асуулт байж болно.';return;}
   snap((want-n1)+' асуулт нэмэх');
-  resizeParts(want,n2,n3,n4);draft=[];save();renderSetup();
+  resizeParts(want,n2,n3,n4);draft=[];draftRb={};save();renderSetup();
   undoBar((want-n1)+' асуулт нэмэгдлээ.');
   const m=$('#qbulkMsg');m.style.color='';
   m.textContent=(want-n1)+' асуулт нэмэгдлээ. Одоо I хэсэгт '+want+' асуулт байна. Шинэ асуултууд жагсаалтын төгсгөлд нэмэгдсэн.';
@@ -6206,7 +6320,7 @@ $('#vmode').addEventListener('change',e=>{
   if(state.students.some(s=>s.v)&&!confirm('⚠ Хувилбарын төрлийг солих гэж байна.\n\n'
     +VNAMES[0]+'-аас бусад хувилбартай сурагчдын дүн өөрчлөгдөнө.'+UNDO_NOTE+'\n\nҮргэлжлүүлэх үү?')){renderVariants();return;}
   snap('хувилбарын төрөл');
-  state.exam.vmode=own?'own':'order';draft=[];save();refreshAll();
+  state.exam.vmode=own?'own':'order';draft=[];draftRb={};save();refreshAll();
 });
 $('#optn').addEventListener('change',e=>{
   if(matGuard())return;
@@ -6482,7 +6596,7 @@ function toggleAbsent(n){
   if(state.students.some(s=>s.cls===entryCls&&s.name===n)){m.style.color='var(--stain)';m.textContent=n+'-ийн хариулт орсон тул ирээгүй гэж тэмдэглэх боломжгүй.';return;}
   const on=!isAbsent(entryCls,n);setAbsent(entryCls,n,on);save();
   m.style.color='';m.textContent=n+(on?' ирээгүй гэж тэмдэглэгдлээ.':' ирсэн болж засагдлаа.');
-  if(on&&$('#name').value.trim()===n){$('#name').value='';draft=[];editId=null;renderSheet();}
+  if(on&&$('#name').value.trim()===n){$('#name').value='';draft=[];draftRb={};editId=null;renderSheet();}
   renderRoster();
 }
 function ecfg(){db.entry=db.entry||{prefill:false};return db.entry;}
@@ -6490,7 +6604,7 @@ const keyDraft=()=>state.exam.questions.map(q=>qv(q,entryVar)).map(q=>isP3(q)?''
 function pickStudent(n){
   $('#name').value=n;
   const s=state.students.find(x=>x.cls===entryCls&&x.name===n),pre=!s&&ecfg().prefill;
-  editId=s?s.id:null;draft=s?s.answers.slice():(pre?keyDraft():[]);
+  editId=s?s.id:null;draft=s?s.answers.slice():(pre?keyDraft():[]);draftRb=s&&s.rb?JSON.parse(JSON.stringify(s.rb)):{};
   if(s)entryVar=Math.min(s.v||0,vCount()-1);
   renderVarPick();
   $('#entryMsg').style.color='';$('#entryMsg').textContent=s?n+'-ийн хариулт орсон байна. Засаад хадгалж болно.'
@@ -6517,9 +6631,9 @@ $('#prefillKey').addEventListener('change',e=>{ecfg().prefill=e.target.checked;s
 $('#fillKey').addEventListener('click',()=>{
   const m=$('#entryMsg');
   if(!state.exam.questions.some(q=>q.key)){m.style.color='var(--stain)';m.textContent='Энэ шалгалтад зөв хариулт оруулаагүй байна. "Шалгалтын сан" хэсэгт оруулна уу.';return;}
-  draft=keyDraft();renderSheet();
+  draft=keyDraft();draftRb={};renderSheet();
   m.style.color='';m.textContent='Зөв хариултаар дүүргэлээ. Алдсан хариултыг нь дарж өөрчилнө үү.';});
-$('#cls').addEventListener('change',e=>{entryCls=e.target.value;if(entryCls){state.exam.cls=entryCls;save();}clsWarn();$('#name').value='';editId=null;draft=[];$('#saveStudent').textContent='Хариултыг хадгалах';renderRoster();renderSheet();renderList();});
+$('#cls').addEventListener('change',e=>{entryCls=e.target.value;if(entryCls){state.exam.cls=entryCls;save();}clsWarn();$('#name').value='';editId=null;draft=[];draftRb={};$('#saveStudent').textContent='Хариултыг хадгалах';renderRoster();renderSheet();renderList();});
 $('#roster').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;
   if(isAbsent(entryCls,b.dataset.n)){toggleAbsent(b.dataset.n);}pickStudent(b.dataset.n);});
 $('#roster').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-n]');if(!b)return;e.preventDefault();toggleAbsent(b.dataset.n);});
@@ -6543,7 +6657,7 @@ $('#varChips').addEventListener('click',e=>{
 });
 function renderSheet(){
   const n=state.exam.questions.length;
-  if(draft.length!==n)draft=Array(n).fill('');
+  if(draft.length!==n){draft=Array(n).fill('');draftRb={};}
   const [n1,n2,n3,n4]=partCount(),ord=vOrder(entryVar);
   $('#sheet').innerHTML=ord.map((i,pos)=>{const q=qv(state.exam.questions[i],entryVar),o=q.opts||[],p2=isP2(q),p3=isP3(q),p4=isP4(q);
     const head=!(n2||n3||n4)?'':pos===0&&n1?'<div class="part-head">I хэсэг</div>'
@@ -6570,6 +6684,17 @@ function renderSheet(){
       <div class="m2rows">${Array.from({length:R},(_,j)=>`<div class="m2row"><b>${M2LET[j]}</b>${subs[j]?`<small>${esc(subs[j])}</small>`:""}
         <span class="opts" role="group" aria-label="${M2LET[j]} мөр">${[...D].map(d=>`<button type="button" data-q="${i}" data-o="${d}" data-j="${j}" aria-pressed="${cur[j]===d}">${d}</button>`).join("")}</span></div>`).join("")}</div>
     </div>`;}
+    if(p3&&hasRub(state.exam.questions[i])){const Q=state.exam.questions[i],sp=p3Steps(Q),r=rubDraft(i,Q),tot=draft[i]===''||draft[i]==null?null:parseInt(draft[i],10);
+      return`${head}<div class="qrow" style="flex-direction:column;align-items:stretch">
+      <div class="qt"><b>${pos+1}-р даалгавар</b> <small style="color:var(--muted)">📋 рубрик · ${rubSum(Q)} оноо</small>
+        ${q.text?`<div class="qtext">${esc(q.text)}</div>`:''}
+        ${q.key?`<div class="qtext" style="color:var(--muted);font-size:.88rem;margin-top:4px"><b>Зөв хариултын санаа:</b> ${esc(q.key)}</div>`:''}</div>
+      <div class="m2rows">${Q.rub.map((c,k)=>`<div class="m2row rubrow"><b>${esc(c.n||(k+1)+'-р шалгуур')}</b>${c.d?`<small>${esc(c.d)}</small>`:''}
+        <span class="opts" role="group" aria-label="${esc(c.n||(k+1)+'-р шалгуур')} — оноо">${Array.from({length:c.m+1},(_,v)=>`<button type="button" data-q="${i}" data-rk="${k}" data-o="${v}" aria-pressed="${!!r&&r[k]===v}">${v}</button>`).join('')}</span></div>`).join('')}</div>
+      <div class="rubtot">Нийт: <b>${tot==null||isNaN(tot)?'–':tot}</b> / ${rubSum(Q)} оноо${tot!=null&&!isNaN(tot)&&!r?' <small>(хуудаснаас уншсан нийт оноо — шалгуураар задлах бол дээрээс дарна)</small>':''}</div>
+      <div class="opts wide" role="group" aria-label="${pos+1}-р даалгаврын нийт оноо" style="justify-content:flex-start"><small style="color:var(--muted);align-self:center;margin-right:4px">Эсвэл зөвхөн нийт оноо:</small>${sp.map((s,k)=>
+        `<button type="button" data-q="${i}" data-o="${k}" aria-pressed="${!r&&String(draft[i])===String(k)}" style="width:auto;min-width:36px;padding:0 8px;border-radius:18px">${k}</button>`).join('')}</div>
+    </div>`;}
     if(p3){const sp=p3Steps(q);
       return`${head}<div class="qrow">
       <div class="qt"><b>${pos+1}-р даалгавар</b> <small style="color:var(--muted)">${r1(+q.points||0)} оноо</small>
@@ -6589,6 +6714,12 @@ function renderSheet(){
 $('#sheet').addEventListener('click',e=>{
   const b=e.target.closest('button[data-q]');if(!b)return;
   const i=+b.dataset.q,o=b.dataset.o,q=state.exam.questions[i];
+  /* Рубрик: шалгуурын оноо дарахад нийт оноо (хариулт) өөрөө бодогдоно; нийт оноог шууд дарвал задаргаа арилна */
+  if(hasRub(q)&&b.dataset.rk!=null){const k=+b.dataset.rk,v=+o,r=(rubDraft(i,q)||Array(q.rub.length).fill(null)).slice();
+    r[k]=r[k]===v?null:v;
+    if(r.every(x=>x==null)){delete draftRb[i];draft[i]='';}else{draftRb[i]=r;draft[i]=String(r.reduce((a,x)=>a+(x||0),0));}
+    renderSheet();return;}
+  if(isP3(q))delete draftRb[i];
   if(isP4(q)){const j=+b.dataset.j,v=tfNorm(draft[i]).split('');
     v[j]=v[j]===o?'-':o;const s=v.join('');draft[i]=s==='-'.repeat(TF_N)?'':s;}
   else if(isP2M(q)){const R=+q.rows,j=+b.dataset.j,v=(mNorm(draft[i],R)||"").padEnd(R,"-").split("");v[j]=v[j]===o?"-":o;draft[i]=mNorm(v.join(""),R);}
@@ -6602,12 +6733,14 @@ $('#saveStudent').addEventListener('click',()=>{
   const miss=draft.filter(a=>!a).length;
   if(miss&&!confirm(miss+' асуулт хариулаагүй байна. Тэр хэвээр нь хадгалах уу?'))return;
   const ex=editId?state.students.find(s=>s.id===editId):state.students.find(s=>s.cls===cls&&s.name===name);
-  if(ex){ex.answers=draft.slice();ex.name=name;ex.v=entryVar;}else state.students.push({id:uid(),cls,name,answers:draft.slice(),v:entryVar,src:'hand'});
+  const rb=rubSaveDraft();
+  if(ex){ex.answers=draft.slice();ex.name=name;ex.v=entryVar;if(rb)ex.rb=rb;else delete ex.rb;}
+  else state.students.push(Object.assign({id:uid(),cls,name,answers:draft.slice(),v:entryVar,src:'hand'},rb?{rb}:{}));
   queueStudent(cls,name,draft);
   if(isAbsent(cls,name))setAbsent(cls,name,false);
   ensureRoster(cls,name);save();
   m.style.color='';m.textContent=name+'-ийн хариулт хадгалагдлаа.';
-  editId=null;draft=[];$('#name').value='';$('#saveStudent').textContent='Хариултыг хадгалах';
+  editId=null;draft=[];draftRb={};$('#name').value='';$('#saveStudent').textContent='Хариултыг хадгалах';
   const c=db.classes.find(x=>x.name===cls),done=new Set(state.students.filter(s=>s.cls===cls).map(s=>s.name));
   const next=c&&c.students.find(n=>!done.has(n)&&!isAbsent(cls,n));
   if(next){$('#name').value=next;m.textContent+=' Дараагийнх: '+next+'.';}
@@ -6718,7 +6851,7 @@ $('#delClsAns').addEventListener('click',()=>{
     +'Зөвхөн ЭНЭ шалгалтаас устана. Нэрсийн жагсаалт, бусад шалгалтын дүн хэвээрээ үлдэнэ.'+UNDO_NOTE+'\n\nҮргэлжлүүлэх үү?'))return;
   snap(entryCls+' ангийн '+list.length+' хариулт');
   state.students=state.students.filter(s=>s.cls!==entryCls);
-  editId=null;draft=[];save();renderEntry();
+  editId=null;draft=[];draftRb={};save();renderEntry();
   undoBar(entryCls+' ангийн '+list.length+' хариулт устлаа.');
   m.style.color='';m.textContent=entryCls+' ангийн '+list.length+' хариулт устлаа. Одоо хуудсуудаа дахин уншуулж болно.';
 });
@@ -7081,6 +7214,7 @@ function renderAnalysis(){
   </div>
 
   ${bloomPanelHtml(d,qs)}
+  ${rubPanelHtml(d,qs)}
 
   <div class="panel" data-sec="Түвшин"><h2>Түвшний үнэлгээ</h2>
     <p class="hint">Гүйцэтгэлийн хувиар тогтоосон түвшин бүрд хэдэн сурагч багтсан.</p>
@@ -10971,7 +11105,7 @@ $('#hpPrint').addEventListener('click',()=>{hpAll(true);setTimeout(()=>window.pr
 
 /* data-sec гэж тэмдэглэсэн хэсгүүдээс шилжих цэсийг өөрөө угсарна.
    Байхгүй хэсэг (жишээ нь чанарын шинжилгээ) бол цэсэнд ч гарахгүй. */
-const SEC_IC={'Ерөнхий':'🎯','График':'📊','Асуулт бүрээр':'❓','Чанар':'🔬','Агуулга':'📚',
+const SEC_IC={'Ерөнхий':'🎯','Рубрик':'📋','График':'📊','Асуулт бүрээр':'❓','Чанар':'🔬','Агуулга':'📚',
   'Түвшин':'📶','Стандарт биелэлт':'✅','Дүнгийн хүснэгт':'🧮','Сурагч бүрээр':'👥'};
 function buildSecNav(box){
   if(!box)return;
@@ -11247,7 +11381,7 @@ function applyDoc(d){
   const L=db.live,sw=!!(L&&L.id!==id&&(L.n||0)>((myLive&&myLive.n)||0)&&followLive()&&db.exams.some(e=>e.id===L.id));
   if(sw)id=L.id;
   state=db.exams.find(e=>e.id===id);db.cur=id;
-  if(sw){entryCls=examCls(state)||entryCls;draft=[];editId=null;const s=document.getElementById('sCls');if(s)s.innerHTML='';}
+  if(sw){entryCls=examCls(state)||entryCls;draft=[];draftRb={};editId=null;const s=document.getElementById('sCls');if(s)s.innerHTML='';}
   mem=db;try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}
   refreshAll();
   if(sw)toast('💻 Компьютер дээр нээсэн шалгалт сонгогдлоо: '+(state.exam.title||'Шалгалт')+(entryCls?' ('+entryCls+')':''));
