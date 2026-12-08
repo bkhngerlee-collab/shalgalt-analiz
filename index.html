@@ -6163,7 +6163,7 @@ async function aiGo(){
     const parts=['I','III','IV'].filter(p=>AI.parts[p]),tot=aiPlanSum();
     if(!AI.text)return aiRender('','Эхлээд Word файлаа сонгоно уу.');
     if(!parts.length)return aiRender('','Ядаж нэг хэсэг сонгоно уу.');
-    if(!tot||tot>20)return aiRender('','Асуултын тоо нийт 1–20 байна.');
+    if(!tot||tot>30)return aiRender('','Асуултын тоо нийт 1–30 байна.');
     Object.assign(body,{text:AI.text.slice(0,30000),plan:AI.plan.map(x=>+x||0),parts,grade:examGrade(state)||0});
     body.images=[];for(let k=0;k<Math.min(5,AI.imgs.length);k++)body.images.push({n:k+1,mt:'image/jpeg',data:AI.useImg?await aiSmall(AI.imgs[k].src):''});
   }else{
@@ -6268,14 +6268,14 @@ function aiReqHtml(ph){
     +(rs.length?`<div class="ai-chips">${rs.map((t,k)=>`<button type="button" data-rq="${k}" title="${esc(t)}">↺ ${esc(t)}</button>`).join('')}</div>`:'<div style="height:10px"></div>');
 }
 function aiGenHtml(){
-  const P=on=>`aria-pressed="${on}"`,tot=aiPlanSum(),ok=AI.text&&tot>0&&tot<=20&&['I','III','IV'].some(p=>AI.parts[p]);
+  const P=on=>`aria-pressed="${on}"`,tot=aiPlanSum(),ok=AI.text&&tot>0&&tot<=30&&['I','III','IV'].some(p=>AI.parts[p]);
   let h=`<span class="ai-lbl">Word файл (агуулга)</span><div class="ai-row"><label class="ai-file"><input type="file" id="aiFile" accept=".docx" hidden>📁 ${AI.file?esc(AI.file)+(AI.imgs.filter(x=>!x.own).length?' · '+AI.imgs.filter(x=>!x.own).length+' зураг':''):'Word (.docx) файл сонгох эсвэл энд чирч оруулах'}</label>`
     +(AI.file?`<button type="button" class="ai-kind" data-a="kind" title="Буруу таньсан бол дарж солино">${AI.kind==='exam'?'📝 Бэлэн шалгалт':'📖 Агуулгын текст'} ⇄</button>`:'')+`</div>`;
   if(AI.file&&AI.kind==='exam')h+=`<div class="ai-note">📝 Энэ файлд бэлэн асуултууд байна. AI-гүйгээр <b>үнэгүй</b> шууд оруулж болно.
     <button type="button" class="btn ghost" data-a="plain" style="margin:6px 0 0">📥 Энгийнээр оруулах (үнэгүй)</button> Эсвэл доор тохируулаад AI-аар шинэ асуулт гаргуулж болно.</div>`;
   h+=`<div class="ai-row">${aiLangSeg()}<span class="ai-lbl" style="margin:0 0 0 8px">Хэсэг</span><span class="ai-seg">`
     +[['I','I тест'],['III','III үнэн/худал'],['IV','IV задгай']].map(([p,t])=>`<button type="button" data-part="${p}" ${P(!!AI.parts[p])}>${t}</button>`).join('')+`</span></div>`;
-  h+=`<span class="ai-lbl">Блумын түвшин тус бүрээс хэдэн асуулт (<span id="aiTot">нийт ${tot}${tot>20?' — 20-оос ихгүй':''}</span>)</span><div class="ai-bl">`
+  h+=`<span class="ai-lbl">Блумын түвшин тус бүрээс хэдэн асуулт (<span id="aiTot">нийт ${tot}${tot>30?' — 30-аас ихгүй':''}</span>)</span><div class="ai-bl">`
     +BLOOM.map((b,k)=>`<label style="${bloomStyle(b.id)}">${b.id}. ${esc(b.name)}<input type="number" min="0" max="10" data-bl="${k}" value="${+AI.plan[k]||0}" aria-label="${esc(b.name)} — асуултын тоо"></label>`).join('')+`</div>`;
   h+=`<span class="ai-lbl">Зураг (Word-ынх + та нэмж болно: Ctrl+V, чирэх, файл)</span><div class="ai-imgs">`
     +AI.imgs.map((im,k)=>`<div class="ai-im"><img src="${im.src}" alt=""><b>Зураг ${k+1}</b><button type="button" data-rmimg="${k}" aria-label="Зураг ${k+1}-г хасах">×</button></div>`).join('')
@@ -6363,8 +6363,8 @@ function aiChange(e){
 /* Тоо, хүсэлт бичих үед цонхыг дахин зурахгүй (товч дарахад алга болохгүйн тулд) — зөвхөн нийлбэр, товчийг шинэчилнэ */
 function aiInput(e){const t=e.target;if(t.id==='aiReq'){AI.req=t.value;return;}
   if(t.dataset.bl!=null){AI.plan[+t.dataset.bl]=Math.max(0,Math.min(10,parseInt(t.value,10)||0));
-    const tot=aiPlanSum(),s=$('#aiTot'),g=$('#aiDlg [data-a="go"]');if(s)s.textContent='нийт '+tot+(tot>20?' — 20-оос ихгүй':'');
-    if(g){g.textContent='🤖 '+tot+' асуулт үүсгэх';g.disabled=!(AI.text&&tot>0&&tot<=20&&['I','III','IV'].some(p=>AI.parts[p]));}}}
+    const tot=aiPlanSum(),s=$('#aiTot'),g=$('#aiDlg [data-a="go"]');if(s)s.textContent='нийт '+tot+(tot>30?' — 30-аас ихгүй':'');
+    if(g){g.textContent='🤖 '+tot+' асуулт үүсгэх';g.disabled=!(AI.text&&tot>0&&tot<=30&&['I','III','IV'].some(p=>AI.parts[p]));}}}
 $('#aiCard').addEventListener('click',aiOpen);
 /* ---------- ⚡ Зөвхөн хариулт: цаасан тестийн түлхүүр (+агуулга) → асуултууд өөрөө үүснэ → хариултын хуудас ---------- */
 $('#impKeyBtn').addEventListener('click',()=>{const p=$('#impKeyOnly'),on=p.hidden;p.hidden=!on;$('#impKeyBtn').setAttribute('aria-expanded',String(on));if(on)setTimeout(()=>$('#kOnly').focus(),50);});
