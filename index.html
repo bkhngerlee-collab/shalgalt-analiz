@@ -4261,7 +4261,6 @@ function piOpenDlg(tv){
   if(Number.isInteger(tv)){
     if(!state||!state.exam.questions.length){alert('Эхлээд А хувилбарын асуултуудаа оруулна уу (жишээ нь "📄 PDF файл").');return;}
     PI.tv=piClamp(tv,1,3);PI.eid=state.id;}
-  $('#piTitle').textContent=PI.tv?'➕ PDF-ээс хувилбар нэмэх':'📄 PDF-ээс шалгалт үүсгэх';
   piPick();if(!d.open)d.showModal();
 }
 /* Дараагийн нэмэх хувилбар: асуулт нь хоосон байгаа эхний Б/В/Г, бүгд бөглөгдсөн бол дараагийнх */
@@ -4286,13 +4285,17 @@ function piTitle(name){
 }
 function piPick(){
   PI.step='pick';
-  const tv=PI.tv,nq=tv?state.exam.questions.length:0;
-  $('#piBody').innerHTML=(tv?`<div class="pi-var">
-      <div><label for="piTv">«${esc(state.exam.title||'Шалгалт')}» шалгалтад нэмэх хувилбар</label>
-        <select id="piTv">${[1,2,3].map(v=>`<option value="${v}"${v===tv?' selected':''}>${VNAMES[v]} хувилбар</option>`).join('')}</select></div>
-      <p class="hint" style="margin:0">${VNAMES[tv]} хувилбарын <b>асуултын PDF</b> болон <b>хариултын PDF</b>-ийг сонгоно. ${VNAMES[0]} хувилбарт <b>${nq}</b> асуулт байгаа —
+  /* Нээлттэй шалгалтад асуулт байвал «Энэ PDF аль хувилбар вэ» сонголт гарна — Б хувилбарыг доош гүйлгэлгүй эндээс нэмнэ */
+  const tv=PI.tv||0,canVar=piCanVar(),nq=canVar?state.exam.questions.filter(q=>!isP2(q)).length:0,T=canVar?esc(state.exam.title||'Шалгалт'):'';
+  $('#piTitle').textContent=tv?'➕ PDF-ээс '+VNAMES[tv]+' хувилбар нэмэх':'📄 PDF-ээс шалгалт үүсгэх';
+  $('#piBody').innerHTML=(canVar?`<div class="pi-var">
+      <div><label for="piTv">Энэ PDF аль хувилбар вэ</label>
+        <select id="piTv"><option value="0"${tv?'':' selected'}>Шинэ шалгалт (${VNAMES[0]} хувилбар)</option>${[1,2,3].map(v=>`<option value="${v}"${v===tv?' selected':''}>«${T}» шалгалтын ${VNAMES[v]} хувилбар</option>`).join('')}</select></div>
+      <p class="hint" style="margin:0">${tv?`${VNAMES[tv]} хувилбарын <b>асуултын PDF</b> болон <b>хариултын PDF</b>-ийг сонгоно. ${VNAMES[0]} хувилбарт <b>${nq}</b> асуулт байгаа —
         энэ хувилбарт ч яг ижил тооны асуулт байх ёстой. Агуулга, оноо нь ${VNAMES[0]} хувилбарынхтай ижил болно. Хоёр хувилбарын хариулт нэг PDF-д
-        «А хувилбар | Б хувилбар» баганатай байвал тэр файлаа сонгоход тохирох багана нь өөрөө сонгогдоно.</p></div>`:'')+`
+        «А хувилбар | Б хувилбар» баганатай байвал тэр файлаа сонгоход тохирох багана нь өөрөө сонгогдоно.`
+        :`Энэ PDF-ээс <b>шинэ шалгалт</b> үүснэ. Харин «${T}» шалгалтын <b>Б хувилбар</b> бол цэснээс Б-г сонгоно — асуулт бүр ${VNAMES[0]} хувилбарын ижил дугаартай асуулттай нэгтгэгдэнэ.`}</p></div>`
+      :`<p class="hint" style="margin-top:0">🅰 <b>Б хувилбар нэмэх бол:</b> эхлээд ${VNAMES[0]} хувилбарын PDF-ээ оруулж шалгалтаа үүсгэнэ. Дараа нь «📄 PDF файл»-ыг дахин дарахад энд <b>«Энэ PDF аль хувилбар вэ»</b> цэс гарч, Б-г сонгоно.</p>`)+`
     <p class="hint" style="margin-top:0">Бэлэн шалгалтын PDF-ийг (жишээ нь IGCSE-ийн <b>question paper</b>) сонгоход асуулт бүрийг <b>схем, хүснэгт, A–D хувилбартай нь</b>
       яг эх хувиар нь зураг болгон тайрч, тусдаа асуулт болгоно. Хариултын PDF-ийг (<b>mark scheme</b>) сонговол зөв хариулт өөрөө орно.</p>
     <div class="pi-pick">
@@ -4323,8 +4326,11 @@ function piPick(){
     if(w==='q')PI.fq=null;else PI.fm=null;piMsg('');piFileUi();});
   if(PI.kt)$('#piKeyTxt').value=PI.kt;
   piFileUi();
-  if($('#piTv'))$('#piTv').addEventListener('change',e=>{PI.tv=+e.target.value;});
+  if($('#piTv'))$('#piTv').addEventListener('change',e=>{const v=+e.target.value;PI.kt=$('#piKeyTxt').value;
+    if(v){PI.tv=v;PI.eid=state.id;}else{delete PI.tv;delete PI.eid;}piPick();});
 }
+/* Нээлттэй шалгалтад асуулт (зураг, текст, хариулт) байгаа эсэх — байвал PDF-ийг түүний Б/В/Г хувилбар болгон нэмж болно */
+function piCanVar(){return!!(state&&state.exam.questions.some(q=>!isP2(q)&&(q.img||q.text||q.key)));}
 function piPickFoot(){piFootSet(`<button class="btn" id="piGo" type="button">Унших →</button>`);$('#piGo').addEventListener('click',piRun);}
 const piSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 function piFileUi(){
@@ -4777,7 +4783,8 @@ function piMake(){
   const t=e.exam.title,cnt=R.length,c2=P2.length,cut2=(PI.p2regs||[]).length-c2;
   piFree();$('#piDlg').close();openExam(e.id);
   const m=$('#qbulkMsg');if(m){m.style.color='';m.textContent='"'+t+'" шалгалт '+cnt+' асуулт'+(c2?', II хэсгийн '+c2+' даалгавар':'')+'тайгаар үүслээ.'
-    +(cut2>0?' II хэсэгт 4 хүртэл даалгавар багтах тул эхний 4-ийг авлаа.':'')+' Нийт өгөгдөл: '+Math.round(dbKB()/1024*10)/10+' МБ.';}
+    +(cut2>0?' II хэсэгт 4 хүртэл даалгавар багтах тул эхний 4-ийг авлаа.':'')+' Нийт өгөгдөл: '+Math.round(dbKB()/1024*10)/10+' МБ.'
+    +' Б хувилбартай бол «📄 PDF файл»-ыг дахин дараад «Энэ PDF аль хувилбар вэ» цэснээс Б-г сонгоно.';}
   const sm=document.getElementById('s-mat');if(sm)sm.scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function piShrink(){
