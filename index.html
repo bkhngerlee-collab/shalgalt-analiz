@@ -1066,6 +1066,8 @@ body.student #studentApp{display:block}
 .imp-rules ol{margin:6px 0 8px;padding-left:20px;font-size:.9rem}
 .imp-rules li{margin:2px 0}
 .imp-btns{display:flex;flex-wrap:wrap;gap:6px}
+.imp-tpl>summary{list-style:none;display:inline-block;cursor:pointer;padding:5px 12px;font-size:.88rem}.imp-tpl>summary::-webkit-details-marker{display:none}
+.imp-tpl-list{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin-top:6px;max-width:360px}.imp-tpl-list .btn{text-align:left;padding:6px 12px;font-size:.88rem}
 .imp-btns .btn{padding:5px 12px;font-size:.88rem}
 .imp-key-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .imp-key-h .btn{padding:3px 10px;font-size:.85rem}
@@ -1346,7 +1348,6 @@ body.student #studentApp{display:block}
     <div class="ex-list" id="exList" role="listbox" aria-label="Миний шалгалтууд"></div>
     <div class="btns">
       <button class="btn ic ic-plus" id="newExam">Шинэ шалгалт</button>
-      <button class="btn ghost" id="pdfImp" type="button">📄 PDF-ээс шалгалт үүсгэх</button>
       <button class="btn ghost ic ic-copy" id="copyExam">Ижил асуулттай дахин шалгалт</button>
       <button class="btn danger ic ic-trash" id="reset">Энэ шалгалтыг устгах</button>
     </div>
@@ -1384,7 +1385,7 @@ body.student #studentApp{display:block}
             <li>Зураг асуултынхаа доор. Схем, диаграм <b>зураг</b> хэлбэртэй (эсвэл Word-ын <b>PDF</b>-ийг хамт сонгоно)</li>
             <li>Хамгийн төгсгөлд <b>Хариулт</b>, хүсвэл <b>Агуулга</b> — «Хариулт ийм байна» жишээ шиг.
               Хэд хэдэн асуулт нэг агуулгатай бол <b>«1–3 Антибиотик»</b>, <b>«4–6 Фермент»</b> гэж нэг мөрөөр бичиж болно</li></ol>
-          <div class="imp-btns"><button type="button" class="btn ghost" id="tplWord">⬇ Word загвар</button><button type="button" class="btn ghost" id="tplWord2">⬇ 2 хувилбартай загвар</button><button type="button" class="btn ghost" id="tplJishig" title="11 асуулт (зурагтай), А ба Б хувилбар, хариулт, агуулгатай бэлэн жишиг шалгалт">⬇ Жишиг шалгалт (11 асуулт, 2 хувилбар)</button><button type="button" class="btn ghost" id="tplXlsx">⬇ Excel загвар</button><button type="button" class="btn ghost" id="qtplBtn">🧩 Бусад жишээ</button></div></div>
+          <details class="imp-tpl"><summary class="btn ghost">⬇ Загвар, жишээ татах ▾</summary><div class="imp-tpl-list"><button type="button" class="btn ghost" id="tplWord">📝 Word загвар</button><button type="button" class="btn ghost" id="tplWord2">📝 Word загвар · 2 хувилбартай</button><button type="button" class="btn ghost" id="tplJishig" title="11 асуулт (зурагтай), А ба Б хувилбар, хариулт, агуулгатай бэлэн жишиг шалгалт">⭐ Жишиг шалгалт (11 асуулт, 2 хувилбар)</button><button type="button" class="btn ghost" id="tplXlsx">📊 Excel загвар</button><button type="button" class="btn ghost" id="qtplBtn">🧩 Бусад жишээ (хуулах, хариулт, PDF)</button></div></details></div>
         <div class="imp-key"><div class="imp-key-h"><b>📋 Хариулт ийм байна</b><button type="button" class="btn ghost" id="impKeyCopy">📋 Хуулах</button></div>
           <pre class="imp-key-pre" id="impKeyPre"></pre>
           <small>Мөр бүрт нэг асуулт. <code>1-B, 2-C</code> эсвэл <code>1. (B)</code> гэж бичсэн ч танина.</small></div>
@@ -2022,7 +2023,7 @@ body.student #studentApp{display:block}
     <div class="hp-warn">Word дээр зөв хариултыг <b>тодруулж эсвэл доогуур зурж</b> тэмдэглэсэн бол хуулагдахгүй. Асуулт орсны дараа "Зөв" баганаас сонгож өгнө.</div>
     <div class="hp-tip">Асуултын текстэнд <code>/ 2 оноо /</code> гэж бичсэн бол оноог өөрөө авна. Зургийг асуултын текстийн нүдэн дээр <b>Ctrl + V</b>-ээр шууд буулгаж болно.</div>
     <h3>📄 Бэлэн PDF шалгалтаас (ЭЕШ, IGCSE г.м.)</h3>
-    <p><b>"Миний шалгалтууд"</b> → <b>"📄 PDF-ээс шалгалт үүсгэх"</b>. Асуулт бүрийг <b>схем, хүснэгт, A–E хувилбартай нь</b> эх хувиар нь зураг болгон тайрч оруулна — юу ч хуулж, шивэх шаардлагагүй.</p>
+    <p><b>"Миний шалгалтууд"</b> → <b>"Шинэ шалгалт"</b> → <b>"Шалгалтын материал"</b> → <b>"📄 PDF файл"</b>. Асуулт бүрийг <b>схем, хүснэгт, A–E хувилбартай нь</b> эх хувиар нь зураг болгон тайрч оруулна — юу ч хуулж, шивэх шаардлагагүй.</p>
     <div class="hp-step"><div class="hp-num">1</div><div><b>Файлаа сонгоно</b>
       Асуултын PDF (<code>bio_a 2013.pdf</code>, <code>…_qp_12.pdf</code>), хүсвэл хариултын PDF (<code>tulhuur 2013.pdf</code>, <code>…_ms_12.pdf</code>). Хоёуланг нь нэг дор сонгож болно. Хариултын PDF байхгүй бол <code>BCDAA…</code> гэж бичиж болно.</div></div>
     <div class="hp-ok"><b>ЭЕШ-ийн файл:</b> олон хичээлийн, A/B/C/D хувилбартай нэг түлхүүрийн файлаас <b>тухайн хичээл, тухайн хувилбарын</b> хариултыг өөрөө олж сонгоно (жишээ нь «2013 оны Биологи · A хувилбар»). Асуулт бүрийн оноог (<code>/2 оноо/</code>) ч уншина. 4 хувилбар нэг PDF-д байвал (2006–2011 оны ном) хувилбараа сонгоно; ийм файлын төгсгөлд байдаг түлхүүрийг ч өөрөө уншина. <b>Сонгосон хичээл, хувилбар зөв эсэхийг шалгах цонхонд заавал харна уу.</b></div>
@@ -3239,7 +3240,7 @@ function renderExams(){
     if(seenK[k])dupOf[e.id]=true;else seenK[k]=1;});
   box.innerHTML=list.length?list.map(e=>{const g=examGrade(e),n=e.students.length,cur=e.id===state.id;
     const cls=[...new Set(e.students.map(s=>s.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'mn',{numeric:true}));
-    const sub=[cur?'<b class="ex-cur">● Нээлттэй</b>':'',examNeedsOk(e)?'<b class="ex-dutuu">Дутуу</b>':e.exam.ok?'<span class="ex-ok">✓ Хадгалсан</span>':'',dupOf[e.id]?'<b class="ex-warn">⚠ Давхардсан</b>':'',!n?'<span class="ex-warn">Хариултгүй</span>':'',
+    const sub=[cur?'<b class="ex-cur">● Нээлттэй</b>':'',examNeedsOk(e)?'<b class="ex-dutuu">Дутуу</b>':e.exam.ok?'<span class="ex-ok">✓ Бэлэн</span>':'',dupOf[e.id]?'<b class="ex-warn">⚠ Давхардсан</b>':'',!n?'<span class="ex-warn">Хариултгүй</span>':'',
       e.exam.online?'📱 Цахим':'',e.exam.matGone&&!hasMaterial(e)?'📊 Зөвхөн дүн':'',cls.length?esc(cls.slice(0,6).join(', ')+(cls.length>6?'…':'')):'',
       e.exam.questions?e.exam.questions.length+' асуулт':''].filter(Boolean).join(' · ');
     return`<div class="ex-row${cur?' on':''}${n?'':' ex-empty'}" role="option" tabindex="0" aria-selected="${cur}" data-id="${e.id}">
@@ -3256,14 +3257,14 @@ function renderExams(){
    Өгөгдөл ард нь үргэлж өөрөө хадгалагддаг. "Хадгалах" нь шалгалтыг түгжихгүй — зөвхөн нэр, анги зөв гэж
    тэмдэглэнэ (exam.ok, exam.grade). Хариулт ороогүй, хадгалаагүй шинэ шалгалт "Дутуу" гэж харагдаж,
    Хариултын хуудас, Цахим шалгалт, Хариултын бүртгэл, Анализ руу ороход асуух цонх гарна. */
-var OK_LATER=new Set(),OK_ON=false;   // "Дараа хадгалах" — энэ удаад дахин асуухгүй
+var OK_LATER=new Set(),OK_ON=false;   // "Дараа шалгана" — энэ удаад дахин асуухгүй
 function examNeedsOk(e){return!!e&&!e.exam.ok&&!(e.students||[]).length;}
 function renderOkBar(){
   const b=document.getElementById('okBar');if(!b)return;const e=state,g=examGrade(e),need=examNeedsOk(e);
   b.hidden=false;b.classList.toggle('need',need);
   b.innerHTML=need
-    ?`<span>⚠ <b>Шалгалт хадгалагдаагүй байна.</b> Нэр, ангийг шалгаад хадгална уу.</span><button type="button" class="btn" id="okBarBtn">💾 Хадгалах</button>`
-    :e.exam.ok?`<span class="ex-ok"><b>✓ Хадгалсан</b> · ${g?g+'-р анги':'анги сонгоогүй'}</span><button type="button" class="btn ghost" id="okBarBtn">✏️ Засах</button>`
+    ?`<span>📝 <b>Шалгалтын нэр, ангийг шалгана уу.</b> Оруулсан бүх зүйл автоматаар хадгалагдсан.</span><button type="button" class="btn" id="okBarBtn">✓ Бэлэн болгох</button>`
+    :e.exam.ok?`<span class="ex-ok"><b>✓ Бэлэн</b> · ${g?g+'-р анги':'анги сонгоогүй'}</span><button type="button" class="btn ghost" id="okBarBtn">✏️ Засах</button>`
     :`<span>${g?g+'-р анги':'Анги тодорхойгүй'}</span><button type="button" class="btn ghost" id="okBarBtn">✏️ Нэр, анги засах</button>`;
   $('#okBarBtn').onclick=()=>okDlg(state,'edit',!need);
 }
@@ -3276,18 +3277,18 @@ function okDlg(e,where,edit){
   if(!d){d=document.createElement('dialog');d.id='okDlg';d.className='del-dlg ok-dlg';d.setAttribute('aria-labelledby','okTitle');document.body.appendChild(d);}
   const g0=examGrade(e),n=(e.students||[]).length,scanRisk=where==='s-sheet'||where==='entry';
   d.innerHTML=`<form novalidate>
-    <h2 id="okTitle" style="margin-top:0">${edit?'✏️ Шалгалтын нэр, анги':'💾 Шалгалтаа хадгалах уу?'}</h2>
-    <p class="hint" style="margin:0 0 4px">${edit?'Нэр, ангийг засаад «Хадгалах» дарна уу. Асуулт, хариултыг хүссэн үедээ засаж болно.'
-      :'Шалгалтын нэр, ангийг шалгаад «Хадгалах» дарна уу. Утсаар уншуулахад зөв шалгалт өөрөө сонгогдох нь энэ ангиас хамаарна.'}</p>
+    <h2 id="okTitle" style="margin-top:0">${edit?'✏️ Шалгалтын нэр, анги':'✓ Шалгалт бэлэн үү?'}</h2>
+    <p class="hint" style="margin:0 0 4px">${edit?'Нэр, ангийг засаад «Бэлэн болгох» дарна уу. Асуулт, хариултыг хүссэн үедээ засаж болно.'
+      :'✓ Таны оруулсан бүх зүйл автоматаар хадгалагдсан. Шалгалтын нэр, ангийг шалгаад «Бэлэн болгох» дарна уу. Утсаар уншуулахад зөв шалгалт өөрөө сонгогдох нь энэ ангиас хамаарна.'}</p>
     <label for="okName">Шалгалтын нэр</label><input id="okName" value="${esc(e.exam.title||'')}" placeholder="Жишээ нь: Биологи — явцын сорил 1" autocomplete="off">
     <label for="okGrade">Анги</label><select id="okGrade"><option value="">— Сонгоно уу —</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${i+1===g0?' selected':''}>${i+1}-р анги</option>`).join('')}</select>
     ${scanRisk&&!edit?'<p class="hint" style="margin:8px 0 0">Хариултын хуудас хэвлэх, уншуулахад анги хамгийн чухал.</p>':''}
-    <div class="btns"><button class="btn" type="submit">✓ Хадгалах</button><button class="btn ghost" type="button" data-x>${edit?'Болих':'Дараа хадгалах'}</button>${edit&&e.exam.ok?'<button class="btn ghost" type="button" data-undo>Дутуу болгох</button>':''}</div>
+    <div class="btns"><button class="btn" type="submit">✓ Бэлэн болгох</button><button class="btn ghost" type="button" data-x>${edit?'Болих':'Дараа шалгана'}</button>${edit&&e.exam.ok?'<button class="btn ghost" type="button" data-undo>Дутуу болгох</button>':''}</div>
     <div class="msg" id="okMsg" role="status" style="color:var(--stain)"></div></form>`;
   const f=d.querySelector('form'),m=d.querySelector('#okMsg');
   const later=()=>{d.close();if(edit)return;OK_LATER.add(e.id);
-    toast(scanRisk&&!g0?'⚠ Анги сонгоогүй тул уншуулахад шалгалт буруу сонгогдож болзошгүй. «Миний шалгалтууд»-аас ✏️ дарж хадгална уу.'
-      :'Шалгалт «Дутуу» хэвээр. Дараа «Миний шалгалтууд»-аас ✏️ дарж хадгална уу.');};
+    toast(scanRisk&&!g0?'⚠ Анги сонгоогүй тул уншуулахад шалгалт буруу сонгогдож болзошгүй. «Миний шалгалтууд»-аас ✏️ дарж бэлэн болгоно уу.'
+      :'Шалгалт «Дутуу» хэвээр. Дараа «Миний шалгалтууд»-аас ✏️ дарж бэлэн болгоно уу.');};
   d.querySelector('[data-x]').onclick=later;
   d.oncancel=ev=>{ev.preventDefault();later();};
   const u=d.querySelector('[data-undo]');if(u)u.onclick=()=>{e.exam.ok=0;d.close();save();refreshAll();toast('Шалгалт «Дутуу» боллоо.');};
@@ -3300,7 +3301,7 @@ function okDlg(e,where,edit){
     if(e.exam.cls&&clsGrade(e.exam.cls)&&clsGrade(e.exam.cls)!==g)e.exam.cls='';   // өөр түвшний анги сонгогдсон байвал цэвэрлэнэ
     if(e===state&&entryCls&&clsGrade(entryCls)&&clsGrade(entryCls)!==g)entryCls=examCls(state);
     OK_LATER.delete(e.id);d.close();save();refreshAll();
-    toast('✓ «'+name+'» хадгалагдлаа ('+g+'-р анги).');};
+    toast('✓ «'+name+'» бэлэн боллоо ('+g+'-р анги).');};
   d.showModal();setTimeout(()=>{const i=d.querySelector(edit?'#okName':g0&&e.exam.title?'button[type=submit]':e.exam.title?'#okGrade':'#okName');if(i)i.focus();},30);
 }
 let draft=[], filterCls='', filterVar='', selId=null, VR=[];
@@ -4258,7 +4259,7 @@ function piFree(){if(!PI)return;PI.stop=true;try{PI.doc&&PI.doc.destroy();}catch
 function piOpenDlg(tv){
   piFree();PI={step:'pick'};const d=$('#piDlg');
   if(Number.isInteger(tv)){
-    if(!state||!state.exam.questions.length){alert('Эхлээд А хувилбарын асуултуудаа оруулна уу (жишээ нь "📄 PDF-ээс шалгалт үүсгэх").');return;}
+    if(!state||!state.exam.questions.length){alert('Эхлээд А хувилбарын асуултуудаа оруулна уу (жишээ нь "📄 PDF файл").');return;}
     PI.tv=piClamp(tv,1,3);PI.eid=state.id;}
   $('#piTitle').textContent=PI.tv?'➕ PDF-ээс хувилбар нэмэх':'📄 PDF-ээс шалгалт үүсгэх';
   piPick();if(!d.open)d.showModal();
@@ -4268,7 +4269,6 @@ function piNextVar(){
   if(!vOwn())return 1;const n=vCount(),qs=state.exam.questions;
   for(let v=1;v<n;v++)if(!qs.some(q=>q.alt&&q.alt[v]&&(q.alt[v].img||q.alt[v].key)))return v;
   return Math.min(3,n);}
-$('#pdfImp').addEventListener('click',()=>piOpenDlg());
 $('#pdfImp2').addEventListener('click',()=>piOpenDlg());
 document.querySelectorAll('.pdfVarBtn').forEach(b=>b.addEventListener('click',()=>piOpenDlg(piNextVar())));
 $('#varList').addEventListener('click',e=>{const b=e.target.closest('[data-pdfvar]');if(b)piOpenDlg(+b.dataset.pdfvar);});
@@ -4767,8 +4767,10 @@ function piMake(){
     text:'',rows:r.rows,subs:Array(r.rows).fill(''),opts:Array(10).fill(''),img:safeImg(r.img)}));
   e.exam.p2N=10;
   e.exam.questions=[...qs.filter(q=>!isP4(q)),...P2,...qs.filter(isP4)];
-  db.exams.push(e);
-  if(!saveChecked()){db.exams.pop();saveChecked();
+  /* «Шинэ шалгалт» дараад шууд PDF оруулбал хоосон шалгалт үлдэхгүй — түүнийг PDF-ийн шалгалтаар солино */
+  const old=state,bi=old&&!(old.students||[]).length&&!(old.exam.online)&&old.exam.questions.every(q=>!q.text&&!q.topic&&!q.img&&!q.key&&!(q.opts||[]).some(Boolean)&&!(q.stmts||[]).some(Boolean))?db.exams.indexOf(old):-1;
+  if(bi>=0)db.exams.splice(bi,1,e);else db.exams.push(e);
+  if(!saveChecked()){if(bi>=0)db.exams.splice(bi,1,old);else db.exams.pop();saveChecked();
     if(PI.q!=='lo'){if(confirm('Хөтчийн санах ой хүрэлцэхгүй байна ('+Math.round(piKB()/1024*10)/10+' МБ зураг). Зургийг жижигрүүлж ('+PI_Q.lo.label+') дахин оролдох уу?'))piShrink();}
     else piMsg('Хөтчийн санах ой дүүрчээ. "Нөөц" хэсгээс нөөц файлаа татаад, хуучин шалгалтуудаа устгаад дахин оролдоно уу.',true);
     return;}
@@ -5986,10 +5988,10 @@ function qtplRender(){
     <div class="qtpl-btns"><button type="button" class="btn ghost" data-q="copy">📋 Хуулах</button>${put}</div></div></div>`;
   else P.innerHTML=`<p style="margin-top:0">Word, Excel-ээс <b>текстээр хуулахад зураг ордоггүй</b>. Зурагтай асуултыг 2 аргаар оруулна:</p>
     <ol class="qtpl-rules">
-      <li><b>Зурагтай нь бүгдийг (зөвлөж байна):</b> Word файлаа <b>File → Save As → PDF</b> гэж хадгалаад <b>«📄 PDF-ээс шалгалт үүсгэх»</b>-ээр оруулна. Асуулт бүр зураг, график, хүснэгттэйгээ хамт тайрагдана. Хариултаа тэр цонхны хариулт бичих нүдэнд <code>A C B …</code> гэж бичнэ (10-аас олон асуулттай бол Word-ийн төгсгөлд бичсэн <code>1. A</code>… жагсаалтыг өөрөө уншина).</li>
+      <li><b>Зурагтай нь бүгдийг (зөвлөж байна):</b> Word файлаа <b>File → Save As → PDF</b> гэж хадгалаад <b>«📄 PDF файл»</b>-аар оруулна. Асуулт бүр зураг, график, хүснэгттэйгээ хамт тайрагдана. Хариултаа тэр цонхны хариулт бичих нүдэнд <code>A C B …</code> гэж бичнэ (10-аас олон асуулттай бол Word-ийн төгсгөлд бичсэн <code>1. A</code>… жагсаалтыг өөрөө уншина).</li>
       <li><b>Текстээр:</b> асуултаа энд оруулаад, зурагтай асуултынхаа <b>«Зураг оруулах»</b> товчоор зургаа нэмнэ (эсвэл Word-оос зургаа хуулаад асуултын нүдэнд <b>Ctrl + V</b>).</li>
     </ol>
-    <div class="qtpl-btns"><button type="button" class="btn" data-q="pdf">📄 PDF-ээс шалгалт үүсгэх</button></div>`;
+    <div class="qtpl-btns"><button type="button" class="btn" data-q="pdf">📄 PDF файлаас оруулах</button></div>`;
 }
 function qtplText(){return qtplTab==='excel'?QTPL.excel.map(r=>r.map(c=>/[\n\t"]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join('\t')).join('\n'):QTPL[qtplTab]||'';}
 $('#qtplBtn').addEventListener('click',()=>{qtplRender();$('#qtplDlg').showModal();});
