@@ -1428,11 +1428,11 @@ body.student #studentApp{display:block}
         <div class="xi-f"><label for="title"><i class="xi-ic c-blue" aria-hidden="true">🏆</i>Шалгалтын нэр</label><input id="title" placeholder="Жишээ: Биологи, 11-р анги, I улирал"></div>
         <div class="xi-f"><label for="edate"><i class="xi-ic c-green" aria-hidden="true">📅</i>Огноо</label><input id="edate" type="date"></div>
         <div class="xi-f"><label for="qcount"><i class="xi-ic c-violet" aria-hidden="true">✅</i>I хэсэг (тест): асуултын тоо</label><input id="qcount" type="number" min="1" max="60"></div>
-        <div class="xi-f"><label for="optn"><i class="xi-ic c-amber" aria-hidden="true">🔤</i>I хэсэг: хувилбарын тоо</label><select id="optn">
-          <option value="3">3 (A B C)</option><option value="4">4 (A B C D)</option><option value="5">5 (A B C D E)</option></select></div>
+        <div class="xi-f"><label for="optn"><i class="xi-ic c-amber" aria-hidden="true">🔤</i>I хэсэг: сонголтын тоо</label><select id="optn">
+          <option value="3">3 (A–C)</option><option value="4">4 (A–D)</option><option value="5">5 (A–E)</option></select></div>
         <div class="xi-f"><label for="qcount4"><i class="xi-ic c-purple" aria-hidden="true">⚖️</i>III хэсэг: үнэн/худал (0–60)</label><input id="qcount4" type="number" min="0" max="60"></div>
         <div class="xi-f"><label for="qcount3"><i class="xi-ic c-teal" aria-hidden="true">✍️</i>IV хэсэг: задгай даалгавар (0–6)</label><input id="qcount3" type="number" min="0" max="6"></div>
-        <div class="xi-f xi-span2"><label for="vcount"><i class="xi-ic c-green" aria-hidden="true">📊</i>Хувилбарын тоо</label><select id="vcount">
+        <div class="xi-f xi-span2"><label for="vcount"><i class="xi-ic c-green" aria-hidden="true">📊</i>Шалгалтын хувилбар (А, Б…)</label><select id="vcount">
           <option value="1">1 хувилбар</option><option value="2">2 хувилбар (А, Б)</option>
           <option value="3">3 хувилбар (А, Б, В)</option><option value="4">4 хувилбар (А, Б, В, Г)</option></select></div>
         <div class="xi-p2">
@@ -2056,7 +2056,7 @@ body.student #studentApp{display:block}
   <!-- ======================= -->
   <details class="panel hp hp-sec" id="h-var">
     <summary><i class="hp-ic">🅰</i><span>А, Б хувилбар</span><small>хуулахаас сэргийлэх</small></summary>
-    <div class="hp-short"><b>Товчхондоо</b> "Хувилбарын тоо"-г 2 болгоно. <b>Өөр асуултууд</b> горимд А-гийн доор Б хувилбарын асуултууд тусдаа хайрцагт гарч, зөв хариултыг нь тусад нь оруулна. Анализ хоёуланг нь нэгтгэнэ.</div>
+    <div class="hp-short"><b>Товчхондоо</b> "Шалгалтын хувилбар"-ыг 2 болгоно. <b>Өөр асуултууд</b> горимд А-гийн доор Б хувилбарын асуултууд тусдаа хайрцагт гарч, зөв хариултыг нь тусад нь оруулна. Анализ хоёуланг нь нэгтгэнэ.</div>
     <h3>Хоёр горим</h3>
     <div class="hp-two">
       <div><b>Өөр асуултууд</b> <small>(шинэ шалгалтад анхнаасаа)</small>
@@ -4636,7 +4636,7 @@ function piReview(){
     <p class="hint" style="margin:0 0 6px">Асуулт бүрийг <b>нүдээр шалгана уу</b>: зураг дээр дарвал томорно. Хүрээ буруу бол <b>✎</b> дарж засна.</p>
     <div class="pi-set">
       <div><label for="piTitleIn">Шалгалтын нэр</label><input id="piTitleIn" value="${esc(PI.title)}" maxlength="120"></div>
-      <div><label for="piOpt">Хувилбарын тоо</label><select id="piOpt"><option value="4"${O.length===4?' selected':''}>4 (A–D)</option><option value="5"${O.length===5?' selected':''}>5 (A–E)</option><option value="3"${O.length===3?' selected':''}>3 (A–C)</option></select></div>
+      <div><label for="piOpt">Сонголтын тоо</label><select id="piOpt"><option value="4"${O.length===4?' selected':''}>4 (A–D)</option><option value="5"${O.length===5?' selected':''}>5 (A–E)</option><option value="3"${O.length===3?' selected':''}>3 (A–C)</option></select></div>
       <div><label for="piPts">Бүх асуултын оноо</label><input id="piPts" type="number" min="0.5" max="20" step="0.5" value="${new Set(R.map(r=>r.points)).size===1&&R.length?R[0].points:''}" placeholder="өөр өөр" title="Энд бичвэл бүх асуултад ижил оноо тавина. Асуулт бүрийн оноог картан дээр нь засна."></div>
     </div>
     <div class="pi-topic" role="group" aria-label="Агуулгыг олон асуултад нэг дор оноох">
@@ -6310,13 +6310,13 @@ $('#vmode').addEventListener('change',e=>{
 $('#optn').addEventListener('change',e=>{
   if(matGuard())return;
   const nw=Math.max(2,Math.min(5,+e.target.value||4));
-  if(nw<optN()&&state.students.length&&!confirm('⚠ Хувилбарын тоог '+optN()+' → '+nw+' болгож байна.\n\n'
+  if(nw<optN()&&state.students.length&&!confirm('⚠ I хэсгийн сонголтын тоог '+optN()+' → '+nw+' болгож байна.\n\n'
     +'Хүрээнээс гарсан зөв хариултууд өөрчлөгдөж, '+state.students.length+' сурагчийн дүн шинэчлэгдэнэ.'+UNDO_NOTE+'\n\nҮргэлжлүүлэх үү?')){renderSetup();return;}
-  snap('хувилбарын тоо '+optN()+' → '+nw);
+  snap('сонголтын тоо '+optN()+' → '+nw);
   state.exam.optN=nw;
   const O=opts1();state.exam.questions.forEach(q=>{if(!isP2(q)&&!isP3(q)&&!O.includes(q.key))q.key=O[O.length-1];});
   save();refreshAll();
-  undoBar('Хувилбарын тоо '+O.length+' боллоо.');
+  undoBar('Сонголтын тоо '+O.length+' боллоо.');
   const m=$('#qbulkMsg');m.style.color='';
   m.textContent='I хэсгийн хариулт '+O.join(', ')+' боллоо. Хариултын хуудсаа дахин хэвлэнэ үү.';
 });
