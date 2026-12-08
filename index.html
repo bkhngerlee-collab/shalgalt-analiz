@@ -487,6 +487,24 @@ td input,td select{min-width:70px}
 .ex-row:hover .ex-del,.ex-del:focus-visible{opacity:1}
 .ex-del:hover{background:var(--stain-soft);opacity:1}
 .ex-act{display:flex;gap:4px;justify-content:flex-end}
+.ex-more{border:1px solid var(--line);background:var(--surface);font:inherit;font-size:1.2rem;line-height:1;width:38px;height:34px;border-radius:9px;cursor:pointer;color:var(--muted);padding:0 0 6px}
+.ex-more:hover,.ex-more[aria-expanded="true"]{background:var(--bg);color:var(--ink);border-color:var(--leaf)}
+.ex-menu{position:fixed;z-index:60;min-width:210px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:6px}
+.ex-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;font:inherit;font-size:.95rem;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--ink)}
+.ex-menu button:hover,.ex-menu button:focus-visible{background:var(--bg);outline:none}
+.ex-menu .ex-mi-del{color:var(--stain)}
+.ex-mon{position:sticky;top:0;z-index:1;background:var(--bg);color:var(--muted);font-size:.8rem;font-weight:700;padding:6px 16px;border-bottom:1px solid var(--line)}
+.ex-res{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ex-res b{font-size:.84rem}.ex-res b.good{color:var(--leaf)}.ex-res b.mid{color:var(--iodine)}.ex-res b.bad{color:var(--stain)}
+.ex-trk{display:block;height:8px;border-radius:5px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.ex-trk i{display:block;height:100%;border-radius:5px}.ex-trk i.good{background:var(--leaf)}.ex-trk i.mid{background:var(--iodine)}.ex-trk i.bad{background:var(--stain)}
+.ex-wait{font-size:.82rem;color:var(--muted);font-style:italic}
+.ex-chip.ex-chip-warn{background:#FFF1C2;border-color:#F2C94C;color:#7A5200;font-weight:600}
+.ex-list.ex-nog .ex-row{grid-template-columns:minmax(0,1fr) 190px 64px 44px}.ex-list.ex-nog .ex-g{display:none}
+.gd-list{max-height:55vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.gd-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);margin:0;font-weight:400}
+.gd-row:last-child{border-bottom:0}.gd-row span{min-width:0}.gd-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gd-row small{color:var(--muted)}.gd-row select{width:auto;flex:0 0 130px;margin:0}
 .ex-edit{border:0;background:transparent;font:inherit;font-size:1rem;width:34px;height:34px;border-radius:8px;cursor:pointer;opacity:.6;padding:0}
 .ex-row:hover .ex-edit,.ex-edit:focus-visible{opacity:1}
 .ex-edit:hover{background:var(--leaf-soft);opacity:1}
@@ -516,7 +534,7 @@ td input,td select{min-width:70px}
 .del-opt.keep:hover,.del-opt.keep:focus-visible{box-shadow:0 0 0 3px rgba(4,120,87,.25)}
 .del-opt.all:hover,.del-opt.all:focus-visible{border-color:var(--stain);background:var(--stain-soft)}
 .ex-warn{color:var(--iodine)}
-.ex-row{display:grid;grid-template-columns:92px minmax(0,1fr) 128px 112px 72px;gap:14px;align-items:center;width:100%;text-align:left;
+.ex-row{display:grid;grid-template-columns:92px minmax(0,1fr) 190px 64px 44px;gap:14px;align-items:center;width:100%;text-align:left;
   border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 16px;font:inherit;color:var(--ink);cursor:pointer;border-radius:0}
 .ex-row:last-child{border-bottom:0}
 .ex-row:hover{background:var(--bg)}
@@ -546,8 +564,8 @@ td input,td select{min-width:70px}
 @media(max-width:660px){
   .ex-row{grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 10px;padding:10px 12px}
   .ex-t{grid-column:1/4;grid-row:2}
-  .ex-d{grid-column:2;grid-row:1;justify-self:end}.ex-n{grid-column:3/5;grid-row:1;justify-self:end}
-  .ex-act{grid-column:4;grid-row:2}.ex-del,.ex-edit{opacity:.6}
+  .ex-d{grid-column:4;grid-row:1;justify-self:end}.ex-res{grid-column:2/4;grid-row:1;justify-self:end;width:100%;max-width:200px}
+  .ex-act{grid-column:4;grid-row:2}.ex-list.ex-nog .ex-row{grid-template-columns:auto minmax(0,1fr) auto auto}
   .ex-tools input{max-width:none}
 }
 /* Шалгалтын мэдээлэл: ногоон толгойтой карт, талбар бүр өнгөт тэмдэгтэй */
@@ -3243,6 +3261,17 @@ const clsGrade=n=>+classParts(n).grade||0;
 function examLabel(e){const g=examGrade(e);
   return(g?'['+g+'-р анги] ':'')+examName(e)+(e.exam.date?' · '+e.exam.date:'')+' · '+e.students.length+' сурагч';}
 let exGrade='all';try{exGrade=localStorage.getItem('shalgalt-ex-grade')||'all';}catch(x){}
+/* Жагсаалтын сарын гарчиг: "2026-11-19" → "2026 оны 11-р сар" */
+const exMonth=d=>{const m=/^(\d{4})-(\d{2})/.exec(d||'');return m?m[1]+' оны '+(+m[2])+'-р сар':'Огноогүй';};
+/* Шалгалтын ангийн дундаж (%) — compute() нь нээлттэй шалгалт (state) дээр ажилладаг тул түр сольж бодно; өгөгдөл өөрчлөгдөөгүй бол дахин бодохгүй */
+const EX_AVG=new Map();
+function exAvg(e){
+  let sig;try{sig=e.students.length+'|'+JSON.stringify(e.students.map(s=>[s.answers,s.fix,s.ovr,s.v]))+'|'+JSON.stringify(e.exam.questions.map(q=>[q.key,q.points,q.part,q.scale,q.tfmode,q.rows,(q.alt||[]).map(x=>x&&x.key)]))+'|'+(e.exam.p2mode||'')+(e.exam.variants?JSON.stringify(e.exam.variants):'');}catch(x){return null;}
+  const c=EX_AVG.get(e.id);if(c&&c.sig===sig)return c.v;
+  const keep=state;let v=null;
+  try{state=e;v=compute(e.students).avg;}catch(x){v=null;}finally{state=keep;}
+  EX_AVG.set(e.id,{sig,v});return v;
+}
 function renderExams(){
   const box=$('#exList');if(!box)return;
   const all=db.exams.slice().sort((a,b)=>(b.exam.date||'').localeCompare(a.exam.date||'')||(b.students.length-a.students.length));
@@ -3258,17 +3287,27 @@ function renderExams(){
   all.slice().reverse().forEach(e=>{const k=[e.exam.title||'',e.exam.date||'',e.exam.questions.length,e.students.length,
       h32(JSON.stringify(e.students.map(s=>[s.cls,s.name,s.answers])))].join('|');
     if(seenK[k])dupOf[e.id]=true;else seenK[k]=1;});
+  /* Ангигүй шалгалтууд байвал нэг товчоор анги тохируулах */
+  const noG=all.filter(e=>!examGrade(e)).length;
+  if(noG&&grades.length>1)chips.insertAdjacentHTML('beforeend',`<button type="button" class="ex-chip ex-chip-warn" id="exSetGrades" title="Ангигүй шалгалтуудад анги сонгох">⚠ Ангигүй ${noG} — анги тохируулах</button>`);
+  /* Анги шүүсэн үед мөр бүрийн ангийн шошго давхардана — нууна */
+  box.classList.toggle('ex-nog',exGrade!=='all');
+  let mon=null;
   box.innerHTML=list.length?list.map(e=>{const g=examGrade(e),n=e.students.length,cur=e.id===state.id;
     const cls=[...new Set(e.students.map(s=>s.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'mn',{numeric:true}));
-    const sub=[cur?'<b class="ex-cur">● Нээлттэй</b>':'',examNeedsOk(e)?'<b class="ex-dutuu">Дутуу</b>':e.exam.ok?'<span class="ex-ok">✓ Бэлэн</span>':'',dupOf[e.id]?'<b class="ex-warn">⚠ Давхардсан</b>':'',!n?'<span class="ex-warn">Хариултгүй</span>':'',
+    const sub=[cur?'<b class="ex-cur">● Нээлттэй</b>':'',examNeedsOk(e)?'<b class="ex-dutuu">Дутуу</b>':e.exam.ok?'<span class="ex-ok">✓ Бэлэн</span>':'',dupOf[e.id]?'<b class="ex-warn">⚠ Давхардсан</b>':'',
       e.exam.online?'📱 Цахим':'',e.exam.matGone&&!hasMaterial(e)?'📊 Зөвхөн дүн':'',cls.length?esc(cls.slice(0,6).join(', ')+(cls.length>6?'…':'')):'',
-      e.exam.questions?e.exam.questions.length+' асуулт':''].filter(Boolean).join(' · ');
-    return`<div class="ex-row${cur?' on':''}${n?'':' ex-empty'}" role="option" tabindex="0" aria-selected="${cur}" data-id="${e.id}">
+      e.exam.questions?e.exam.questions.length+' асуулт':'',n?n+' сурагч':''].filter(Boolean).join(' · ');
+    const m=exMonth(e.exam.date),head=m!==mon?`<div class="ex-mon" role="presentation">${esc(m)}</div>`:'';mon=m;
+    const a=n?exAvg(e):null;
+    const res=a==null?`<span class="ex-res ex-wait">${n?'':'Хариулт ороогүй'}</span>`
+      :`<span class="ex-res" title="Ангийн дундаж гүйцэтгэл"><span class="ex-trk"><i class="${lvl(a)}" style="width:${Math.max(2,Math.min(100,a))}%"></i></span><b class="${lvl(a)}">Дундаж ${Math.round(a)}%</b></span>`;
+    return`${head}<div class="ex-row${cur?' on':''}${n?'':' ex-empty'}" role="option" tabindex="0" aria-selected="${cur}" data-id="${e.id}">
       <span class="ex-g${g?' g'+Math.min(12,Math.max(9,g)):''}">${g?g+'-р анги':'—'}</span>
       <span class="ex-t"><span>${esc(examName(e))}</span><small>${sub}</small></span>
-      <span class="ex-d">📅 ${esc(e.exam.date||'огноогүй')}</span>
-      <span class="ex-n">👥 ${n} сурагч</span>
-      <span class="ex-act"><button type="button" class="ex-edit" data-edit="${e.id}" title="Шалгалтын нэр, анги засах" aria-label="${esc(examName(e))} шалгалтын нэр, анги засах">✏️</button><button type="button" class="ex-del" data-del="${e.id}" title="Энэ шалгалтыг устгах" aria-label="${esc(examName(e))} шалгалтыг устгах">🗑</button></span></div>`;}).join('')
+      ${res}
+      <span class="ex-d">${esc(e.exam.date?e.exam.date.slice(5):'—')}</span>
+      <span class="ex-act"><button type="button" class="ex-more" data-more="${e.id}" title="Засах, устгах" aria-label="${esc(examName(e))} — цэс" aria-haspopup="menu">⋯</button></span></div>`;}).join('')
     :`<p class="ex-none">${q?'"'+esc($('#exFind').value)+'" нэртэй шалгалт олдсонгүй.':'Энэ ангид шалгалт алга.'}</p>`;
   $('#curTitle').textContent=state.exam.title?'📄 '+examLabel(state):'';
   $('#curTitle').title=state.exam.title?'Одоо нээлттэй шалгалт':'';
@@ -5034,12 +5073,53 @@ $('#title').addEventListener('change',renderSheetPanel);
 $('#edate').addEventListener('change',()=>setTimeout(renderSheetPanel));
 $('#edate').addEventListener('change',e=>{state.exam.date=e.target.value;save();});
 $('#exList').addEventListener('click',e=>{
-  const d=e.target.closest('.ex-del');if(d){e.stopPropagation();deleteExam(d.dataset.del);return;}
-  const ed=e.target.closest('.ex-edit');if(ed){e.stopPropagation();const x=db.exams.find(k=>k.id===ed.dataset.edit);if(x)okDlg(x,'edit',true);return;}
+  const mo=e.target.closest('.ex-more');if(mo){e.stopPropagation();exMenu(mo);return;}
   const b=e.target.closest('.ex-row');if(!b||b.dataset.id===state.id)return;openExam(b.dataset.id);});
+/* Мөрийн «⋯» цэс: засах, анализ, устгах (жагсаалт гүйдэг тул цэс хуудсанд тогтмол байрлалтай гарна) */
+function exMenuClose(){const m=document.getElementById('exMenu');if(m)m.remove();document.querySelectorAll('.ex-more[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));}
+function exMenu(btn){
+  const open=btn.getAttribute('aria-expanded')==='true';exMenuClose();if(open)return;
+  const id=btn.dataset.more,x=db.exams.find(k=>k.id===id);if(!x)return;
+  const m=document.createElement('div');m.id='exMenu';m.className='ex-menu';m.setAttribute('role','menu');
+  m.innerHTML=`<button type="button" role="menuitem" data-mi="edit">✏️ Нэр, анги засах</button>
+    ${x.students.length?'<button type="button" role="menuitem" data-mi="ana">📊 Анализ нээх</button>':''}
+    <button type="button" role="menuitem" data-mi="del" class="ex-mi-del">🗑 Устгах…</button>`;
+  document.body.appendChild(m);btn.setAttribute('aria-expanded','true');
+  const r=btn.getBoundingClientRect(),h=m.offsetHeight,w=m.offsetWidth;
+  m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
+  m.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px';
+  m.addEventListener('click',ev=>{const it=ev.target.closest('[data-mi]');if(!it)return;exMenuClose();
+    if(it.dataset.mi==='edit')okDlg(x,'edit',true);
+    else if(it.dataset.mi==='ana'){if(x.id!==state.id)openExam(x.id);go('analysis');}
+    else deleteExam(x.id);});
+  const f=m.querySelector('button');if(f)f.focus();
+}
+/* Ангигүй шалгалтуудад анги оноох цонх. Санал: шалгалтын анги (exam.cls) → ангийн нэрсийн түвшин */
+function gradeDlg(){
+  const L=db.exams.filter(e=>!examGrade(e)).sort((a,b)=>(b.exam.date||'').localeCompare(a.exam.date||''));if(!L.length)return;
+  let d=document.getElementById('gradeDlg');
+  if(!d){d=document.createElement('dialog');d.id='gradeDlg';d.className='del-dlg';d.setAttribute('aria-labelledby','gradeTitle');document.body.appendChild(d);}
+  const sug=e=>clsGrade(e.exam.cls||'')||0;
+  d.innerHTML=`<h2 id="gradeTitle" style="margin:0 0 4px">Ангигүй шалгалтууд (${L.length})</h2>
+    <p class="hint" style="margin:0 0 10px">Шалгалт бүрийн ангийг сонгоод «Хадгалах» дарна. Мэдэхгүй бол «—» хэвээр үлдээж болно. Анги нь жагсаалтыг шүүх, хариултын хуудсыг зөв ангид уншуулахад хэрэгтэй.</p>
+    <div class="gd-list">${L.map(e=>`<label class="gd-row"><span><b>${esc(examName(e))}</b><small>${esc(e.exam.date||'огноогүй')} · ${e.exam.questions.length} асуулт</small></span>
+      <select data-gid="${e.id}" aria-label="${esc(examName(e))} — анги"><option value="0">—</option>${Array.from({length:12},(_,k)=>k+1).map(g=>`<option value="${g}"${g===sug(e)?' selected':''}>${g}-р анги</option>`).join('')}</select></label>`).join('')}</div>
+    <div class="btns" style="margin:14px 0 0;justify-content:flex-end"><button type="button" class="btn ghost" data-gd="x">Болих</button><button type="button" class="btn" data-gd="ok">Хадгалах</button></div>`;
+  d.onclick=ev=>{const b=ev.target.closest('[data-gd]');if(!b)return;
+    if(b.dataset.gd==='ok'){const sel=[...d.querySelectorAll('select[data-gid]')].filter(s=>+s.value);
+      if(sel.length){snap('Шалгалтын анги');sel.forEach(s=>{const e=db.exams.find(k=>k.id===s.dataset.gid);if(e)e.exam.grade=+s.value;});save();renderOkBar();
+        undoBar(sel.length+' шалгалтад анги тохирууллаа.');}}
+    d.close();};
+  d.showModal();
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#exMenu,.ex-more'))exMenuClose();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('exMenu'))exMenuClose();});
+window.addEventListener('scroll',exMenuClose,true);
+window.addEventListener('resize',exMenuClose);
 $('#exList').addEventListener('keydown',e=>{const b=e.target.closest('.ex-row');
   if(!b||e.target!==b||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();if(b.dataset.id!==state.id)openExam(b.dataset.id);});
-$('#exGrades').addEventListener('click',e=>{const b=e.target.closest('.ex-chip');if(!b)return;exGrade=b.dataset.g;
+$('#exGrades').addEventListener('click',e=>{if(e.target.closest('#exSetGrades')){gradeDlg();return;}
+  const b=e.target.closest('.ex-chip');if(!b)return;exGrade=b.dataset.g;
   try{localStorage.setItem('shalgalt-ex-grade',exGrade);}catch(x){}renderExams();});
 $('#exFind').addEventListener('input',renderExams);
 $('#newExam').addEventListener('click',()=>{addExam(blank(5));$('#title').focus();});
