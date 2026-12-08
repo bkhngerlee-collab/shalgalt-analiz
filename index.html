@@ -1459,11 +1459,6 @@ body.student #studentApp{display:block}
       <p class="hint" id="vordHint" style="margin:0 0 8px">Хувилбар бүр нь <b>ижил асуултуудын өөр дараалал</b>. Доорх жагсаалт нь "энэ хувилбарын 1, 2, 3-р асуулт нь үндсэн хувилбарын хэд дэх асуулт вэ" гэдгийг заана. Word дээрх хуудсаа энэ дараалалтай тааруулж бэлдэнэ (эсвэл эсрэгээр, бэлэн хуудсныхаа дарааллыг энд бичнэ).</p>
       <div id="varList"></div>
     </div>
-    <div class="pdfvar-bar" id="pdfVarBar" hidden>
-      <span><b>Хувилбар нэмэх:</b> <span id="pdfVarTxt">Б хувилбарын асуулт, хариултын PDF-ийг энэ шалгалтад нэмнэ. Агуулга, оноо нь А хувилбарынхтай ижил болно.</span></span>
-      <button type="button" class="btn pdfVarBtn" title="Энэ шалгалтад Б (В, Г) хувилбарын асуултын PDF, хариултыг нэмнэ">➕ PDF-ээс Б хувилбар нэмэх</button>
-      <div class="msg" id="pdfVarMsg" role="status" style="flex-basis:100%;margin:0"></div>
-    </div>
     <div style="margin-top:14px">
       <div id="bloomBox"></div>
       <div class="qtools"><button type="button" class="btn ghost" id="qOpenAll">▾ Бүх асуултын текстийг дэлгэх</button>
@@ -3785,16 +3780,7 @@ function vSet(count){
   state.students.forEach(s=>{if(s.v>=count)s.v=0;});
   save();renderSetup();
 }
-/* "PDF-ээс Б хувилбар нэмэх" товч: PDF-ээс үүсгэсэн эсвэл "Өөр асуултууд" хувилбартай шалгалтад ил харагдана */
-function renderPdfVar(){
-  const bar=$('#pdfVarBar');if(!bar)return;const qs=state.exam.questions,v=piNextVar(),V=VNAMES[v],full=vOwn()&&vCount()===4&&v===3&&qs.some(q=>q.alt&&q.alt[3]&&(q.alt[3].img||q.alt[3].key));
-  bar.hidden=!qs.length||!(state.exam.src==='pdf'||vOwn());
-  document.querySelectorAll('.pdfVarBtn').forEach(b=>{b.textContent='➕ PDF-ээс '+V+' хувилбар нэмэх';b.disabled=full;});
-  $('#pdfVarTxt').textContent=full?'4 хувилбар (А–Г) бүгд орсон байна. Солих бол дээрх хувилбарын хайрцагт "дахин оруулах" товчийг дарна.'
-    :V+' хувилбарын асуултын PDF, хариултын PDF-ийг энэ шалгалтад нэмнэ. Агуулга, оноо нь А хувилбарынхтай ижил болно.'
-     +(vCount()>1?' Хариултын хуудсыг хувилбар бүгд орсны дараа хэвлэнэ үү — тэгвэл хуудсан дээр «Хувилбар» дугуй гарч, камер өөрөө ялгана.':'');}
 function renderVariants(){
-  renderPdfVar();
   const box=$('#varBox');if(!box)return;
   const n=vCount();box.hidden=n<2;$('#vcount').value=n;
   const own=vOwn();$('#qbulkVarRow').hidden=!own;
@@ -4383,7 +4369,6 @@ function piNextVar(){
   for(let v=1;v<n;v++)if(!qs.some(q=>q.alt&&q.alt[v]&&(q.alt[v].img||q.alt[v].key)))return v;
   return Math.min(3,n);}
 $('#pdfImp2').addEventListener('click',()=>piOpenDlg());
-document.querySelectorAll('.pdfVarBtn').forEach(b=>b.addEventListener('click',()=>piOpenDlg(piNextVar())));
 $('#varList').addEventListener('click',e=>{const b=e.target.closest('[data-pdfvar]');if(b)piOpenDlg(+b.dataset.pdfvar);});
 $('#piX').addEventListener('click',()=>{
   if(PI&&PI.step==='review'&&PI.regs&&PI.regs.length&&!confirm('Шалгалт үүсгээгүй байна. Цонхыг хаавал уншсан асуултууд алга болно. Хаах уу?'))return;
@@ -4407,7 +4392,7 @@ function piPick(){
         <select id="piTv"><option value="0"${tv?'':' selected'}>Шинэ шалгалт (${VNAMES[0]} хувилбар)</option>${[1,2,3].map(v=>`<option value="${v}"${v===tv?' selected':''}>«${T}» шалгалтын ${VNAMES[v]} хувилбар</option>`).join('')}</select></div>
       <p class="hint" style="margin:0">${tv?`${VNAMES[tv]} хувилбарын <b>асуултын PDF</b> болон <b>хариултын PDF</b>-ийг сонгоно. ${VNAMES[0]} хувилбарт <b>${nq}</b> асуулт байгаа —
         энэ хувилбарт ч яг ижил тооны асуулт байх ёстой. Агуулга, оноо нь ${VNAMES[0]} хувилбарынхтай ижил болно. Хоёр хувилбарын хариулт нэг PDF-д
-        «А хувилбар | Б хувилбар» баганатай байвал тэр файлаа сонгоход тохирох багана нь өөрөө сонгогдоно.`
+        «А хувилбар | Б хувилбар» баганатай байвал тэр файлаа сонгоход тохирох багана нь өөрөө сонгогдоно. <b>Хариултын хуудсыг хувилбар бүгд орсны дараа хэвлэнэ</b> — тэгвэл хуудсан дээр «Хувилбар» дугуй гарч, камер өөрөө ялгана.`
         :`Энэ PDF-ээс <b>шинэ шалгалт</b> үүснэ. Харин «${T}» шалгалтын <b>Б хувилбар</b> бол цэснээс Б-г сонгоно — асуулт бүр ${VNAMES[0]} хувилбарын ижил дугаартай асуулттай нэгтгэгдэнэ.`}</p></div>`
       :`<p class="hint" style="margin-top:0">🅰 <b>Б хувилбар нэмэх бол:</b> эхлээд ${VNAMES[0]} хувилбарын PDF-ээ оруулж шалгалтаа үүсгэнэ. Дараа нь «📄 PDF файл»-ыг дахин дарахад энд <b>«Энэ PDF аль хувилбар вэ»</b> цэс гарч, Б-г сонгоно.</p>`)+`
     <p class="hint" style="margin-top:0">Бэлэн шалгалтын PDF-ийг (жишээ нь IGCSE-ийн <b>question paper</b>) сонгоход асуулт бүрийг <b>схем, хүснэгт, A–D хувилбартай нь</b>
