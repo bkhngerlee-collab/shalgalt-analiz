@@ -478,6 +478,10 @@ td input,td select{min-width:70px}
 /* Миний шалгалтууд: цэгцтэй жагсаалт */
 .ex-tools{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
 .ex-tools input{flex:1 1 220px;max-width:320px}
+.ex-tools .ex-new{margin:0 0 0 auto;order:0;white-space:nowrap}.ex-tools .ex-chips{flex-basis:100%;order:1}
+.ex-clean{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px;padding:10px 14px;border-radius:12px;border:1px solid #F2C94C;background:#FFF8E1;color:#5c4300}
+.ex-clean>span{flex:1 1 260px}.ex-clean .btn{margin:0}
+@media (prefers-color-scheme:dark){.ex-clean{background:rgba(242,201,76,.12);color:#F2C94C}}
 .ex-chips{display:flex;gap:6px;flex-wrap:wrap}
 .ex-chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font:inherit;font-size:.85rem;cursor:pointer;color:var(--ink)}
 .ex-chip:hover{border-color:var(--leaf);color:var(--leaf)}
@@ -1368,12 +1372,12 @@ body.student #studentApp{display:block}
     <p class="hint">Шалгалт бүр асуулт, хариулт, анализынхаа хамт тусдаа хадгалагдана. Жагсаалтаас сонгоход өмнөх шалгалтын анализ буцаж нээгдэнэ.</p>
     <div class="ex-tools">
       <input id="exFind" type="search" placeholder="🔍 Шалгалт хайх…" aria-label="Шалгалтыг нэрээр хайх" autocomplete="off">
+      <button class="btn ic ic-plus ex-new" id="newExam" title="Шинэ шалгалт үүсгээд материал оруулах хэсэг рүү шилжинэ">Шинэ шалгалт</button>
       <div class="ex-chips" id="exGrades" role="group" aria-label="Ангиар шүүх"></div>
     </div>
+    <div class="ex-clean" id="exClean" hidden></div>
     <div class="ex-list" id="exList" role="listbox" aria-label="Миний шалгалтууд"></div>
     <div class="btns">
-      <button class="btn ic ic-plus" id="newExam">Шинэ шалгалт</button>
-      <button class="btn ghost ic ic-copy" id="copyExam">Ижил асуулттай дахин шалгалт</button>
       <button class="btn danger ic ic-trash" id="reset">Энэ шалгалтыг устгах</button>
     </div>
   </div>
@@ -2067,7 +2071,7 @@ body.student #studentApp{display:block}
     <ul class="hp-list">
       <li>Хариулт орсон шалгалтын <b>асуулт нэмэх, хасах, тоог өөрчлөх түгжигдэнэ</b>. Агуулга, зөв хариулт, оноо, текстийг чөлөөтэй засна. Хэрэгтэй бол "Түгжээг тайлах".</li>
       <li>Устгах төрлийн үйлдлийн дараа баруун доод буланд <b>"↶ Буцаах"</b> 30 секунд гарна. Хуудсаа шинэчилбэл арилна.</li>
-      <li>Өнгөрсөн жилийн ижил шалгалтыг дахин авах бол <b>"Ижил асуулттай дахин шалгалт"</b> — асуулт хуулагдаж, хариулт нь хоосон шинэ шалгалт үүснэ.</li>
+      <li>Өнгөрсөн жилийн ижил шалгалтыг дахин авах бол тэр шалгалтын мөрөн дээрх <b>«⋯» → «📋 Хуулбар үүсгэх»</b> — асуулт хуулагдаж, хариулт нь хоосон шинэ шалгалт үүснэ.</li>
     </ul>
   </details>
 
@@ -3309,6 +3313,7 @@ function renderExams(){
       <span class="ex-d">${esc(e.exam.date?e.exam.date.slice(5):'—')}</span>
       <span class="ex-act"><button type="button" class="ex-more" data-more="${e.id}" title="Засах, устгах" aria-label="${esc(examName(e))} — цэс" aria-haspopup="menu">⋯</button></span></div>`;}).join('')
     :`<p class="ex-none">${q?'"'+esc($('#exFind').value)+'" нэртэй шалгалт олдсонгүй.':'Энэ ангид шалгалт алга.'}</p>`;
+  renderExClean();
   $('#curTitle').textContent=state.exam.title?'📄 '+examLabel(state):'';
   $('#curTitle').title=state.exam.title?'Одоо нээлттэй шалгалт':'';
 }
@@ -4912,7 +4917,7 @@ function piMake(){
   e.exam.p2N=10;
   e.exam.questions=[...qs.filter(q=>!isP4(q)),...P2,...qs.filter(isP4)];
   /* «Шинэ шалгалт» дараад шууд PDF оруулбал хоосон шалгалт үлдэхгүй — түүнийг PDF-ийн шалгалтаар солино */
-  const old=state,bi=old&&!(old.students||[]).length&&!(old.exam.online)&&old.exam.questions.every(q=>!q.text&&!q.topic&&!q.img&&!q.key&&!(q.opts||[]).some(Boolean)&&!(q.stmts||[]).some(Boolean))?db.exams.indexOf(old):-1;
+  const old=state,bi=exIsBlank(old)?db.exams.indexOf(old):-1;
   if(bi>=0)db.exams.splice(bi,1,e);else db.exams.push(e);
   if(!saveChecked()){if(bi>=0)db.exams.splice(bi,1,old);else db.exams.pop();saveChecked();
     if(PI.q!=='lo'){if(confirm('Хөтчийн санах ой хүрэлцэхгүй байна ('+Math.round(piKB()/1024*10)/10+' МБ зураг). Зургийг жижигрүүлж ('+PI_Q.lo.label+') дахин оролдох уу?'))piShrink();}
@@ -5083,6 +5088,7 @@ function exMenu(btn){
   const m=document.createElement('div');m.id='exMenu';m.className='ex-menu';m.setAttribute('role','menu');
   m.innerHTML=`<button type="button" role="menuitem" data-mi="edit">✏️ Нэр, анги засах</button>
     ${x.students.length?'<button type="button" role="menuitem" data-mi="ana">📊 Анализ нээх</button>':''}
+    ${x.exam.questions.length?'<button type="button" role="menuitem" data-mi="copy" title="Асуултууд нь ижил, хариулт нь хоосон шинэ шалгалт">📋 Хуулбар үүсгэх</button>':''}
     <button type="button" role="menuitem" data-mi="del" class="ex-mi-del">🗑 Устгах…</button>`;
   document.body.appendChild(m);btn.setAttribute('aria-expanded','true');
   const r=btn.getBoundingClientRect(),h=m.offsetHeight,w=m.offsetWidth;
@@ -5091,6 +5097,7 @@ function exMenu(btn){
   m.addEventListener('click',ev=>{const it=ev.target.closest('[data-mi]');if(!it)return;exMenuClose();
     if(it.dataset.mi==='edit')okDlg(x,'edit',true);
     else if(it.dataset.mi==='ana'){if(x.id!==state.id)openExam(x.id);go('analysis');}
+    else if(it.dataset.mi==='copy')copyExam(x);
     else deleteExam(x.id);});
   const f=m.querySelector('button');if(f)f.focus();
 }
@@ -5122,12 +5129,39 @@ $('#exGrades').addEventListener('click',e=>{if(e.target.closest('#exSetGrades'))
   const b=e.target.closest('.ex-chip');if(!b)return;exGrade=b.dataset.g;
   try{localStorage.setItem('shalgalt-ex-grade',exGrade);}catch(x){}renderExams();});
 $('#exFind').addEventListener('input',renderExams);
-$('#newExam').addEventListener('click',()=>{addExam(blank(5));$('#title').focus();});
-$('#copyExam').addEventListener('click',()=>{
-  const e=blank(1);e.exam=JSON.parse(JSON.stringify(state.exam));e.exam.title=(state.exam.title||'Шалгалт')+' (давтан)';e.exam.date=today();
-  delete e.exam.online;delete e.exam.absent;delete e.exam.cls;   // цахим холбоос, ирц нь хуучин шалгалтынх
-  addExam(e);$('#title').focus();$('#title').select();
-});
+/* Шинэ шалгалт → шууд «Шалгалтын материал» (Word, PDF, хуулах, гараар) руу */
+$('#newExam').addEventListener('click',()=>{addExam(blank(5));secTab('s-mat');
+  const h=document.getElementById('impHub')||document.getElementById('s-mat');if(h)h.scrollIntoView({behavior:'smooth',block:'start'});
+  const m=$('#qbulkMsg');if(m){m.style.color='';m.textContent='Шинэ шалгалт үүслээ. Материалаа доорх аргуудын аль нэгээр оруулна уу — нэр, ангийг дараа нь засаж болно.';}});
+/* Ижил асуулттай дахин шалгалт (мөрийн «⋯» цэснээс): асуулт хуулагдаж, хариулт хоосон шинэ шалгалт */
+function copyExam(src){
+  const e=blank(1);e.exam=JSON.parse(JSON.stringify(src.exam));e.exam.title=(src.exam.title||'Шалгалт')+' (давтан)';e.exam.date=today();
+  delete e.exam.online;delete e.exam.absent;delete e.exam.cls;delete e.exam.ok;   // цахим холбоос, ирц нь хуучин шалгалтынх
+  addExam(e);secTab('s-mat');const t=$('#title');if(t){t.scrollIntoView({block:'center'});t.focus();t.select();}
+  undoBar('«'+(src.exam.title||'Шалгалт')+'»-ын хуулбар үүслээ — асуултууд нь ижил, хариулт хоосон.');
+}
+/* Хоосон шалгалт: сурагчгүй, цахимаар нийтлээгүй, асуулт бүр анхны хэвээрээ (текст, зураг, агуулга, сонголтгүй, зөв хариулт нь анхных) */
+function exIsBlank(e){
+  if(!e||(e.students||[]).length||e.exam.online)return false;
+  return e.exam.questions.every(q=>{const d=newQ(isP2(q)?2:isP3(q)?3:isP4(q)?4:1);
+    return!String(q.text||'').trim()&&!q.topic&&!q.img&&!hasRub(q)&&(q.key||'')===(d.key||'')
+      &&!(q.opts||[]).some(Boolean)&&!(q.stmts||[]).some(Boolean)&&!(q.subs||[]).some(Boolean)&&!(q.alt||[]).some(a=>a&&(a.img||a.text||a.key));});
+}
+/* 24 цагаас дээш хоосон байгаа шалгалтууд — өөрөө устгахгүй, асууна. «Үлдээх» дарсныг дахин асуухгүй. */
+var EX_KEEP='shalgalt-keep-empty';
+function exKeep(){try{return new Set(JSON.parse(localStorage.getItem('shalgalt-keep-empty')||'[]'));}catch(x){return new Set();}}
+function exBorn(e){const t=parseInt(String(e.id||'').slice(0,-5),36);return t>1.5e12&&t<Date.now()+864e5?t:0;}
+function exStale(){const k=exKeep(),now=Date.now();
+  return db.exams.filter(e=>e!==state&&!k.has(e.id)&&exBorn(e)&&now-exBorn(e)>864e5&&exIsBlank(e));}
+function renderExClean(){
+  const el=$('#exClean');if(!el)return;const L=exStale();el.hidden=!L.length;if(!L.length){el.innerHTML='';return;}
+  el.innerHTML=`<span>🧹 <b>${L.length} хоосон шалгалт</b> байна — асуулт, хариулт ороогүй, 24 цагаас дээш хүлээгдсэн.</span>
+    <button type="button" class="btn" data-xc="del">Устгах</button><button type="button" class="btn ghost" data-xc="keep">Үлдээх</button>`;
+}
+$('#exClean').addEventListener('click',e=>{const b=e.target.closest('[data-xc]');if(!b)return;const L=exStale();if(!L.length)return;
+  if(b.dataset.xc==='keep'){const k=exKeep();L.forEach(x=>k.add(x.id));try{localStorage.setItem(EX_KEEP,JSON.stringify([...k].slice(-300)));}catch(x){}renderExClean();return;}
+  snap(L.length+' хоосон шалгалт устгах');const ids=new Set(L.map(x=>x.id));db.exams=db.exams.filter(x=>!ids.has(x.id));
+  if(!db.exams.length)db.exams.push(blank(5));save();renderExams();undoBar(L.length+' хоосон шалгалт устгалаа.');});
 function dlBackup(data,name){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'shalgalt-analiz',version:2,saved:new Date().toISOString(),...data},null,1)],{type:'application/json'}));
