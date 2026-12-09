@@ -8235,22 +8235,35 @@ function sheetSVG(opts){
 const P3MARK={x:93,y:10,s:6,gap:9,max:3};
 const p3MarkX=k=>P3MARK.x+k*P3MARK.gap;
 /* Нэмэлт хуудсанд код будах блокийг ХЭВТЭЭ байрлуулна — ингэснээр
-   даалгавар бичих зай 60 мм-ээр нэмэгдэж, цаас хэмнэгдэнэ. */
-function p3IdLayout(){
-  const letters=sheetLetters().slice(0,10),x0=44,dx=7.2,top=34,dy=7.2;
-  const row=(k,vals)=>({y:top+k*dy,cols:vals.map((v,i)=>({v,x:x0+i*dx}))});
-  const d=[...'0123456789'];
+   даалгавар бичих зай 60 мм-ээр нэмэгдэж, цаас хэмнэгдэнэ.
+   Шахуу загвар (2026-12): 3 мөрөнд 2 багана (17 мм), чиглэлийн шугам 43 мм-т, дунд хуваах шугамгүй.
+   Ийм хуудсанд доод талд (зүүн булангаас зайтай — булангийн тэмдэгтэй андуурагдахгүй) XMARK хэвлэнэ — тэмдэггүй (өмнө хэвлэсэн) нэмэлт хуудсыг хуучин загвараар нь уншина. */
+const XMARK={x:52,y:281,s:6};
+let SHEET_XOVR=null;   // уншиж байх үед: нэмэлт хуудсан дээрх XMARK-аас тогтоосон загвар
+const p3New=()=>SHEET_XOVR!==false;
+const P3TOP=46;        // шахуу нэмэлт хуудсанд даалгавар эхлэх өндөр
+function p3IdLayout(c){
+  if(c===undefined)c=p3New();
+  const letters=sheetLetters().slice(0,10),d=[...'0123456789'];
+  if(c){const dx=6.3,y=[23.6,29.6,35.6],A=39,B=127;
+    const row=(yy,x0,vals,lbl,lx)=>({y:yy,lbl,lx,cols:vals.map((v,i)=>({v,x:x0+i*dx}))});
+    return{r:2.2,c:true,
+      grade:[row(y[0],A,d,'Анги 1-р орон',16),row(y[0],B,d,'Анги 2-р орон',105)],
+      letter:[row(y[2],A,letters,'Бүлэг',16)],
+      code:[row(y[1],A,d,'Код 1-р орон',16),row(y[1],B,d,'Код 2-р орон',105)]};}
+  const x0=44,dx=7.2,top=34,dy=7.2,L=['Анги — эхний орон','Анги — хоёр дахь орон','Бүлэг','Код — эхний орон','Код — хоёр дахь орон'];
+  const row=(k,vals)=>({y:top+k*dy,lbl:L[k],lx:17,cols:vals.map((v,i)=>({v,x:x0+i*dx}))});
   return{r:2.3,top,dy,rows:5,
-    grade:[row(0,d),row(1,d)],letter:[row(2,letters)],code:[row(3,d),row(4,d)],
-    labels:['Анги — эхний орон','Анги — хоёр дахь орон','Бүлэг','Код — эхний орон','Код — хоёр дахь орон']};
+    grade:[row(0,d),row(1,d)],letter:[row(2,letters)],code:[row(3,d),row(4,d)]};
 }
-function p3IdSVG(st){
-  const H=p3IdLayout(),r=H.r;
+function p3IdSVG(st,c){
+  const H=p3IdLayout(c),r=H.r;
   const of=(key,ci,v)=>st&&st[key]&&st[key][ci]!=null&&grpNorm(st[key][ci])===grpNorm(v);
-  let g=`<rect x="14" y="30" width="182" height="${H.dy*H.rows+6}" fill="none" stroke="#000" stroke-width=".35" rx="1.5"/>`;
+  let g=H.c?`<text x="105" y="${H.letter[0].y+1}" font-size="2.6" fill="#666">Ангиа, бүлгээ, кодоо будна. "Багшийн оноо"-г сурагч бөглөхгүй.</text>`
+    :`<rect x="14" y="30" width="182" height="${H.dy*H.rows+6}" fill="none" stroke="#000" stroke-width=".35" rx="1.5"/>`;
   const all=[...H.grade.map((rw,i)=>[rw,'grade',i]),...H.letter.map(rw=>[rw,'letter',0]),...H.code.map((rw,i)=>[rw,'code',i])];
-  all.forEach(([rw,key,ci],k)=>{
-    g+=`<text x="17" y="${rw.y+1}" font-size="2.7">${H.labels[k]}</text>`;
+  all.forEach(([rw,key,ci])=>{
+    g+=`<text x="${rw.lx}" y="${rw.y+1}" font-size="${H.c?2.6:2.7}"${H.c?' font-weight="700"':''}>${rw.lbl}</text>`;
     rw.cols.forEach(c=>{const f=of(key,ci,c.v);
       g+=`<circle cx="${c.x}" cy="${rw.y}" r="${r}" fill="${f?'#000':'#fff'}" stroke="#555" stroke-width=".25"/>`
         +(f?'':`<text x="${c.x}" y="${rw.y+0.9}" font-size="2.5" fill="#b0b0b0" text-anchor="middle">${esc(key==='letter'?grpShow(c.v):c.v)}</text>`);});
@@ -8258,11 +8271,12 @@ function p3IdSVG(st){
   return g;
 }
 const P3BOT=276;
-const p3Need=q=>7+((+q.lines===0)?42:Math.max(1,+q.lines||3)*7+3)+12;
-function p3Item(x,y){
-  const bh=(+x.q.lines===0)?42:Math.max(1,+x.q.lines||3)*7+3;
-  const st=p3Steps(x.q),bw=x.q.scale==='pts'?13:30,bx=46,by=y+7+bh+7;
-  return{i:x.i,q:x.q,y,bh,by,opts:st.map((s,k)=>({v:String(k),label:s.label,x:bx+k*bw,y:by}))};
+/* c = шахуу (шинэ нэмэлт хуудас): гарчиг–хүрээ–онооны мөрийн зай багасна */
+const p3BH=q=>(+q.lines===0)?42:Math.max(1,+q.lines||3)*7+3;
+const p3Need=(q,c)=>c?5.5+p3BH(q)+7.5:7+p3BH(q)+12;
+function p3Item(x,y,c){
+  const bh=p3BH(x.q),st=p3Steps(x.q),bw=x.q.scale==='pts'?13:30,bx=46,bt=y+(c?5.5:6),by=c?bt+bh+4.6:y+7+bh+7;
+  return{i:x.i,q:x.q,y,bh,bt,ty:y+(c?3.9:4),by,c:!!c,opts:st.map((s,k)=>({v:String(k),label:s.label,x:bx+k*bw,y:by}))};
 }
 /* ---------- III хэсэг: үнэн / худал ----------
    Нэг асуултад 4 мэдэгдэл, тус бүрд Ү ба Х хос дугуй. Нэг мөрөнд 2 асуулт. */
@@ -8301,7 +8315,7 @@ function sheet3Base(L,side){
   qs.forEach((q,i)=>{if(isP4(q))tf.push({q,i});else if(isP3(q))p3.push({q,i});});
   const page0={tf:[],p3:[],tfTop:0},extra=[];
   if(!tf.length&&!p3.length)return{page0,extra};
-  const BANDS=[[78,142],[150,P3BOT]];
+  const NEW=p3New(),BANDS=NEW?[[P3TOP,P3BOT]]:[[78,142],[150,P3BOT]];   // шахуу нэмэлт хуудас: дунд хуваах шугамгүй нэг талбай
   let target=page0,band=-1,y=L.bottom+9,end=P3BOT;
   const nextRegion=()=>{
     if(target!==page0&&band+1<BANDS.length){band++;}
@@ -8330,10 +8344,11 @@ function sheet3Base(L,side){
     target.tf.push({y,items:r.map((x,j)=>tfItem(x,16+j*92,y))});
     y+=TFH;});
   if(tf.length)y+=7;
+  const BMAX=BANDS[BANDS.length-1][1]-BANDS[BANDS.length-1][0];
   p3.forEach(x=>{
-    const need=Math.min(p3Need(x.q),BANDS[1][1]-BANDS[1][0]);let g=0;
-    while(y+need>end&&g++<40)nextRegion();
-    target.p3.push(p3Item(x,y));y+=need+5;});
+    const cp=()=>NEW&&target!==page0,need=()=>Math.min(p3Need(x.q,cp()),cp()?BMAX:126);let g=0;   // 1-р хуудас хуучин хэмжээгээрээ
+    while(y+need()>end&&g++<40)nextRegion();
+    const c=cp();target.p3.push(p3Item(x,y,c));y+=need()+(c?3:5);});
   return{page0,extra};
 }
 /* Үнэн/худал мөрүүдийн зураг */
@@ -8355,11 +8370,13 @@ function p3ItemsSVG(items,r){
   let g='';
   items.forEach(it=>{
     const lines=+it.q.lines;
-    g+=`<text x="16" y="${it.y+4}" font-size="3.4" font-weight="700">${it.i+1}.</text>
-      <text x="22" y="${it.y+4}" font-size="3.2">${esc((it.q.text||it.q.topic||'Задгай даалгавар').replace(/\s*\n\s*/g,' ').slice(0,92))}</text>
-      <text x="194" y="${it.y+4}" font-size="3" text-anchor="end" font-weight="700">${p3Max(it.q)} оноо</text>
-      <rect x="16" y="${it.y+6}" width="178" height="${it.bh}" fill="none" stroke="#000" stroke-width=".3" rx="1.5"/>`;
-    if(lines)for(let k=1;k<=lines;k++)g+=`<line x1="20" y1="${it.y+6+k*7}" x2="190" y2="${it.y+6+k*7}" stroke="#bbb" stroke-width=".2"/>`;
+    const ty=it.ty||it.y+4,bt=it.bt||it.y+6;
+    /* Шахуу хуудсанд хүрээг саарал: хар хэвтээ шугам нь камерын чиглэл таних шугамтай андуурагдахгүй */
+    g+=`<text x="16" y="${ty}" font-size="3.4" font-weight="700">${it.i+1}.</text>
+      <text x="22" y="${ty}" font-size="3.2">${esc((it.q.text||it.q.topic||'Задгай даалгавар').replace(/\s*\n\s*/g,' ').slice(0,92))}</text>
+      <text x="194" y="${ty}" font-size="3" text-anchor="end" font-weight="700">${p3Max(it.q)} оноо</text>
+      <rect x="16" y="${bt}" width="178" height="${it.bh}" fill="none" stroke="${it.c?'#8a8a8a':'#000'}" stroke-width=".3" rx="1.5"/>`;
+    if(lines)for(let k=1;k<=lines;k++)g+=`<line x1="20" y1="${bt+k*7}" x2="190" y2="${bt+k*7}" stroke="#bbb" stroke-width=".2"/>`;
     g+=`<text x="16" y="${it.by+1}" font-size="2.9" font-weight="700">Багшийн оноо:</text>`;
     it.opts.forEach(o=>{g+=`<circle cx="${o.x}" cy="${o.y}" r="${r}" fill="#fff" stroke="#555" stroke-width=".25"/>
         <text x="${o.x+4}" y="${o.y+1}" font-size="2.8" fill="#444">${esc(o.label)}</text>`;});
@@ -8374,12 +8391,25 @@ function sheet3SVG(page,pno,total,opts){
   for(let k=0;k<Math.min(P3MARK.max,pno);k++)
     g+=`<rect x="${p3MarkX(k)}" y="${P3MARK.y}" width="${P3MARK.s}" height="${P3MARK.s}" fill="#000"/>`;
   g+=denseMarkSVG()+sideMarkSVG();
+  if(p3New()){   // шахуу толгой: 2 мөр бичвэр + 3 мөр код, 43 мм-т чиглэлийн шугам
+    g+=`<rect x="${XMARK.x}" y="${XMARK.y}" width="${XMARK.s}" height="${XMARK.s}" fill="#000"/>
+      <text x="22" y="15.5" font-size="4.4" font-weight="700">${page.tf.length&&!page.p3.length?'Үнэн / худал':'Үргэлжлэл'} — ${pno+1} / ${total+1} хуудас</text>
+      <text x="22" y="19.9" font-size="2.9">${esc((state.exam.title||'Шалгалт').slice(0,50))}${state.exam.date?' · '+esc(state.exam.date):''}</text>
+      <text x="194" y="19.9" font-size="2.5" fill="#666" text-anchor="end">1-р хуудастай хамт уншуулна</text>`;
+    g+=p3IdSVG(st,true);
+    g+=`<line x1="14" y1="43" x2="196" y2="43" stroke="#000" stroke-width=".35"/>`;
+    g+=tfRowsSVG(page,r);
+    if(page.p3.length)g+=p3ItemsSVG(page.p3,r);
+    if(st)g+=`<text x="105" y="286" font-size="2.6" fill="#666" text-anchor="middle">${esc(st.cls)} анги, код ${esc(st.code.join(''))}</text>`;
+    const size=opts.print?'width="210mm" height="297mm"':'';
+    return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" ${size} font-family="Arial,Helvetica,sans-serif"><rect width="210" height="297" fill="#fff"/>${g}</svg>`;
+  }
   g+=`<text x="22" y="17" font-size="5.5" font-weight="700">${page.tf.length&&!page.p3.length?'Үнэн / худал':'Үргэлжлэл'}</text>
     <text x="188" y="17" font-size="3.2" text-anchor="end">${esc(state.exam.date||'')}</text>
     <text x="22" y="25" font-size="3.8">${esc(state.exam.title||'Шалгалт')} — ${pno+1} / ${total+1} хуудас</text>
     <text x="120" y="22" font-size="2.8" fill="#666">Ангиа, бүлгээ, кодоо будна. "Багшийн оноо"-г сурагч бөглөхгүй.</text>
     <text x="120" y="26" font-size="2.8" fill="#666">Энэ хуудсыг 1-р хуудастай хамт уншуулна — хоёул нийлж нэг дүн болно.</text>`;
-  g+=p3IdSVG(st);
+  g+=p3IdSVG(st,false);
   g+=`<line x1="14" y1="143" x2="196" y2="143" stroke="#000" stroke-width=".35"/>`;
   g+=tfRowsSVG(page,r);
   if(page.p3.length){
@@ -9592,6 +9622,9 @@ function omrRead(im,qs,letters,opt){opt=opt||{};
   for(let k=0;k<P3MARK.max;k++){
     const a=area(p3MarkX(k)+1.5,P3MARK.y+1.5,p3MarkX(k)+P3MARK.s-1.5,P3MARK.y+P3MARK.s-1.5);
     if(paperRef-a>45)pno=k+1;else break;}
+  /* Нэмэлт хуудас: зүүн доод буланд XMARK байвал шахуу (2026-12) загвар, үгүй бол хуучин загвар */
+  if(pno){const xr=area(XMARK.x+XMARK.s+3,XMARK.y,XMARK.x+XMARK.s+11,XMARK.y+XMARK.s),
+    xi=area(XMARK.x+1.5,XMARK.y+1.5,XMARK.x+XMARK.s-1.5,XMARK.y+XMARK.s-1.5);SHEET_XOVR=xr-xi>45;}
   const readRow=rw=>rw.cols.map(c=>{const sc=score(c.x,rw.y);marks.push({x:c.x,y:rw.y,sc});return{v:c.v,sc};});
   const H3=pno?p3IdLayout():null;
   const HZ=pno?H3:L.horiz?L:null;   // хэвтээ мөрт ID (нэмэлт хуудас, шахуу загвар)
@@ -9643,10 +9676,10 @@ function omrRead(im,qs,letters,opt){opt=opt||{};
   else [...L.q,...L.q2].forEach((q,i)=>{if(amb[i]){const o=q.opts;
     if(q.rows){const last=q.rows[q.rows.length-1];res.crops[i]=crop(Math.max(0,q.x-1),q.hy-4,196,last.y+4);return;}
     res.crops[i]=crop(Math.max(0,q.x-1),q.y-4,o[o.length-1].x+5,q.y+4);}});
-  res.idCrop=pno?crop(14,29,196,34+5*7.2+4):L.horiz?crop(L.idBox[0],L.idBox[1]-1,L.idBox[2],L.idBox[3]+1)
+  res.idCrop=pno?(SHEET_XOVR?crop(14,20.5,196,39):crop(14,29,196,34+5*7.2+4)):L.horiz?crop(L.idBox[0],L.idBox[1]-1,L.idBox[2],L.idBox[3]+1)
     :crop(16,48,(L.vb&&hasVB?L.vb[0].x+9:L.code[L.code.length-1].x+7),L.top+9*L.dy+8);
   res.preview=cv.toDataURL('image/jpeg',.8);return res;
-  }finally{SHEET_OVR=null;SHEET_MOVR=null;SHEET_SOVR=null;}
+  }finally{SHEET_OVR=null;SHEET_MOVR=null;SHEET_SOVR=null;SHEET_XOVR=null;}
 }
 let omrItems=[];
 function omrMatch(it){
