@@ -1130,6 +1130,8 @@ body.student #studentApp{display:block}
 .ai-ty button[aria-pressed="true"]::before{content:"✓ "}
 .ai-ty button.wk[aria-pressed="true"]{background:#a98bdc;border-color:#a98bdc}
 .ai-lvw{font-size:.76rem;font-weight:700;color:#6b5000;background:#FFF8E1;border-radius:6px;padding:2px 8px;justify-self:start;grid-column:1/-1;margin:-1px 0 1px}
+.ai-bv{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}
+.ai-vl{display:inline-block;min-width:20px;text-align:center;font-size:.72rem;font-weight:800;border-radius:6px;padding:0 5px;background:#e3f2ea;color:#0d6b4c;vertical-align:1px}.ai-vl.b{background:#ece4ff;color:#5a32a3}
 .ai-m2{font-size:.85rem;margin-top:4px;line-height:1.55}.ai-m2 .k{background:#d9f2e6;color:#0d6b4c;font-weight:700;border-radius:4px;padding:0 5px}
 @media (max-width:760px){.ai-lvr{grid-template-columns:1fr 58px}.ai-ty{grid-column:1/-1}}
 .ai-imgs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
@@ -6116,7 +6118,7 @@ var AI_TY=[['I','Тест'],['III','Ү/Х'],['order','Дараалал'],['match
 var AI_TY_DEF=[['I','fill'],['I','III'],['I','order'],['I','match'],['III','order','IV'],['IV']];
 /* Тухайн түвшинг бүрэн хэмжихэд сул хэлбэр (сонгож болно, зөвхөн анхааруулна) */
 var AI_TY_WEAK={5:['fill'],6:['I','III','match','fill']};
-var AI={tab:'gen',sub:'up',file:'',fileObj:null,text:'',kind:'',lang:'mn',parts:{I:true,III:false,IV:true},plan:[2,2,2,1,1,1],ty:AI_TY_DEF.map(a=>a.slice()),
+var AI={tab:'gen',sub:'up',vars:1,file:'',fileObj:null,text:'',kind:'',lang:'mn',parts:{I:true,III:false,IV:true},plan:[2,2,2,1,1,1],ty:AI_TY_DEF.map(a=>a.slice()),
   imgs:[],useImg:false,req:'',target:3,sel:null,res:null,busy:false,use:null,err:'',srv:''};
 function aiOn(){return typeof AUTH!=='undefined'&&!!AUTH&&!!AUTH.sess&&!!AUTH.owner;}
 function aiCardShow(){const c=document.getElementById('aiCard');if(!c)return;c.hidden=!aiOn();if(c.parentElement)c.parentElement.classList.toggle('ai5',!c.hidden);}
@@ -6143,8 +6145,31 @@ const aiPlanSum=()=>AI.plan.reduce((a,b)=>a+(+b||0),0);
 /* Асуулттай түвшин бүрт ядаж нэг хэлбэр (🖼-ээс гадна) сонгосон уу */
 const aiTyOk=()=>AI.plan.every((n,k)=>!(+n)||(AI.ty[k]||[]).some(x=>x!=='pic'));
 const aiP2Room=()=>{const qs=state.exam.questions;return qs.some(q=>isP2(q)&&!isP2M(q))?0:Math.max(0,4-qs.filter(isP2).length);};
-function aiDefaultSel(){const qs=state.exam.questions;AI.sel=new Set(qs.map((q,i)=>i).filter(i=>{const q=qs[i];if(isP2(q)||!String(q.text||'').trim())return false;
-  return AI.tab==='rub'?isP3(q)&&!hasRub(q):AI.sub==='up'?bloomOf(q)<=2:true;}));}
+/* Ахиулах / Б / рубрик жагсаалтад орох асуулт. II хэсгийн хүснэгт даалгавар зөвхөн Б хувилбарт. */
+const aiPickable=q=>!!q&&!!String(q.text||'').trim()&&(AI.tab==='rub'?isP3(q):isP2(q)?AI.sub==='var'&&isP2M(q):true);
+function aiDefaultSel(){const qs=state.exam.questions;AI.sel=new Set(qs.map((q,i)=>i).filter(i=>{const q=qs[i];if(!aiPickable(q))return false;
+  return AI.tab==='rub'?!hasRub(q):AI.sub==='up'?bloomOf(q)<=2:true;}));}
+/* Нэг асуултыг Б хувилбарын (alt) бүтэц болгоно */
+function aiAltOf(n,img){const a={text:String(n.text||''),img:img||''};
+  if(isP1(n)){a.opts=(n.opts||[]).slice();a.key=n.key||'';}
+  else if(isP4(n)){a.stmts=(n.stmts||[]).slice();a.key=n.key||'';}
+  else if(isP2(n)){a.key=n.key||'';if(isP2M(n))a.subs=(n.subs||[]).slice(0,+n.rows);}
+  return a;}
+/* Хоёр хувилбартай («Өөр асуултууд») шалгалтад Б-гүй асуулт хоосон гарахгүйн тулд А-г хэвээр хуулна. Хэд хуулсныг буцаана. */
+function aiFillB(){if(vCount()<2||!vOwn())return 0;let n=0;
+  state.exam.questions.forEach(q=>{q.alt=Array.isArray(q.alt)?q.alt:[];const a=q.alt[1];
+    if(a&&(String(a.text||'').trim()||String(a.key||'').trim()||a.img))return;
+    if(!String(q.text||'').trim()&&!q.key)return;
+    q.alt[1]=Object.assign({},a||{},aiAltOf(q,q.img||''));n++;});
+  return n;}
+/* А+Б зэрэг үүсгэхэд AI-ийн «b»-г Б асуулт болгоно */
+function aiBOf(x,qa){if(!x||!x.b||!qa)return null;const b=x.b;
+  const r=aiToQ(Object.assign({},x,{text:b.text,opts:b.opts,rows:b.rows,key:b.key,tf:b.tf,stmts:b.stmts,rub:[]}));
+  if(r.err)return{err:'Б: '+r.err};
+  if(partLabel(r.q)!==partLabel(qa))return{err:'Б: хэсэг өөр'};
+  if(isP2M(qa)&&+r.q.rows!==+qa.rows)return{err:'Б: мөрийн тоо өөр'};
+  if(isP3(qa)){r.q.points=qa.points;}
+  return{q:r.q};}
 /* AI-ийн нэг асуултыг аппын асуулт болгоно; алдаатай бол {err} */
 /* II хэсэг (хүснэгт): дараалал / харгалзуулах / нөхөх → мөр бүрт 1–8 цифр. Жагсаалт (харгалзуулах, нөхөх) нь текстэд дугаартай орно. */
 function aiToP2(x){
@@ -6161,6 +6186,9 @@ function aiToP2(x){
     if([...key].sort((a,b)=>a-b).join('')!==Array.from({length:n},(_,i)=>i+1).join(''))return{err:'Дарааллын хариулт 1–'+n+' тоог нэг нэгээр агуулах ёстой'};
     /* AI мөрүүдийг аль хэдийн зөв дарааллаар өгсөн бол холино */
     if(key.every((v,i)=>v===i+1)){const p=aiPerm(n,-1);rows=p.map(j=>rows[j]);key=p.map(j=>key[j]);}
+  }else if(!(Array.isArray(x.opts)&&x.opts.length)&&/\n\s*1\s*[.)]\s*\S/.test(text)){
+    /* жагсаалт нь текст дотроо (Word-оос орсон даалгаврын Б хувилбар) */
+    if(key.some(v=>v<1||v>8))return{err:'Хариулт 1–8 цифрээс гадуур'};
   }else{
     opts=(Array.isArray(x.opts)?x.opts:[]).map(s=>String(s||'').replace(/^\s*\d\s*[.)]\s+/,'').trim().slice(0,200));
     if(opts.length<2||opts.length>8)return{err:'Жагсаалт '+opts.length+' зүйлтэй (2–8 байх ёстой)'};
@@ -6205,11 +6233,15 @@ function aiResults(mode,j){
   return src.map((x,k)=>{const r=aiToQ(x),it={k,q:r.q||null,err:r.err||'',warn:'',on:!r.err,img:0,i:x.i!=null?+x.i:null,raw:String(x&&x.text||'').slice(0,300)};
     if(mode!=='gen'){const old=qs[it.i];
       if(!old||!AI.sel.has(it.i))return null;
-      it.old=old;if(!it.err&&partLabel(old)!==partLabel(it.q)){it.err='Хэсэг өөрчлөгдсөн';it.on=false;}}
+      it.old=old;if(!it.err&&partLabel(old)!==partLabel(it.q)){it.err='Хэсэг өөрчлөгдсөн';it.on=false;}
+      if(!it.err&&isP2M(old)&&+it.q.rows!==+old.rows){it.err='Мөрийн тоо өөр ('+it.q.rows+', байх ёстой '+old.rows+')';it.on=false;}}
     else{const n=aiNorm(it.q&&it.q.text);if(!it.err&&seen.has(n)){it.err='Давхардсан асуулт';it.on=false;}if(n)seen.add(n);
       const im=+x.img||0;if(im>0&&im<=AI.imgs.length)it.img=im;
       if(!it.err&&it.q&&isP2(it.q)){if(p2left>0)p2left--;else{it.on=false;it.warn='⚠ II хэсэгт 4-өөс олон даалгавар багтахгүй — нэмэх бол өөр II хэсгийн даалгаврыг ☐ болгоно уу';}}}
     if(!it.err&&it.q&&isP1(it.q)&&chk[k]&&chk[k]!==it.q.key)it.warn='⚠ Давхар бодоход «'+chk[k]+'» гарсан (AI-ийн хариу «'+it.q.key+'») — нэг хараарай';
+    if(mode==='gen'&&x&&x.b&&!it.err){const B=aiBOf(x,it.q),add=t=>{it.warn=(it.warn?it.warn+' · ':'')+t;};
+      if(B&&B.err)add('⚠ '+B.err+' — Б хувилбарт А хэвээр хуулагдана');
+      else if(B){it.qb=B.q;const c=chk[k+1000];if(isP1(B.q)&&c&&c!==B.q.key)add('⚠ Б: давхар бодоход «'+c+'» гарсан (AI-ийн хариу «'+B.q.key+'»)');}}
     return it;}).filter(Boolean);
 }
 async function aiGo(){
@@ -6221,18 +6253,19 @@ async function aiGo(){
     if(!AI.text)return aiRender('','Эхлээд Word файлаа сонгоно уу.');
     if(!aiTyOk())return aiRender('','Асуулттай түвшин бүрт ядаж нэг хэлбэр (Тест, Ү/Х…) сонгоно уу.');
     if(!tot||tot>30)return aiRender('','Асуултын тоо нийт 1–30 байна.');
-    Object.assign(body,{text:AI.text.slice(0,30000),plan:AI.plan.map(x=>+x||0),types,parts,p2max:exIsBlank(state)?4:aiP2Room(),grade:examGrade(state)||0});
+    Object.assign(body,{text:AI.text.slice(0,30000),plan:AI.plan.map(x=>+x||0),types,parts,p2max:exIsBlank(state)?4:aiP2Room(),grade:examGrade(state)||0,vars:AI.vars===2?2:1});
     body.images=[];for(let k=0;k<Math.min(5,AI.imgs.length);k++)body.images.push({n:k+1,mt:'image/jpeg',data:AI.useImg?await aiSmall(AI.imgs[k].src):''});
   }else{
-    const qs=state.exam.questions,idx=[...(AI.sel||[])].filter(i=>qs[i]&&!isP2(qs[i])&&(mode!=='rub'||isP3(qs[i]))).sort((a,b)=>a-b).slice(0,40);
+    const qs=state.exam.questions,idx=[...(AI.sel||[])].filter(i=>aiPickable(qs[i])).sort((a,b)=>a-b).slice(0,40);
     if(!idx.length)return aiRender('','Асуулт сонгоогүй байна.');
     body.items=idx.map(i=>{const q=qs[i];return{i,part:partLabel(q),text:q.text||'',opts:isP1(q)?opts1().map((L,k)=>(q.opts||[])[k]||''):[],key:q.key||'',
-      stmts:isP4(q)?(q.stmts||[]):[],topic:q.topic||'',bloom:bloomOf(q),points:+q.points||0};});
+      stmts:isP4(q)?(q.stmts||[]):[],topic:q.topic||'',bloom:bloomOf(q),points:+q.points||0,
+      form:isP2M(q)?(q.form||''):'',rows:isP2M(q)?(q.subs||[]).slice(0,+q.rows):[]};});
     if(mode==='up')body.target=AI.target;
     if(AI.lang!=='en'&&AI.lang!=='mn')body.lang=aiLangOf(body.items.map(x=>x.text).join(' '));
   }
   aiReqSave(AI.req);AI.busy=true;aiRender();
-  try{const j=await aiCall(body);AI.res={mode,items:aiResults(mode,j),note:String(j.note||'')};
+  try{const j=await aiCall(body);AI.res={mode,items:aiResults(mode,j),note:String(j.note||''),two:mode==='gen'&&body.vars===2};
     if(!AI.res.items.length)AI.err='AI ашиглах боломжтой асуулт буцаасангүй. Дахин оролдоно уу.';}
   catch(e){AI.err=e.message;}
   finally{AI.busy=false;aiRender();}
@@ -6242,7 +6275,7 @@ function aiApply(){
   const R=AI.res;if(!R)return;const pick=R.items.filter(x=>x.on&&!x.err);if(!pick.length)return aiRender('','Ядаж нэг асуулт ☑ сонгоно уу.');
   const qs=()=>state.exam.questions,ns=state.students.length;
   if(R.mode==='gen'){
-    if(matLocked())return aiRender('','Энэ шалгалт түгжээтэй байна (сурагчийн хариулт орсон). «Шалгалтын материал» дахь «Түгжээг тайлах»-ыг дарсны дараа нэмнэ үү.');
+    if(matLocked())return aiRender('','Энэ шалгалтад сурагчийн хариулт орсон тул асуулт нэмэхгүй (дүн нь өөрчлөгдөнө). Доорх «📄 Шинэ шалгалт болгож нэмэх» товчийг дарна уу.');
     const np2=pick.filter(x=>isP2(x.q)).length,room=exIsBlank(state)?4:aiP2Room();
     if(np2>room)return aiRender('',room?'II хэсэгт дахиад '+room+' даалгавар л багтана (нийт 4). '+(np2-room)+' даалгаврыг ☐ болгоно уу.'
       :state.exam.questions.some(q=>isP2(q)&&!isP2M(q))?'Энэ шалгалтын II хэсэг хуучин (олон үсэгт) хэлбэртэй тул дараалал/харгалзуулах даалгавар нэмэх боломжгүй. II хэсгийнхийг ☐ болгоно уу.'
@@ -6250,10 +6283,14 @@ function aiApply(){
     snap('AI-аар '+pick.length+' асуулт нэмэх');
     if(exIsBlank(state))state.exam.questions=[];
     const [n1,n2,n3,n4]=partCount(),add={1:[],2:[],3:[],4:[]};
-    pick.forEach(x=>{const q=JSON.parse(JSON.stringify(x.q));if(x.img&&AI.imgs[x.img-1])q.img=AI.imgs[x.img-1].src;add[isP2(q)?2:isP3(q)?3:isP4(q)?4:1].push(q);});
+    pick.forEach(x=>{const q=JSON.parse(JSON.stringify(x.q));if(x.img&&AI.imgs[x.img-1])q.img=AI.imgs[x.img-1].src;
+      if(R.two){q.alt=[];q.alt[1]=aiAltOf(x.qb||q,q.img||'');}
+      add[isP2(q)?2:isP3(q)?3:isP4(q)?4:1].push(q);});
     resizeParts(n1+add[1].length,n2+add[2].length,n3+add[3].length,n4+add[4].length);
     const fill=(pred,arr)=>{const idx=qs().map((q,i)=>i).filter(i=>pred(qs()[i])),st=idx.length-arr.length;arr.forEach((q,k)=>{qs()[idx[st+k]]=q;});};
     fill(isP1,add[1]);fill(isP2,add[2]);fill(isP4,add[4]);fill(isP3,add[3]);
+    if(R.two){state.exam.vmode='own';vSet(Math.max(2,vCount()));R.filled=aiFillB();}
+    else if(vOwn())R.filled=aiFillB();   // хоёр хувилбартай шалгалтад нэмбэл Б нь хоосон биш, А-тай ижил
     if(!state.exam.src)state.exam.src='ai';
   }else if(R.mode==='up'){
     if(ns&&!confirm('Энэ шалгалтад '+ns+' сурагчийн хариулт байна. Асуултыг солиход зөв хариулт өөрчлөгдвөл дүн өөрчлөгдөнө.'+UNDO_NOTE+'\n\nҮргэлжлүүлэх үү?'))return;
@@ -6266,7 +6303,9 @@ function aiApply(){
     snap('AI-аар Б хувилбар үүсгэх');
     state.exam.vmode='own';if(nv<2)vSet(2);
     pick.forEach(x=>{const q=qs()[x.i],n=x.q;if(!q)return;q.alt=Array.isArray(q.alt)?q.alt:[];
-      q.alt[1]=Object.assign({},q.alt[1]||{},{text:n.text,img:(q.alt[1]&&q.alt[1].img)||q.img||''},isP1(q)?{opts:n.opts.slice(),key:n.key}:isP4(q)?{stmts:n.stmts.slice(),key:n.key}:{});});
+      q.alt[1]=Object.assign({},q.alt[1]||{},{text:n.text,img:(q.alt[1]&&q.alt[1].img)||q.img||''},isP1(q)?{opts:n.opts.slice(),key:n.key}:isP4(q)?{stmts:n.stmts.slice(),key:n.key}
+        :isP2M(q)?{subs:n.subs.slice(0,+q.rows),key:n.key}:{});});
+    R.filled=aiFillB();
   }else if(R.mode==='rub'){
     const chg=pick.filter(x=>{const q=qs()[x.i];return q&&+q.points!==x.pts;});
     if(ns&&chg.length&&!confirm('Энэ шалгалтад '+ns+' сурагчийн хариулт байна. Рубрикийн нийт оноо '+chg.length+' даалгаварт өөрчлөгдөнө.'+UNDO_NOTE+'\n\nҮргэлжлүүлэх үү?'))return;
@@ -6274,7 +6313,9 @@ function aiApply(){
     pick.forEach(x=>{const q=qs()[x.i];if(!q||!isP3(q))return;q.rub=x.rub.map(c=>Object.assign({},c));rubFit(q);});
   }
   draft=[];draftRb={};save();refreshAll();
-  const msg=R.mode==='gen'?pick.length+' асуулт AI-аас нэмэгдлээ.':R.mode==='up'?pick.length+' асуултын түвшин ахилаа.':R.mode==='var'?pick.length+' асуултад Б хувилбар нэмэгдлээ.':pick.length+' даалгаварт рубрик тавигдлаа.';
+  const nb=pick.filter(x=>x.qb).length,fl=R.filled?' '+R.filled+' асуулт Б хувилбарт А-тай ижлээр хуулагдлаа.':'';
+  const msg=R.mode==='gen'?pick.length+' асуулт AI-аас нэмэгдлээ'+(R.two?' — А, Б хоёр хувилбартай'+(nb<pick.length?' ('+(pick.length-nb)+' нь Б-д А-гаар)':''):'')+'.'+fl
+    :R.mode==='var'?pick.length+' асуултад Б хувилбар нэмэгдлээ.'+fl:R.mode==='up'?pick.length+' асуултын түвшин ахилаа.':R.mode==='var'?pick.length+' асуултад Б хувилбар нэмэгдлээ.':pick.length+' даалгаварт рубрик тавигдлаа.';
   undoBar(msg);AI.res=null;const d=$('#aiDlg');if(d&&d.open)d.close();
   const m=$('#qbulkMsg');if(m){m.style.color='';m.textContent='🤖 '+msg+' Асуулт бүрийг доорх жагсаалтаас шалгаж, засаж болно.';}
 }
@@ -6301,10 +6342,14 @@ function aiShuffle(){
     else if(isP4(q)){const st=(q.stmts||[]).map(String),k=tfNorm(q.key);
       if(st.filter(x=>x.trim()).length>=2){const p=aiPerm(st.length,-1);a.stmts=p.map(j=>st[j]);a.key=p.map(j=>k[j]||'-').join('');mixed++;}
       else{a.stmts=st;a.key=q.key||'';same++;}}
+    else if(isP2M(q)){const n=+q.rows,sb=(q.subs||[]).slice(0,n),k=(mNorm(q.key,n)||'').padEnd(n,'-');
+      if(n>=2){const p=aiPerm(n,-1);a.subs=p.map(j=>sb[j]||'');a.key=p.map(j=>k[j]).join('');mixed++;}
+      else{a.subs=sb;a.key=q.key||'';same++;}}
     else same++;
     q.alt=Array.isArray(q.alt)?q.alt:[];q.alt[1]=Object.assign({},q.alt[1]||{},a);});
+  const fl=aiFillB();
   draft=[];draftRb={};save();refreshAll();
-  const msg=VNAMES[1]+' хувилбар: '+mixed+' асуултын сонголт холилдлоо'+(same?', '+same+' нь хэвээр хуулагдлаа':'')+'.';
+  const msg=VNAMES[1]+' хувилбар: '+mixed+' асуултын сонголт холилдлоо'+(same+fl?', '+(same+fl)+' нь хэвээр хуулагдлаа':'')+'.';
   undoBar(msg);const d=$('#aiDlg');if(d&&d.open)d.close();
   const m=$('#qbulkMsg');if(m){m.style.color='';m.textContent='🔀 '+msg+' Б хайрцгаас шалгаж, засаж болно.';}
 }
@@ -6364,7 +6409,8 @@ function aiGenHtml(){
     +(AI.file?`<button type="button" class="ai-kind" data-a="kind" title="Буруу таньсан бол дарж солино">${AI.kind==='exam'?'📝 Бэлэн шалгалт':'📖 Агуулгын текст'} ⇄</button>`:'')+`</div>`;
   if(AI.file&&AI.kind==='exam')h+=`<div class="ai-note">📝 Энэ файлд бэлэн асуултууд байна. AI-гүйгээр <b>үнэгүй</b> шууд оруулж болно.
     <button type="button" class="btn ghost" data-a="plain" style="margin:6px 0 0">📥 Энгийнээр оруулах (үнэгүй)</button> Эсвэл доор тохируулаад AI-аар шинэ асуулт гаргуулж болно.</div>`;
-  h+=`<div class="ai-row">${aiLangSeg()}</div>`;
+  h+=`<div class="ai-row">${aiLangSeg()}<span class="ai-lbl" style="margin:0 0 0 8px">Хувилбар</span><span class="ai-seg" role="group" aria-label="Хувилбарын тоо"><button type="button" data-vars="1" ${P(AI.vars!==2)}>Нэг</button><button type="button" data-vars="2" ${P(AI.vars===2)}>А + Б</button></span></div>`;
+  if(AI.vars===2)h+=`<p class="ai-small" style="text-align:left;margin:-4px 0 10px">🅰🅱 Асуулт бүрт AI <b>Б хувилбар</b>-ыг зэрэг бичнэ: агуулга, түвшин, оноо ижил — жишээ, тоо, үг нь өөр тул хариулт нь бага зэрэг өөр. Холихгүй. Хариу 2 дахин удаан, сарын хязгаараас 1 л хасагдана.</p>`;
   h+=`<span class="ai-lbl">Блумын түвшин бүрээс хэдэн асуулт, ямар хэлбэрээр (<span id="aiTot">нийт ${tot}${tot>30?' — 30-аас ихгүй':''}</span>)</span><div class="ai-lv">`
     +BLOOM.map((b,k)=>{const sel=AI.ty[k]||[],weak=AI_TY_WEAK[b.id]||[],n=+AI.plan[k]||0;
       const tys=AI_TY.filter(([id])=>id!=='pic'||AI.imgs.length);
@@ -6379,13 +6425,13 @@ function aiGenHtml(){
     +`<label class="ai-add">📷<br>нэмэх<input type="file" id="aiImg" accept="image/*" multiple hidden></label></div>`
     +(AI.imgs.length?`<label style="display:flex;gap:6px;align-items:center;font-size:.85rem;margin:0 0 10px"><input type="checkbox" id="aiUseImg"${AI.useImg?' checked':''}> AI зургийг харж асуулт гаргана (эхний 5 зураг · нэмэлт зардалтай). Сонгоогүй бол зургийн дугаараар л холбоно.</label>`:'');
   h+=aiReqHtml(AI.lang==='en'?'e.g. Use simple English for grade 10. Wrong options should be common misconceptions.':'Жишээ: Энгийн үгээр бич. Буруу сонголтууд нь түгээмэл буруу ойлголт байг. 2-р зургаар 1 асуулт гарга.');
-  h+=`<button type="button" class="btn ai-go" data-a="go"${ok?'':' disabled'}>🤖 ${tot} асуулт үүсгэх</button>
+  h+=`<button type="button" class="btn ai-go" data-a="go"${ok?'':' disabled'}>🤖 ${tot} асуулт үүсгэх${AI.vars===2?' (А + Б)':''}</button>
     <p class="ai-small">Интернэтээс хайхгүй — зөвхөн таны файл. I хэсгийн хариуг AI давхар бодож шалгана. Нэмэхээс өмнө та бүгдийг харна.</p>`;
   return h;
 }
 function aiPickHtml(){
   const qs=state.exam.questions,P=on=>`aria-pressed="${on}"`,rub=AI.tab==='rub';
-  const list=qs.map((q,i)=>i).filter(i=>!isP2(qs[i])&&String(qs[i].text||'').trim()&&(!rub||isP3(qs[i])));
+  const list=qs.map((q,i)=>i).filter(i=>aiPickable(qs[i]));
   let h='';
   if(!rub)h+=`<div class="ai-row"><span class="ai-seg"><button type="button" data-sub="up" ${P(AI.sub==='up')}>⬆ Түвшин ахиулах</button><button type="button" data-sub="var" ${P(AI.sub==='var')}>🅱 Б хувилбар үүсгэх</button></span>`
     +(AI.sub==='up'?`<label class="ai-lbl" style="margin:0 0 0 6px" for="aiTarget">Хүрэх түвшин</label><select id="aiTarget" style="width:auto">${BLOOM.slice(1).map(b=>`<option value="${b.id}"${AI.target===b.id?' selected':''}>${b.id}. ${esc(b.name)}</option>`).join('')}</select>`:'')+`</div>`;
@@ -6420,7 +6466,8 @@ function aiResHtml(){
     if(R.mode==='rub'){const q=qs[x.i];body=`<div class="ai-qt">${esc(qN(x.i))}. ${esc(q?q.text:'')}</div>`+(x.rub?`<div class="ai-rub"><b>Марк схем (${x.pts} оноо):</b> ${x.rub.map(c=>esc(c.n)+' — '+esc(c.d)+' ['+c.m+']').join(' · ')}</div>`:'');}
     else{
       if(R.mode!=='gen'&&x.old)body+=`<div class="ai-old">${R.mode==='var'?'А':'Өмнө'}: ${esc(String(x.old.text||'').slice(0,240))}</div>`;
-      body+=x.q?`<div class="ai-qt">${R.mode==='var'?'Б: ':R.mode==='up'?'Шинэ: ':(k+1)+'. '}${esc(x.q.text)}</div>`+aiQHtml(x.q):x.raw?`<div class="ai-qt">${R.mode==='gen'?(k+1)+'. ':''}${esc(x.raw)}</div>`:'';
+      body+=x.q?`<div class="ai-qt">${R.mode==='var'?'Б: ':R.mode==='up'?'Шинэ: ':(k+1)+'. '+(R.two?'<span class="ai-vl">А</span> ':'')}${esc(x.q.text)}</div>`+aiQHtml(x.q):x.raw?`<div class="ai-qt">${R.mode==='gen'?(k+1)+'. ':''}${esc(x.raw)}</div>`:'';
+      if(R.two&&x.qb)body+=`<div class="ai-bv"><div class="ai-qt"><span class="ai-vl b">Б</span> ${esc(x.qb.text)}</div>${aiQHtml(x.qb)}</div>`;
       body+=`<div class="ai-meta">${x.q?`<span class="tp">${partLabel(x.q)} хэсэг${isP2(x.q)&&x.q.form?' · '+({order:'дараалал',match:'харгалзуулах',fill:'нөхөх'}[x.q.form]||''):''}${isP3(x.q)||isP2(x.q)?' · '+x.q.points+' оноо':''}</span>`:''}${b?`<span class="bch" style="${bloomStyle(b)}">${b}. ${esc(BLOOM[b-1].name)}</span>`:''}${x.q&&x.q.topic?`<span class="tp">${esc(x.q.topic)}</span>`:''}`
         +(R.mode==='gen'&&AI.imgs.length&&x.q?`<select data-img="${k}" aria-label="Зураг"><option value="0">Зураггүй</option>${AI.imgs.map((im,n)=>`<option value="${n+1}"${x.img===n+1?' selected':''}>Зураг ${n+1}</option>`).join('')}</select>`:'')+`</div>`;
     }
@@ -6428,7 +6475,9 @@ function aiResHtml(){
     const th=R.mode==='gen'&&x.img&&AI.imgs[x.img-1]?`<img class="ai-th" src="${AI.imgs[x.img-1].src}" alt="Зураг ${x.img}">`:'<span></span>';
     return`<div class="ai-q${x.err?' bad':x.warn?' warn':''}"><input type="checkbox" data-on="${k}"${x.on&&!x.err?' checked':''}${x.err?' disabled':''} aria-label="Нэмэх эсэх"><div>${body}</div>${th}</div>`;}).join('')+`</div>`;
   const lbl=R.mode==='gen'?`☑ ${on} асуултыг шалгалтад нэмэх`:R.mode==='up'?`☑ ${on} асуултыг солих`:R.mode==='var'?`☑ ${on} Б хувилбар нэмэх`:`☑ ${on} рубрик тавих`;
-  h+=`<div class="ai-btns"><button type="button" class="btn" data-a="apply" style="flex:1"${on?'':' disabled'}>${lbl}</button><button type="button" class="btn ghost" data-a="go">↻ Дахин үүсгэх</button><button type="button" class="btn ghost" data-a="back">← Тохиргоо</button></div>`;
+  h+=`<div class="ai-btns"><button type="button" class="btn" data-a="apply" style="flex:1"${on?'':' disabled'}>${lbl}</button>`
+    +(R.mode==='gen'?`<button type="button" class="btn ghost" data-a="applynew"${on?'':' disabled'} title="Шинэ хоосон шалгалт үүсгээд эдгээр асуултыг тэнд нэмнэ">📄 Шинэ шалгалт болгож нэмэх</button>`:'')
+    +`<button type="button" class="btn ghost" data-a="go">↻ Дахин үүсгэх</button><button type="button" class="btn ghost" data-a="back">← Тохиргоо</button></div>`;
   return h;
 }
 function aiClick(e){
@@ -6438,6 +6487,7 @@ function aiClick(e){
     return aiRender();}
   if(t.dataset.sub){AI.sub=t.dataset.sub;AI.err='';aiDefaultSel();return aiRender();}
   if(t.dataset.lang){AI.lang=t.dataset.lang;return aiRender();}
+  if(t.dataset.vars){AI.vars=+t.dataset.vars===2?2:1;return aiRender();}
   if(t.dataset.part){AI.parts[t.dataset.part]=!AI.parts[t.dataset.part];return aiRender();}
   if(t.dataset.ty){const[k,id]=t.dataset.ty.split(':'),a=AI.ty[+k]||(AI.ty[+k]=[]),i=a.indexOf(id);if(i>=0)a.splice(i,1);else a.push(id);return aiRender();}
   if(t.dataset.rmimg!=null){AI.imgs.splice(+t.dataset.rmimg,1);return aiRender();}
@@ -6445,7 +6495,8 @@ function aiClick(e){
   if(a==='close'){$('#aiDlg').close();return;}
   if(a==='kind'){AI.kind=AI.kind==='exam'?'content':'exam';return aiRender();}
   if(a==='plain'){const f=AI.fileObj;$('#aiDlg').close();if(f)impFiles([f]);return;}
-  if(a==='all'||a==='none'){const qs=state.exam.questions;AI.sel=new Set(a==='none'?[]:qs.map((q,i)=>i).filter(i=>!isP2(qs[i])&&String(qs[i].text||'').trim()&&(AI.tab!=='rub'||isP3(qs[i]))));return aiRender();}
+  if(a==='all'||a==='none'){const qs=state.exam.questions;AI.sel=new Set(a==='none'?[]:qs.map((q,i)=>i).filter(i=>aiPickable(qs[i])));return aiRender();}
+  if(a==='applynew'){const keep=AI.res;if(!keep)return;newExamGo();AI.eid=state.id;AI.res=keep;return aiApply();}
   if(a==='go')return aiGo();
   if(a==='shuf')return aiShuffle();
   if(a==='back'){AI.res=null;AI.err='';return aiRender();}
@@ -6466,7 +6517,7 @@ function aiChange(e){
 function aiInput(e){const t=e.target;if(t.id==='aiReq'){AI.req=t.value;return;}
   if(t.dataset.bl!=null){AI.plan[+t.dataset.bl]=Math.max(0,Math.min(10,parseInt(t.value,10)||0));
     const tot=aiPlanSum(),s=$('#aiTot'),g=$('#aiDlg [data-a="go"]');if(s)s.textContent='нийт '+tot+(tot>30?' — 30-аас ихгүй':'');
-    if(g){g.textContent='🤖 '+tot+' асуулт үүсгэх';g.disabled=!(AI.text&&tot>0&&tot<=30&&aiTyOk());}}}
+    if(g){g.textContent='🤖 '+tot+' асуулт үүсгэх'+(AI.vars===2?' (А + Б)':'');g.disabled=!(AI.text&&tot>0&&tot<=30&&aiTyOk());}}}
 $('#aiCard').addEventListener('click',aiOpen);
 /* ---------- ⚡ Зөвхөн хариулт: цаасан тестийн түлхүүр (+агуулга) → асуултууд өөрөө үүснэ → хариултын хуудас ---------- */
 $('#impKeyBtn').addEventListener('click',()=>{const p=$('#impKeyOnly'),on=p.hidden;p.hidden=!on;$('#impKeyBtn').setAttribute('aria-expanded',String(on));if(on)setTimeout(()=>$('#kOnly').focus(),50);});
