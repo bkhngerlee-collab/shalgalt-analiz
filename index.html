@@ -1131,6 +1131,11 @@ body.student #studentApp{display:block}
 .ai-small{font-size:.8rem;color:var(--muted);text-align:center;margin:6px 0 0}
 .ai-list{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px;margin:0 0 10px}
 .ai-li{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;font-size:.88rem}.ai-li:hover{background:var(--bg)}
+.ai-li input[type=checkbox]{width:18px;height:18px;flex:none;margin:2px 0 0;padding:0;accent-color:var(--leaf)}
+.ai-li>span{flex:1;min-width:0;text-align:left}
+.ai-or{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+.ai-or .btn{margin:0;width:100%;border-style:dashed}
+.ai-or small{color:var(--muted);font-size:.78rem}
 .ai-q{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--surface)}
 .ai-q.warn{border:2px solid #F2C94C;background:#FFFBEA}.ai-q.bad{border:2px solid #e07a7a;background:#FFF3F3;opacity:.85}
 .ai-q input[type=checkbox]{width:18px;height:18px;margin-top:3px}
@@ -6217,6 +6222,36 @@ function aiApply(){
   undoBar(msg);AI.res=null;const d=$('#aiDlg');if(d&&d.open)d.close();
   const m=$('#qbulkMsg');if(m){m.style.color='';m.textContent='🤖 '+msg+' Асуулт бүрийг доорх жагсаалтаас шалгаж, засаж болно.';}
 }
+/* AI-гүй Б хувилбар: асуулт ижил, сонголт (Ү/Х бол мэдэгдэл)-ын дараалал холилдоно, зөв хариулт шинэ байрандаа.
+   Зөв хариулт боломжтой бол өөр үсэг рүү шилждэг (шууд хуулах боломжгүй). Задгай даалгавар хэвээр хуулагдана. */
+function aiPerm(n,keep){
+  const p=[...Array(n).keys()];
+  for(let t=0;t<30;t++){for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]];}
+    if(n<2||(keep<0?p.some((x,i)=>x!==i):p[keep]!==keep))break;}
+  return p;   // p[шинэ байр] = хуучин байр
+}
+function aiShuffle(){
+  const qs=state.exam.questions,L=opts1(),sel=[...AI.sel].filter(i=>qs[i]);
+  if(!sel.length)return aiRender('','Ядаж нэг асуулт ☑ сонгоно уу.');
+  const nv=vCount();
+  if(nv>1&&!vOwn()&&state.students.some(s=>s.v)&&!confirm('Хувилбарын төрлийг «Өөр асуултууд» болгоно — '+VNAMES[0]+'-аас бусад хувилбартай сурагчдын дүн өөрчлөгдөнө.'+UNDO_NOTE+'\n\nҮргэлжлүүлэх үү?'))return;
+  snap('Сонголт холих (Б хувилбар)');
+  state.exam.vmode='own';if(nv<2)vSet(2);
+  let mixed=0,same=0;
+  sel.forEach(i=>{const q=qs[i],a={text:q.text||'',img:q.img||''};
+    if(isP1(q)){const o=L.map((_,k)=>String((q.opts||[])[k]||''));const ki=L.indexOf(q.key);
+      if(o.filter(x=>x.trim()).length>=2){const p=aiPerm(L.length,ki);a.opts=p.map(j=>o[j]);a.key=ki>=0?L[p.indexOf(ki)]:'';mixed++;}
+      else{a.opts=o;a.key=q.key||'';same++;}}
+    else if(isP4(q)){const st=(q.stmts||[]).map(String),k=tfNorm(q.key);
+      if(st.filter(x=>x.trim()).length>=2){const p=aiPerm(st.length,-1);a.stmts=p.map(j=>st[j]);a.key=p.map(j=>k[j]||'-').join('');mixed++;}
+      else{a.stmts=st;a.key=q.key||'';same++;}}
+    else same++;
+    q.alt=Array.isArray(q.alt)?q.alt:[];q.alt[1]=Object.assign({},q.alt[1]||{},a);});
+  draft=[];draftRb={};save();refreshAll();
+  const msg=VNAMES[1]+' хувилбар: '+mixed+' асуултын сонголт холилдлоо'+(same?', '+same+' нь хэвээр хуулагдлаа':'')+'.';
+  undoBar(msg);const d=$('#aiDlg');if(d&&d.open)d.close();
+  const m=$('#qbulkMsg');if(m){m.style.color='';m.textContent='🔀 '+msg+' Б хайрцгаас шалгаж, засаж болно.';}
+}
 /* ---- Word файл, зураг ---- */
 async function aiLoadDocx(f){
   if(!/\.docx$/i.test(f.name))return aiRender('','Зөвхөн Word (.docx) файл сонгоно уу. PDF бол Word болгож хадгалаад оруулна уу.');
@@ -6300,7 +6335,8 @@ function aiPickHtml(){
     +list.map(i=>{const q=qs[i],b=bloomOf(q);return`<label class="ai-li"><input type="checkbox" data-qi="${i}"${AI.sel.has(i)?' checked':''}>
       <span><b>${esc(qN(i))}.</b> <small>${partLabel(q)}</small> ${b?`<span class="bch" style="${bloomStyle(b)};font-size:.7rem;border-radius:7px;padding:0 6px">${b}. ${esc(BLOOM[b-1].name)}</span>`:''} ${esc(String(q.text).slice(0,110))}${String(q.text).length>110?'…':''}${rub&&hasRub(q)?' <small>· рубриктэй</small>':''}</span></label>`;}).join('')+`</div>`;
   h+=`<div class="ai-row">${aiLangSeg()}</div>`+aiReqHtml(AI.lang==='en'?'e.g. Keep the same difficulty. Use everyday examples.':'Жишээ: Хүндрэлийг ижил байлга. Өдөр тутмын жишээ ашигла.');
-  h+=`<button type="button" class="btn ai-go" data-a="go"${AI.sel.size?'':' disabled'}>🤖 ${rub?'Марк схем санал болгох':AI.sub==='up'?'Түвшин ахиулах':'Б хувилбар үүсгэх'} (${AI.sel.size})</button>`;
+  if(!rub&&AI.sub==='var')h+=`<div class="ai-or"><button type="button" class="btn ghost" data-a="shuf"${AI.sel.size?'':' disabled'}>🔀 Асуулт ижил, сонголтыг холих — AI-гүй, үнэгүй (${AI.sel.size})</button><small>Зөв хариулт өөр үсэг рүү шилжинэ. Эсвэл доорх товчоор AI шинэ, ижил түвшний асуулт бичнэ.</small></div>`;
+  h+=`<button type="button" class="btn ai-go" data-a="go"${AI.sel.size?'':' disabled'}>🤖 ${rub?'Марк схем санал болгох':AI.sub==='up'?'Түвшин ахиулах':'AI-аар шинэ Б хувилбар бичүүлэх'} (${AI.sel.size})</button>`;
   return h;
 }
 function aiQHtml(q){
@@ -6347,6 +6383,7 @@ function aiClick(e){
   if(a==='plain'){const f=AI.fileObj;$('#aiDlg').close();if(f)impFiles([f]);return;}
   if(a==='all'||a==='none'){const qs=state.exam.questions;AI.sel=new Set(a==='none'?[]:qs.map((q,i)=>i).filter(i=>!isP2(qs[i])&&String(qs[i].text||'').trim()&&(AI.tab!=='rub'||isP3(qs[i]))));return aiRender();}
   if(a==='go')return aiGo();
+  if(a==='shuf')return aiShuffle();
   if(a==='back'){AI.res=null;AI.err='';return aiRender();}
   if(a==='apply')return aiApply();
 }
