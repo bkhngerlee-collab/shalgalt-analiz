@@ -951,12 +951,14 @@ tr.pick{cursor:pointer} tr.pick:hover{background:var(--bg)} tr.sel{background:va
 .bl-ok{color:var(--leaf,#2e7d4f);font-weight:700}.bl-low{color:var(--stain,#b23b3b);font-weight:700}.bl-hi{color:var(--iodine,#b7791f);font-weight:700}
 .bl-sum td{border-top:2px solid var(--line)}
 .bl-line{margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:.88rem}
+.bl-tip{margin:6px 0 4px;padding:6px 9px;border-left:3px solid var(--pine,#1f7a5a);background:var(--bg);border-radius:6px;font-size:.86rem;line-height:1.45;color:var(--ink,inherit)}
+.rub-bl{font-weight:600}
 .rub{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--bg)}
 .rub-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:.92rem}.rub-h small{color:var(--muted)}
-.rub-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(160px,3fr) 76px 40px;gap:6px;margin-top:6px}
+.rub-row{display:grid;grid-template-columns:minmax(110px,1fr) minmax(160px,3fr) 132px 76px 40px;gap:6px;margin-top:6px}
 .rub-row input,.rub-row select{margin:0}.rub-row .btn{margin:0;padding:0;min-width:0}
 .rubtot{font-size:.9rem;margin:4px 0 6px}.rubtot small{color:var(--muted)}
-@media(max-width:700px){.rub-row{grid-template-columns:1fr 76px 40px}.rub-row [data-rf="d"]{grid-column:1/-1;grid-row:2}}
+@media(max-width:700px){.rub-row{grid-template-columns:1fr 112px 70px 40px}.rub-row [data-rf="d"]{grid-column:1/-1;grid-row:2}}
 @media(max-width:700px){.bl-row{margin-left:0}.bl-tab thead th:nth-child(2),.bl-tab td.bl-verbs,.bl-sum td:nth-child(2){display:none}}
 .p3bar span{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 8px;
   border:1.5px solid var(--line);border-radius:999px;color:var(--ink);font-size:.8rem}
@@ -3134,11 +3136,15 @@ const hasRub=q=>isP3(q)&&Array.isArray(q.rub)&&q.rub.length>0;
 const rubSum=q=>q.rub.reduce((a,c)=>a+(+c.m||1),0);
 function rubFit(q){
   if(!hasRub(q)){delete q.rub;return;}
-  q.rub=q.rub.slice(0,RUB_N).map(c=>({n:String(c.n||'').slice(0,60),d:String(c.d||'').slice(0,240),m:Math.max(1,Math.min(3,+c.m||1))}));
+  q.rub=q.rub.slice(0,RUB_N).map(c=>{const r={n:String(c.n||'').slice(0,60),d:String(c.d||'').slice(0,240),m:Math.max(1,Math.min(3,+c.m||1))};
+    if(+c.b>=1&&+c.b<=6)r.b=+c.b;return r;});   // b — шалгуурын Блумын түвшин (сонголтоор; байхгүй бол даалгаврынхыг авна)
   while(rubSum(q)>RUB_MAX){const c=q.rub.slice().reverse().find(x=>x.m>1);if(!c)break;c.m--;}
   q.scale='pts';q.points=rubSum(q);
 }
 const RUB_SAMPLE=[{n:'Бүрэн',d:'Асуултын бүх хэсэгт хариулсан',m:2},{n:'Зөв',d:'Шинжлэх ухааны хувьд зөв ойлголт, нэр томьёо ашигласан',m:2},{n:'Тайлбар',d:'«Учир нь…» гэж шалтгааныг нь тайлбарласан',m:2}];
+/* AI-ийн шалгуур: түвшин ирээгүй бол шалгуурын нэр, тайлбараас таана (жишээ «үндэслэсэн» → Үнэлэх) */
+const rubAiC=c=>{c=c||{};const g=+c.b>=1&&+c.b<=6?null:bloomGuess({text:(c.n||'')+' '+(c.d||'')});
+  return{n:c.n,d:c.d,m:c.m,b:+c.b>=1&&+c.b<=6?+c.b:g?g.lv:0};};
 /* Сурагчийн шалгуурын оноо — нийт оноотой таарч байвал л тооцно (дараа нь камераар нийт оноог өөрчилсөн бол хуучин задаргааг авахгүй) */
 function rubOf(s,i,q){
   const r=s.rb&&s.rb[i];if(!Array.isArray(r)||r.length!==q.rub.length||(s.ovr&&s.ovr[i]!=null))return null;
@@ -3571,30 +3577,88 @@ function renderBloomBox(){
   </details>`;
   const d=el.querySelector('details');d.addEventListener('toggle',()=>{blOpen=d.open;});
 }
-/* Шинжилгээ: түвшин бүрийн дундаж гүйцэтгэл (тавиагүй асуулт тооцоонд орохгүй) */
-function bloomStats(qPct){
-  const qs=state.exam.questions;
-  return BLOOM.map(b=>{const idx=qs.map((q,i)=>i).filter(i=>bloomOf(qs[i])===b.id);
-    return{b,idx,pct:idx.length?idx.reduce((a,i)=>a+qPct[i],0)/idx.length:null};});
+/* Шинжилгээ: түвшин бүрийн дундаж гүйцэтгэл (тавиагүй асуулт тооцоонд орохгүй).
+   Рубрикийн шалгуурт түвшин тавьсан бол тэр задгай даалгаврыг шалгуур бүрээр нь өөр өөр түвшинд тооцно
+   (шалгуураар оноо оруулсан сурагчдаар). Түвшингүй шалгуур даалгаврын түвшинг авна. */
+const rubBl=q=>hasRub(q)&&q.rub.some(c=>+c.b);
+const bloomNone=qs=>qs.filter(q=>!bloomOf(q)&&!rubBl(q)).length;
+function bloomItems(d,qs){
+  const out=[];
+  qs.forEach((q,i)=>{const lv=bloomOf(q);
+    if(rubBl(q)){const got=d.rows.map(r=>rubOf(r.s,i,q)).filter(Boolean);
+      if(got.length){q.rub.forEach((c,k)=>{const l=+c.b||lv;if(!l)return;
+        out.push({lv:l,i,k,c,pct:got.reduce((a,r)=>a+(+r[k]||0),0)/(got.length*c.m)*100});});return;}}
+    if(lv)out.push({lv,i,pct:d.qPct[i]});});
+  return out;
 }
+function bloomStats(d){
+  const qs=state.exam.questions,it=bloomItems(d,qs);
+  return BLOOM.map(b=>{const x=it.filter(t=>t.lv===b.id),idx=[...new Set(x.map(t=>t.i))];
+    return{b,idx,it:x,pct:x.length?x.reduce((a,t)=>a+t.pct,0)/x.length:null};});
+}
+const bloomItLbl=s=>s.it.map(t=>qN(t.i)+(t.c?' «'+(t.c.n||(t.k+1)+'-р шалгуур')+'»':'')).join(', ');
 function bloomPanelHtml(d,qs){
-  const S=bloomStats(d.qPct),have=S.filter(s=>s.idx.length),none=qs.filter(q=>!bloomOf(q)).length;
+  const S=bloomStats(d),have=S.filter(s=>s.idx.length),none=bloomNone(qs);
   if(!have.length)return`<div class="panel noprint" data-sec="Блум"><h2>Блумын түвшин тус бүрийн гүйцэтгэл</h2>
     <p class="hint" style="margin:0">Асуултуудад Блумын түвшин тавиагүй байна. «Шалгалт, материал» хэсэгт асуулт бүрийн доор түвшнийг сонговол (эсвэл 💡 саналыг тавивал) энд сурагчид аль түвшинд сул байгаа нь гарна.</p></div>`;
-  const hi=have.slice().sort((a,b)=>b.pct-a.pct)[0],lo=have.slice().sort((a,b)=>a.pct-b.pct)[0];
+  const hi=have.slice().sort((a,b)=>b.pct-a.pct)[0],lo=have.slice().sort((a,b)=>a.pct-b.pct)[0],split=S.some(s=>s.it.some(t=>t.c));
   return`<div class="panel" data-sec="Блум" data-badge="${have.filter(s=>s.pct<60).length}" data-badge-title="60%-аас доош гүйцэтгэлтэй Блумын түвшин"><h2>Блумын түвшин тус бүрийн гүйцэтгэл</h2>
-    <p class="hint">Ижил түвшний асуултуудын дундаж, Санахаас Бүтээх рүү.</p>
-    ${have.map(s=>bar(s.b.id+'. '+s.b.name+' ('+s.idx.length+' асуулт: '+s.idx.map(i=>qN(i)).join(', ')+')',s.pct)).join('')}
-    ${have.length>1&&hi!==lo?`<p style="margin:8px 0 0"><span class="${lvl(lo.pct)==='bad'?'b':'m'}">Хамгийн сайн: <b>${esc(hi.b.name)}</b> (${Math.round(hi.pct)}%). Хамгийн сул: <b>${esc(lo.b.name)}</b> (${Math.round(lo.pct)}%) — энэ түвшний асуултаар нэмэлт дасгал хийлгэхийг зөвлөнө.</span></p>`:''}
+    <p class="hint">Ижил түвшний асуултуудын дундаж, Санахаас Бүтээх рүү.${split?' Рубрикийн шалгуурт түвшин тавьсан задгай даалгаврыг шалгуур бүрээр нь тооцов.':''}</p>
+    ${have.map(s=>bar(s.b.id+'. '+s.b.name+' ('+bloomItLbl(s)+')',s.pct)).join('')}
+    ${have.length>1&&hi!==lo?`<p style="margin:8px 0 0"><span class="${lvl(lo.pct)==='bad'?'b':'m'}">Хамгийн сайн: <b>${esc(hi.b.name)}</b> (${Math.round(hi.pct)}%). Хамгийн сул: <b>${esc(lo.b.name)}</b> (${Math.round(lo.pct)}%) — ${esc(BLOOM_CLS[lo.b.id-1])} зөвлөнө.</span></p>`:''}
     ${none?`<p class="hint" style="margin:6px 0 0">${none} асуултад түвшин тавиагүй тул энэ тооцоонд ороогүй.</p>`:''}
   </div>`;
 }
+/* Сурагчийн түвшин бүрийн хувь: [{b,p}] — рубрикийн шалгуураар оноо орсон бол шалгуур бүрийг өөрийн түвшинд */
+function bloomStudent(r,qs){
+  const P=Array(7).fill(0),E=Array(7).fill(0),N=Array(7).fill(0),K=Array(7).fill(0);
+  qs.forEach((q,i)=>{const lv=bloomOf(q),rb=rubBl(q)&&r.s?rubOf(r.s,i,q):null;
+    if(rb){q.rub.forEach((c,k)=>{const l=+c.b||lv;if(!l)return;P[l]+=c.m;E[l]+=+rb[k]||0;N[l]++;K[l]+=(+rb[k]||0)>=c.m?1:0;});return;}
+    if(!lv)return;P[lv]+=+q.points||0;E[lv]+=+r.earn[i]||0;N[lv]++;K[lv]+=r.ok[i]?1:0;});
+  return BLOOM.filter(b=>N[b.id]).map(b=>({b,p:P[b.id]>0?E[b.id]/P[b.id]*100:K[b.id]/N[b.id]*100}));
+}
 /* Сурагчийн дэлгэрэнгүйд: түвшин бүрээр авсан хувь */
 function bloomStudentLine(r,qs){
-  const out=BLOOM.map(b=>{const idx=qs.map((q,i)=>i).filter(i=>bloomOf(qs[i])===b.id);if(!idx.length)return'';
-    const P=idx.reduce((a,i)=>a+(+qs[i].points||0),0),E=idx.reduce((a,i)=>a+r.earn[i],0),p=P>0?E/P*100:idx.filter(i=>r.ok[i]).length/idx.length*100;
-    return`<span class="bl-chip" style="${bloomStyle(b.id)}">${esc(b.name)} ${Math.round(p)}%</span>`;}).filter(Boolean);
+  const out=bloomStudent(r,qs).map(x=>`<span class="bl-chip" style="${bloomStyle(x.b.id)}">${esc(x.b.name)} ${Math.round(x.p)}%</span>`);
   return out.length?`<div class="bl-line">Блумын түвшнээр: ${out.join(' ')}</div>`:'';
+}
+/* ---- Дүгнэлтэд орох Блум, рубрикийн өгүүлбэрүүд ---- */
+/* Түвшин бүрт: ангид (багшид) өгөх зөвлөмж, сурагчид өгөх дасгал */
+const BLOOM_CLS=['гол ойлголт, нэр томьёог давтуулахыг','өөрийн үгээр тайлбарлуулах даалгавар нэмэхийг','бодлого, хэрэглээний дасгал нэмэхийг',
+  'харьцуулах, шалтгаан–үр дагавар шинжлэх даалгавар нэмэхийг','үндэслэл гаргах, үнэлэх даалгавар нэмэхийг','төлөвлөх, зохион бүтээх даалгавар нэмэхийг'];
+const BLOOM_TIP=['гол нэр томьёо, тодорхойлолтыг карт болгож давтаарай','үзсэн зүйлээ өөрийн үгээр тайлбарлаж бичих дасгал хий',
+  'ижил төрлийн бодлого, жишээг олон удаа хийж дадаарай','харьцуулах, шалтгаан–үр дагаврыг хүснэгтээр гаргах дасгал хий',
+  'хариулт бүрээ «яагаад гэвэл…» гэж үндэслэж бичих дасгал хий','өөрөө схем, туршилтын төлөвлөгөө зохиож үзээрэй'];
+/* Ангийн хамгийн сул шалгуур (бүх рубриктэй даалгавраас) */
+function rubWeakest(d,qs){
+  let w=null;
+  qs.forEach((q,i)=>{if(!hasRub(q))return;const got=d.rows.map(r=>rubOf(r.s,i,q)).filter(Boolean);if(!got.length)return;
+    q.rub.forEach((c,k)=>{const pct=got.reduce((a,r)=>a+(+r[k]||0),0)/(got.length*c.m)*100;
+      if(!w||pct<w.pct)w={i,k,c,pct,zero:got.filter(r=>!(+r[k])).length,lv:+c.b||bloomOf(q)};});});
+  return w;
+}
+/* Ерөнхий дүгнэлтийн нэмэлт: {bloom, rub} — мэдээлэл байхгүй бол null */
+function bloomSummary(d,qs){
+  const have=bloomStats(d).filter(s=>s.idx.length);let bloom=null,rub=null;
+  if(have.length>=2){const lo=have.slice().sort((a,b)=>a.pct-b.pct)[0];
+    bloom='Блумын түвшнээр: '+have.map(s=>s.b.name+' '+Math.round(s.pct)+'%').join(', ')+'.'
+      +(lo.pct<60?' Хамгийн сул нь '+lo.b.name+' ('+Math.round(lo.pct)+'%) тул '+BLOOM_CLS[lo.b.id-1]+' зөвлөж байна.':'');}
+  const w=rubWeakest(d,qs);
+  if(w&&w.pct<60)rub='Задгай даалгаварт хамгийн сул шалгуур: '+qN(w.i)+'-р даалгаврын «'+(w.c.n||(w.k+1)+'-р шалгуур')+'» ('+Math.round(w.pct)+'%, '
+    +w.zero+' сурагч 0 оноо'+(w.lv?', '+bloomB(w.lv).name+' түвшин':'')+').';
+  return{bloom,rub};
+}
+/* Сурагчийн зөвлөмжийн нэмэлт мөр: хамгийн сул (60%-аас доош бол доод түвшнээс нь) нэг түвшин + 0 авсан шалгуур */
+function bloomTip(r,qs){
+  const L=bloomStudent(r,qs);if(!L.length)return'';
+  const weak=L.filter(x=>x.p<60),best=L.slice().sort((a,b)=>b.p-a.p)[0],P=x=>Math.round(x.p)+'%';let t='';
+  if(weak.length){const w=weak[0];
+    t=(best.p>=80&&best!==w?esc(best.b.name)+' түвшин сайн ('+P(best)+'), харин ':'')+`<b>${esc(w.b.name)}</b> түвшин (${P(w)}) сул. `+esc(BLOOM_TIP[w.b.id-1]).replace(/^./,c=>c.toUpperCase())+'.';}
+  else if(L.length>1){const w=L.slice().sort((a,b)=>a.p-b.p)[0];
+    t=w.p>=90?'Бүх түвшинд маш сайн.':`Бүх түвшинд сайн. <b>${esc(w.b.name)}</b> (${P(w)}) түвшинг ахиулахын тулд ${esc(BLOOM_TIP[w.b.id-1])}.`;}
+  const z=[];if(r.s)qs.forEach((q,i)=>{const rb=hasRub(q)?rubOf(r.s,i,q):null;if(rb)q.rub.forEach((c,k)=>{if(!(+rb[k]))z.push('«'+esc(c.n||(k+1)+'-р шалгуур')+'»');});});
+  if(z.length)t+=(t?' ':'')+'Задгай даалгаварт '+z.slice(0,2).join(', ')+' шалгуураар 0 оноо авсан.';
+  return t?`<div class="bl-tip">${t}</div>`:'';
 }
 
 /* ---------- Рубрик: засварлах хайрцаг, карт хэвлэх, шинжилгээ ---------- */
@@ -3607,6 +3671,8 @@ function rubBlock(i,q){
     ${R.map((c,k)=>`<div class="rub-row">
       <input data-rq="${i}" data-rk="${k}" data-rf="n" value="${esc(c.n)}" maxlength="60" placeholder="Шалгуур" aria-label="${k+1}-р шалгуурын нэр">
       <input data-rq="${i}" data-rk="${k}" data-rf="d" value="${esc(c.d)}" maxlength="240" placeholder="Бүтэн оноо авахын тулд юу хийх вэ" aria-label="${k+1}-р шалгуурын тайлбар">
+      <select data-rq="${i}" data-rk="${k}" data-rf="b" class="rub-bl" style="${bloomStyle(+c.b||0)}" aria-label="${k+1}-р шалгуурын Блумын түвшин" title="Энэ шалгуур Блумын аль түвшнийг шалгах вэ. Сонгохгүй бол даалгаврын түвшинг авна.">
+        <option value="0">${bloomOf(q)?'= '+esc(bloomB(bloomOf(q)).name):'Блум —'}</option>${BLOOM.map(b=>`<option value="${b.id}"${b.id===+c.b?' selected':''}>${b.id}. ${esc(b.name)}</option>`).join('')}</select>
       <select data-rq="${i}" data-rk="${k}" data-rf="m" aria-label="${k+1}-р шалгуурын оноо">${[1,2,3].map(m=>`<option value="${m}"${m===c.m?' selected':''}${m-c.m>left?' disabled':''}>0–${m}</option>`).join('')}</select>
       <button type="button" class="btn ghost" data-rq="${i}" data-rk="${k}" data-ract="del" title="Шалгуурыг хасах" aria-label="${k+1}-р шалгуурыг хасах">✕</button></div>`).join('')}
     <div class="btns" style="margin:8px 0 0">
@@ -3636,6 +3702,9 @@ $('#qtable').addEventListener('click',e=>{
   else if(a==='clear'){if(matGuard()||!confirm('Энэ даалгаврын рубрикийг арилгах уу? Нийт оноо нь хэвээр үлдэнэ.'+UNDO_NOTE))return;
     snap('Рубрик арилгах');delete state.exam.questions[i].rub;save();renderSetup();renderSheetPanel();}
 });
+$('#qtable').addEventListener('change',e=>{const t=e.target;if(t.dataset.rf!=='b')return;
+  const q=state.exam.questions[+t.dataset.rq],c=hasRub(q)&&q.rub[+t.dataset.rk];if(!c)return;
+  snap('Шалгуурын Блумын түвшин');const v=+t.value;if(v)c.b=v;else delete c.b;save();renderSetup();});
 $('#qtable').addEventListener('change',e=>{const t=e.target;if(t.dataset.rf!=='m')return;
   const k=+t.dataset.rk;if(!rubEdit(+t.dataset.rq,q=>{q.rub[k].m=+t.value;},'Шалгуурын оноо'))renderSetup();});
 $('#qtable').addEventListener('input',e=>{const t=e.target,f=t.dataset.rf;if(f!=='n'&&f!=='d')return;
@@ -6228,7 +6297,7 @@ function aiToQ(x){
     if(tf.length!==4||tf.some(t=>t!=='T'&&t!=='F'))return{err:'Үнэн/худлын хариулт дутуу'};
     const q=newQ(4);q.text=text;q.topic=topic;q.stmts=st;q.key=tf.map(t=>t==='T'?'Ү':'Х').join('');if(bl)q.bloom=bl;return{q};}
   const q=newQ(3);q.text=text;q.topic=topic;q.points=Math.max(1,Math.min(10,Math.round(+x.points||5)));if(bl)q.bloom=bl;
-  if(Array.isArray(x.rub)&&x.rub.length){q.rub=x.rub.map(c=>({n:c&&c.n,d:c&&c.d,m:c&&c.m}));rubFit(q);}
+  if(Array.isArray(x.rub)&&x.rub.length){q.rub=x.rub.map(rubAiC);rubFit(q);}
   return{q};
 }
 const aiNorm=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
@@ -6236,7 +6305,7 @@ const aiNorm=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
 function aiResults(mode,j){
   const chk=j.chk||{},seen=new Set(state.exam.questions.map(q=>aiNorm(q.text)).filter(Boolean)),qs=state.exam.questions;
   if(mode==='rub')return(j.items||[]).map(x=>{const old=qs[+x.i];if(!old||!isP3(old)||!AI.sel.has(+x.i))return null;
-    const t={part:3,rub:(x.rub||[]).map(c=>({n:c&&c.n,d:c&&c.d,m:c&&c.m}))};rubFit(t);
+    const t={part:3,rub:(x.rub||[]).map(rubAiC)};rubFit(t);
     return t.rub&&t.rub.length?{i:+x.i,rub:t.rub,pts:t.points,on:true}:{i:+x.i,err:'Шалгуур хоосон',on:false};}).filter(Boolean);
   const src=mode==='gen'?(j.questions||[]):(j.items||[]);let p2left=aiP2Room();
   return src.map((x,k)=>{const r=aiToQ(x),it={k,q:r.q||null,err:r.err||'',warn:'',on:!r.err,img:0,i:x.i!=null?+x.i:null,raw:String(x&&x.text||'').slice(0,300)};
@@ -7550,6 +7619,7 @@ function anaSummary(d,roster){
     weak.length?'Цаашид дараах '+acc+' давтах, уншиж судлах шаардлагатай: '+fmt(weak)+'.'
       :mid.length?'60%-аас доош гүйцэтгэлтэй '+kind+' алга. '+fmt(mid)+' '+acc+' бататгавал дүн илүү сайжирна.'
       :'Бүх '+acc+' сайн эзэмшсэн байна.'];
+  const BS=bloomSummary(d,qs);if(BS.bloom)out.push(BS.bloom);if(BS.rub)out.push(BS.rub);   // Блум, рубрик (мэдээлэл байвал л)
   return out.join(' ');
 }
 function sumBoxHtml(d,roster){
@@ -7767,7 +7837,7 @@ function renderAnalysis(){
     const wt=[...new Set(wrong.map(topicOf))];
     detail=`<div class="detail"><h3>${esc(dName(sel.s.cls,sel.s.name))}${sel.s.cls?' ('+esc(sel.s.cls)+')':''}:${r1(sel.score)} / ${r1(d.total)} оноо, ${Math.round(sel.pct)}%, ${sel.lv} түвшин, ангидаа ${sel.rank}-р байр</h3>
       <div style="margin:6px 0 10px">${adviceHtml(sel.pct,wt)}</div>
-      ${bloomStudentLine(sel,qs)}
+      ${bloomStudentLine(sel,qs)}${bloomTip(sel,qs)}
       <div class="btns noprint" style="margin:0 0 8px"><button type="button" class="btn ghost" data-fixs="${esc(sel.s.id)}">✏️ Хариулт засах${sFixed(sel.s)?" <small>(засвартай)</small>":""}</button></div>
       ${wrong.length?`<ul>${wrong.map(i=>
         `<li>${esc(qN(i))}-р асуулт (${esc(topicOf(i))}): ${sAns(sel.s,i)?'хариулсан '+esc(sAns(sel.s,i)):'хариулаагүй'}, зөв нь ${esc(qv(qs[i],sel.s.v).key)}</li>`).join('')}</ul>`
@@ -7875,7 +7945,7 @@ function renderAnalysis(){
           <td style="white-space:nowrap">${r.ok.map((o,i)=>`<span class="well ${o?'ok':r.part[i]?'pt':sAns(r.s,i)?'no':'na'}" title="${esc(qN(i))}-р асуулт">${esc(qN(i))}</span>`).join('')}</td>
           <td class="num">${r1(r.score)}/${r1(d.total)}</td><td class="num"><b>${Math.round(r.pct)}%</b></td><td class="num">${diffHtml(r.pct,d.avg)}</td>
           <td class="num">${r.lv}</td><td class="num"><b>${r.rank}</b> / ${r.of}</td>
-          <td style="min-width:230px">${adviceHtml(r.pct,wt)}</td></tr>`;}).join('')}</tbody>
+          <td style="min-width:230px">${adviceHtml(r.pct,wt)}${bloomTip(r,qs)}</td></tr>`;}).join('')}</tbody>
     </table></div>
     <div class="legend">Дүүрэн дугуй: зөв. Шар: хэсэгчлэн зөв. Хүрээтэй дугуй: буруу. Тасархай хүрээ: хариулаагүй.</div>
     ${detail}
@@ -8952,6 +9022,7 @@ async function exportExamDocx(){
   D.table(['Оролцсон сурагч','Дундаж','Амжилт (≥60%)','Чанар (≥80%)'],[[{t:d.n,al:'center',b:true},{...pctCell(d.avg),al:'center'},{...pctCell(X.success),al:'center'},{...pctCell(X.quality),al:'center'}]],[1,1,1,1]);
   if(best)D.p([{t:'Хамгийн сайн эзэмшсэн агуулга: ',b:true},{t:best.t+' ('+Math.round(best.pct)+'%)',color:'1F5A41',b:true}]);
   if(d.topics.length>1)D.p([{t:'Цаашид анхаарах агуулга: ',b:true},{t:worst.t+' ('+Math.round(worst.pct)+'%)',color:'B4314A',b:true}]);
+  {const BS=bloomSummary(d,qs);if(BS.bloom)D.p([{t:'Блумын түвшин: ',b:true},BS.bloom.replace(/^Блумын түвшнээр: /,'')]);if(BS.rub)D.p([{t:'Рубрик: ',b:true},BS.rub]);}
   D.h2('Асуулт тус бүрийн гүйцэтгэл');
   if(CH.q)await D.image(CH.q.svg);
   const kin=(q,o)=>keyVs(q).some(k=>isP2(q)?keyNorm(k).includes(o):o===k);
@@ -9238,6 +9309,7 @@ async function exportExamPptx(){
   if(best)B.push([{t:'Сайн эзэмшсэн: ',sz:18},{t:best.t+' ('+Math.round(best.pct)+'%)',sz:18,b:true,c:th.lv.good}]);
   if(weak.length)B.push([{t:'Сул агуулга: ',sz:18},{t:weak.map(t=>t.t+' ('+Math.round(t.pct)+'%)').join(', '),sz:18,b:true,c:th.lv.bad}]);
   if(vhard.length)B.push([{t:'Хүнд асуулт (40%-аас доош): ',sz:18},{t:vhard.length+' — №'+vhard.map(i=>i+1).join(', '),sz:18,b:true}]);
+  {const BS=bloomSummary(d,qs);if(BS.bloom)B.push([{t:BS.bloom,sz:16}]);if(BS.rub)B.push([{t:BS.rub,sz:16}]);}
   B.push([{t:weak.length?'Зөвлөмж: '+weak[0].t+' агуулгыг давтан заах, ижил төрлийн дасгал ажиллуулах.':'Зөвлөмж: сайн үр дүнг бататгаж, дараагийн сэдэв рүү шилжих.',sz:18}]);
   const low=d.rows.filter(r=>r.pct<60).length;if(low)B.push([{t:low+' сурагч 60%-аас доош авсан — тэдэнтэй ганцаарчлан ажиллах.',sz:18}]);
   P.text(.9,1.6,11.6,5,B,{bullet:true,gap:14});
