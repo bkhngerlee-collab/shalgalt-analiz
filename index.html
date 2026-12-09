@@ -1032,6 +1032,15 @@ body.student #studentApp{display:block}
 .ox-bar{flex:1;height:14px;border-radius:99px;background:var(--line,#dfe6e2);overflow:hidden}
 .ox-bar i{display:block;height:100%;border-radius:99px;background:var(--leaf)}
 .ox-wish{font-weight:700;font-size:1.1rem;margin:14px 0 0}
+.ox-topics{margin:16px auto 0;max-width:420px;text-align:left}
+.ox-topics h3{margin:0 0 6px;font-size:1rem}
+.ox-topics table{width:100%;border-collapse:collapse}
+.ox-topics td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.ox-topics td.num{text-align:right;white-space:nowrap}
+.ox-rev button{pointer-events:none}
+.ox-rev.ok{border-left:5px solid #2e9d5b}.ox-rev.part{border-left:5px solid #d9a400}.ox-rev.bad{border-left:5px solid var(--stain)}
+.ox-ra{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--bg);font-size:.92rem}
+.ox-rs{margin-left:auto;font-weight:700}
 .sq-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
 .sq-overlay .panel{max-width:420px}
 .qrbox{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
@@ -2245,7 +2254,7 @@ body.student #studentApp{display:block}
       Ангиа, нэр эсвэл кодоо сонгоод "Эхлэх" дарна. Хугацаа тэр мөчөөс тоологдож, дуусахад хариулт өөрөө илгээгдэнэ.</div></div>
     <div class="hp-step"><div class="hp-num">4</div><div><b>Хариулт, анализ</b>
       Цахим шалгалтын табд хэн өгч байгаа, хэн дуусгасан, хэн ороогүй нь 10 секунд тутам шинэчлэгдэнэ. Дууссан хариулт бүр <b>"Үр дүнгийн шинжилгээ"</b>-нд өөрөө орно.</div></div>
-    <div class="hp-warn"><b>Хуулахаас сэргийлэх:</b> шалгалтын үеэр өөр цонх, программ руу <b>5 секундээс удаан</b> гарвал эхний удаад анхааруулна, <b>2 дахь удаад шалгалт шууд дуусна</b>. Утасны дэлгэцийг унтраах, хуудсаа дахин ачаалах нь ч гарсанд тооцогдоно — сурагчдад урьдчилан хэлээрэй.</div>
+    <div class="hp-warn"><b>Хуулахаас сэргийлэх:</b> шалгалтын үеэр өөр цонх, программ руу хэдэн секундээс удаан гарвал тоолох (3, 5, 10), хэд дэх удаад дуусгах (1, 2, 3 эсвэл зөвхөн тэмдэглэх), холбоосоо дахин нээхийг тооцох эсэхийг <b>нийтлэхдээ өөрөө сонгоно</b> (анхдагч: 5 секунд, 2 дахь удаад дуусна). Утас унтарч гарсан сурагчид дүнгийн хүснэгтээс <b>«▶ Үргэлжлүүлэх»</b> эрх өгвөл хариулт нь хэвээр үргэлжлүүлнэ — сурагчдад урьдчилан хэлээрэй.</div>
     <ul class="hp-list">
       <li><b>Бүх төрөл ажиллана:</b> I хэсэг (нэг зөв), II хэсэг (олон зөв), III хэсэг (Үнэн/Худал). IV хэсгийн задгай даалгаврыг сурагч цаасан дээр бичнэ.</li>
       <li>Сурагч илгээмэгц <b>"Нийт 20 онооноос 16 оноо · 80%"</b> гэж харж, амжилт хүссэн үг гарна. Хүсэхгүй бол нийтлэхээсээ өмнө <b>"оноо, хувийг нь харуулах"</b> чагтыг авна.</li>
@@ -2505,7 +2514,7 @@ body.student #studentApp{display:block}
       <div class="lp-card"><div class="lp-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg></div>
         <div><h3>QR цахим шалгалт</h3><p>Сурагчид QR уншуулаад утаснаасаа шалгалт өгнө. Оноо <b>шууд</b> бодогдож, таны анализд өөрөө орно. Зөв хариулт сурагчийн утсанд очихгүй.</p></div></div>
       <div class="lp-card"><div class="lp-ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
-        <div><h3>Хуулахаас сэргийлэх</h3><p>Шалгалтын үеэр цонхноос 5 секундээс удаан гарвал анхааруулж, <b>2 дахь удаад</b> шалгалт өөрөө дуусна.</p></div></div>
+        <div><h3>Хуулахаас сэргийлэх</h3><p>Цонхноос гарахыг тоолно — хэдэн секунд, хэд дэх удаад дуусахыг багш өөрөө сонгоно.</p></div></div>
       <div class="lp-card"><div class="lp-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="M6 9h2M16 9h2M6 13h2M16 13h2"/></svg></div>
         <div><h3>А, Б хувилбар</h3><p>Хувилбар бүрийг PDF-ээс нэмнэ. Камер хуудсан дээрх <b>хувилбарын дугуйг өөрөө ялгаж</b>, цахим шалгалтад сурагч хувилбараа сонгоно.</p></div></div>
       <div class="lp-card"><div class="lp-ico"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></div>
@@ -11047,6 +11056,9 @@ function vTabShown(id){
 let oeRes=null,oeBusy=false;
 const OE_ST={started:'Өгч байна',done:'Дуусгасан',time:'Хугацаа дууссан',left:'Гарснаар дууссан'};
 const oeCfg=()=>state.exam.online||null;
+/* Гарах дүрэм, сурагчид харуулах зүйл (17-р алхам). Хуучин нийтлэлд байхгүй бол өмнөх дүрэм: 5 сек, 2 дахь удаад дуусна. */
+const oeLv=o=>{o=o||{};const sec=[3,5,10].includes(+o.lsec)?+o.lsec:5,max=[0,1,2,3].includes(+o.lmax)&&o.lmax!==''&&o.lmax!=null?+o.lmax:2;
+  return{sec,max,reopen:o.lreopen!==false,topics:o.ftop!==false,review:!!o.frev};};
 function oeLink(id){let base=isPublicPage()?location.origin+location.pathname:APP_URL;
   if(!/\.html?$/.test(base)&&!base.endsWith('/'))base+='/';return base+'?exam='+encodeURIComponent(id);}
 /* Сурагчид очих мэдээлэл: асуултын текст, сонголт, зураг — зөв хариултгүй */
@@ -11061,6 +11073,7 @@ function oePayload(o,withImg){
     if(p===1||p===2){r.o=qOpts(q);const ot=r.o.map((x,k)=>String((q.opts||[])[k]||'').slice(0,600));if(ot.some(Boolean))r.ot=ot;}
     if(p===4){const st=Array.from({length:TF_N},(_,j)=>String((q.stmts||[])[j]||'').slice(0,600));if(st.some(Boolean))r.st=st;}
     if(withImg&&safeImg(q.img))r.img=q.img;
+    const tp=String(q.topic||'').trim();if(tp)r.tp=tp.slice(0,60);   // сэдвийн дүнд (17-р алхам)
     return r;};
   const classes=db.classes.filter(c=>o.classes.includes(c.name)).map(c=>({name:c.name,
     students:c.students.map(nm=>({code:pad2(c.codes[nm]),name:nm}))}));
@@ -11072,7 +11085,9 @@ function oePayload(o,withImg){
     return r;};
   /* Олон хувилбартай бол нэрэнд PDF-ээс орсон "· А хувилбар"-ыг сурагчдад харуулахгүй (хувилбар бүр өөрийнхийг харна) */
   const title=(V>1?(state.exam.title||'').replace(VAR_SUFFIX,''):state.exam.title||'').trim()||'Шалгалт';
+  const L=oeLv(o);
   return{title,date:state.exam.date||'',minutes:o.minutes,login:o.login,classes,n:qs.length,
+    lv:{sec:L.sec,max:L.max,reopen:L.reopen},fb:{topics:L.topics,review:L.review},
     vcount:V,own,order:!own&&V>1?Array.from({length:V},(_,v)=>vOrder(v)):null,
     vpick:V>1&&o.vpick==='student'?'student':'code',
     vq:own?Array.from({length:V},(_,v)=>qs.map((q,i)=>view(qv(q,v),i))):[qs.map(view)],
@@ -11082,7 +11097,8 @@ function oePayload(o,withImg){
 /* Нийтэлсэн агуулгын тэмдэг: асуулт, зураг, зөв хариулт, хувилбар. Нийтэлснээс хойш өөрчлөгдсөн эсэхийг мэдэхэд */
 function oeSig(p){
   p=p||oePayload({classes:[]},true);
-  const s=JSON.stringify([p.n,p.vcount,p.own,p.order,p.vq,p.g&&p.g.v,p.g&&p.g.p2]);   // vpick нь тохиргоо — нийтлэх товчоор л солигдоно
+  const vq=(p.vq||[]).map(a=>a.map(({tp,...x})=>x));   // сэдэв (tp) нь тэмдэгт орохгүй — хуучин нийтлэл "өөрчлөгдсөн" болохгүй
+  const s=JSON.stringify([p.n,p.vcount,p.own,p.order,vq,p.g&&p.g.v,p.g&&p.g.p2]);   // vpick нь тохиргоо — нийтлэх товчоор л солигдоно
   let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}
   return(h>>>0).toString(36)+'.'+s.length.toString(36);}
 /* Цахим шалгалтын хэмжээ хэтэрвэл зургийг хасахын оронд жижигрүүлж, шахаж багтаана */
@@ -11139,6 +11155,24 @@ function oeRender(){
       <p class="hint" style="margin:4px 0 0;font-size:.82rem">Цаасан асуулт тарааж, утсаар хариулуулах бол <b>«Сурагч өөрөө сонгоно»</b>-г сонгоно. Сурагч ангийнхаа доор А / Б товч дарж хувилбараа сонгоод эхэлнэ — оноо нь тэр хувилбарын зөв хариултаар бодогдоно.</p></div>`:''}
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="oeShow" style="width:auto"${o&&o.show===false?'':' checked'}>
       Шалгалт дуусахад сурагчид авсан оноо, хувийг нь харуулах</label>
+    ${(()=>{const L=oeLv(o),S=(a,b)=>a===b?' selected':'';return`
+    <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600"><input type="checkbox" id="oeTop" style="width:auto"${L.topics?' checked':''}>
+      Дуусахад сэдэв бүрийн дүнг харуулах <small style="font-weight:400;color:var(--muted)">— «Митоз 1/4 ⚠ давтах» гэх мэт (аль асуулт буруу байсныг биш)</small></label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600"><input type="checkbox" id="oeRev" style="width:auto"${L.review?' checked':''}>
+      Шалгалтыг хаасны дараа сурагч холбоосоо нээж өөрийн хариулт, зөв хариултаа харна</label>
+    <div class="row" style="margin-top:10px">
+      <div style="flex:1 1 220px"><label for="oeLsec">Хэдэн секундээс удаан гарвал тоолох</label><select id="oeLsec">
+        ${[3,5,10].map(s=>`<option value="${s}"${S(L.sec,s)}>${s} секунд</option>`).join('')}</select></div>
+      <div style="flex:2 1 300px"><label for="oeLmax">Гарахад</label><select id="oeLmax">
+        <option value="1"${S(L.max,1)}>1 дэх удаад шалгалт дуусна</option>
+        <option value="2"${S(L.max,2)}>1 удаа анхааруулж, 2 дахь удаад дуусна</option>
+        <option value="3"${S(L.max,3)}>2 удаа анхааруулна, 3 дахь удаад дуусна</option>
+        <option value="0"${S(L.max,0)}>Дуусгахгүй, зөвхөн тоолно</option></select></div>
+      <div style="flex:2 1 300px"><label for="oeLre">Холбоосоо хааж дахин нээвэл</label><select id="oeLre">
+        <option value="1"${L.reopen?' selected':''}>Нэг удаа гарсанд тооцно</option>
+        <option value="0"${L.reopen?'':' selected'}>Тооцохгүй</option></select></div>
+    </div>
+    <p class="hint" style="margin:4px 0 0;font-size:.82rem">Шинэ тохиргоо ажиллахын тулд Supabase дээр 17-р алхмын SQL (supabase-setup-17.sql) хийгдсэн байх шаардлагатай.</p>`;})()}
     <div style="margin-top:10px"><label>Оролцох ангиуд <small style="color:var(--muted);font-weight:400">— шалгалт өгөх ангиа сонгоно уу</small>${cls.length>1?` <button type="button" class="btn ghost" id="oeClsAll" style="padding:2px 10px;margin-left:6px">${cls.every(c=>sel.has(c.name))?"Бүгдийг цуцлах":"Бүгдийг сонгох"}</button>`:""}</label><div class="roster" id="oeCls">${cls.length?cls.map(c=>
       `<label class="chip" style="display:inline-flex;gap:6px;align-items:center;margin:0"><input type="checkbox" value="${esc(c.name)}" style="width:auto"${sel.has(c.name)?' checked':''}> ${esc(c.name)} (${c.students.length})</label>`).join('')
       :'<span class="progress">"Ангиуд, нэрс" табаас анги, сурагчдын нэрс оруулна уу.</span>'}</div></div>
@@ -11150,7 +11184,7 @@ function oeRender(){
       <div class="msg" id="oeAddMsg" role="status"></div></div>`:''}
     <ul class="oe-rules">
       <li>Хугацаа сурагч бүрийн <b>"Эхлэх" дарснаас</b> тоологдоно. Дуусахад хариулт нь өөрөө илгээгдэнэ.</li>
-      <li>Шалгалтын үеэр өөр цонх, программ руу <b>5 секундээс удаан</b> гарвал: 1 дэх удаад анхааруулна, <b>2 дахь удаад шалгалт шууд дуусна</b>.</li>
+      <li>${(()=>{const L=oeLv(o);return"Шалгалтын үеэр өөр цонх, программ руу <b>"+L.sec+" секундээс удаан</b> гарвал: "+(L.max===0?"<b>дуусгахгүй, зөвхөн тоолно</b>":L.max===1?"<b>1 дэх удаад шалгалт дуусна</b>":(L.max-1)+" удаа анхааруулна, <b>"+L.max+" дахь удаад шалгалт дуусна</b>")+". Холбоосоо дахин нээвэл "+(L.reopen?"гарсанд тооцно":"тооцохгүй")+".";})()}</li>
       ${V>1||vCount()>1?(o&&o.vpick==='student'?'<li>Сурагч <b>хувилбараа өөрөө сонгоно</b> (А, Б …). Эхэлсний дараа солих боломжгүй.</li>'
         :`<li>Хувилбарыг кодоор нь хуваарилна: <b>01 → А, 02 → Б${vCount()>2?', 03 → В':''}…</b></li>`):''}
       <li>Хариулт ирэх бүрд энэ шалгалтын <b>анализ өөрөө шинэчлэгдэнэ</b>.</li>
@@ -11210,13 +11244,15 @@ async function oePublish(opt){
     return oeErr('Сурагчид аль хэдийн өгч эхэлсэн тул асуултын тоог өөрчилж нийтлэх боломжгүй. Асуултын тоог '+o0.n+' болгож буцаана уу.');
   if(o0&&started&&!opt.roster&&!confirm('Энэ шалгалтыг '+oeRes.attempts.length+' сурагч аль хэдийн өгсөн/өгч байна.\n\nАсуулт, зөв хариултаа зассан бол дүн нь шинэ зөв хариултаар бодогдоно. Нийтлэх үү?'))return;
   const vpick=vCount()>1&&$('#oeVpick')&&$('#oeVpick').value==='student'?'student':'code';
+  const gv=(s,d)=>{const e=$(s);return e?e.value:d;},gc=(s,d)=>{const e=$(s);return e?e.checked:d;};
+  const lvo={lsec:+gv('#oeLsec',5),lmax:+gv('#oeLmax',2),lreopen:gv('#oeLre','1')==='1',ftop:gc('#oeTop',true),frev:gc('#oeRev',false)};
   /* "Сурагч өөрөө сонгоно" нь серверийн 10-р алхмыг шаардана: байхгүй шалгалтаар дуудаж шалгана (юу ч бичигдэхгүй) */
   if(vpick==='student'){m.style.color='';m.textContent='Сервер шалгаж байна…';
     try{await sbRpc('oe_start',{p_id:'__probe__',p_cls:'',p_code:'',p_v:0});}
     catch(e){if(e.status===404||/could not find|schema cache/i.test(e.message))
       return oeErr('Сурагч хувилбараа өөрөө сонгохын тулд Supabase дээр 10-р алхмын SQL (supabase-setup-10.sql)-ийг ажиллуулах шаардлагатай. Одоохондоо «Кодоор автоматаар»-ыг сонгож нийтлэх боломжтой.');
       return oeErr(e.message);}}
-  let p=oePayload({minutes,login,classes,show,vpick},true),note='';const sig=oeSig(p),pb=$('#oePub');
+  let p=oePayload({minutes,login,classes,show,vpick,...lvo},true),note='';const sig=oeSig(p),pb=$('#oePub');
   if(JSON.stringify(p).length>OE_MAX){
     if(pb)pb.disabled=true;m.style.color='';m.textContent='Зураг их байна — сурагчдын утсанд багтаахаар жижигрүүлж байна…';
     let f;try{f=await oeFit(p,OE_MAX,w=>{m.textContent='Зураг их байна — жижигрүүлж байна ('+w+' цэг)…';});}finally{if(pb)pb.disabled=false;}
@@ -11226,11 +11262,11 @@ async function oePublish(opt){
       if(!confirm('Зураг хэт их байгаа тул жижигрүүлээд ч багтсангүй.'+(only?'\n\n'+only+' асуулт зөвхөн зурагнаас бүрддэг — зураггүй бол сурагч тэдгээр асуултыг ХАРАХГҮЙ, зөвхөн A B C D товч л харагдана.':'')+
         '\n\nАсуултын тоог багасгах, эсвэл хувилбар бүрийг тусдаа шалгалт болгож нийтлэхийг зөвлөж байна.\n\nЗураггүйгээр нийтлэх үү?'))
         return oeErr('Нийтлээгүй. Зураг их байна — асуултын тоог багасгах эсвэл хувилбар бүрийг тусдаа шалгалт болгоно уу.');
-      p=oePayload({minutes,login,classes,show,vpick},false);note=' Зураг их байсан тул зурагнуудыг сурагчдад харуулсангүй.';}}
+      p=oePayload({minutes,login,classes,show,vpick,...lvo},false);note=' Зураг их байсан тул зурагнуудыг сурагчдад харуулсангүй.';}}
   m.style.color='';m.textContent='Нийтэлж байна…';
   try{const r=await sbRpc('oe_publish',{p_exam_id:ex.id,p_payload:p});
     if(!r||!r.ok)throw new Error(r&&r.error||'Нийтэлж чадсангүй.');
-    ex.exam.online={id:r.id,minutes,login,classes,show,vpick,n:p.n,open:true,sig,rsig:oeRsig(classes)};if(matOpen===ex.id)matOpen='';save();
+    ex.exam.online={id:r.id,minutes,login,classes,show,vpick,...lvo,n:p.n,open:true,sig,rsig:oeRsig(classes)};if(matOpen===ex.id)matOpen='';save();
     if(state===ex){oeRender();const m2=$('#oeMsg');m2.style.color='';m2.textContent='Нийтлэгдлээ. QR кодыг проектороор харуулах эсвэл холбоосыг сурагчдад илгээнэ үү.'+note;}}
   catch(e){oeErr(e.message);}
 }
@@ -11290,19 +11326,26 @@ function oeRenderRes(){
     <td>${a.status==='started'?`<span class="m">${OE_ST.started}</span>`:a.status==='left'?`<span class="b">${OE_ST.left}</span>`:OE_ST[a.status]||esc(a.status)}</td>
     <td class="num">${nAns(a)} / ${o.n}</td><td class="num">${(()=>{const s=oeScoreOf(a);return s.max?`${s.fixed?"<span title=\"Багш зассан\">✏️</span> ":""}<b>${s.got}</b> / ${s.max} <small>(${Math.round(s.got/s.max*100)}%)</small>`:'–';})()}</td><td class="num">${a.leaves?`<span class="b">${a.leaves}</span>`:'0'}</td>
     <td class="num">${a.status==='started'?'үлдсэн '+mmss(Math.max(0,(a.startMs+lim-now)/1000)):mmss(((a.endMs||now)-a.startMs)/1000)}</td>
-    <td style="white-space:nowrap">${a.status!=='started'&&oeStudentOf(a)?`<button class="btn ghost" style="padding:3px 10px" data-fixs="${esc(oeStudentOf(a).id)}" title="Хариулт, дүнг гараар засах">✏️ Засах</button> `:''}<button class="btn danger" style="padding:3px 10px" data-oereset="${esc(a.attemptId)}">Дахин өгүүлэх</button></td></tr>`;
+    <td style="white-space:nowrap">${a.status!=='started'&&oeStudentOf(a)?`<button class="btn ghost" style="padding:3px 10px" data-fixs="${esc(oeStudentOf(a).id)}" title="Хариулт, дүнг гараар засах">✏️ Засах</button> `:''}${a.status!=='started'?`<button class="btn ghost" style="padding:3px 10px" data-oeresume="${esc(a.attemptId)}" title="Хариулт нь хэвээр, үлдсэн хугацаагаараа (дор хаяж 5 минут) үргэлжлүүлж өгнө">▶ Үргэлжлүүлэх</button> `:''}<button class="btn danger" style="padding:3px 10px" data-oereset="${esc(a.attemptId)}">Дахин өгүүлэх</button></td></tr>`;
   box.innerHTML=`<div class="stats" style="margin-top:6px">
       <div class="stat"><b>${fin.length}</b><span>Дуусгасан</span></div>
       <div class="stat"><b>${live.length}</b><span>Одоо өгч байгаа</span></div>
       <div class="stat"><b>${miss.length}</b><span>Ороогүй</span></div></div>
     <div class="scroll"><table><thead><tr><th>Анги</th><th>Код</th><th>Нэр</th>${V>1?'<th>Хувилбар</th>':''}<th>Төлөв</th><th class="num">Хариулсан</th><th class="num">Оноо</th><th class="num">Гарсан</th><th class="num">Хугацаа</th><th></th></tr></thead>
       <tbody>${A.length?live.concat(fin).map(row).join(''):`<tr><td colspan="${V>1?10:9}" class="empty">Одоогоор хэн ч эхлээгүй байна.</td></tr>`}</tbody></table></div>
-    <div class="legend">Дууссан хариулт бүр энэ шалгалтын <b>анализд</b> өөрөө орно. "Гарсан" нь өөр цонх руу 5 секундээс удаан гарсан тоо. "Дахин өгүүлэх" нь оролдлогыг устгаж, дахин өгөх боломж олгоно. Жагсаалт 10 секунд тутам шинэчлэгдэнэ.</div>
+    <div class="legend">Дууссан хариулт бүр энэ шалгалтын <b>анализд</b> өөрөө орно. "Гарсан" нь өөр цонх руу ${oeLv(o).sec} секундээс удаан гарсан${oeLv(o).reopen?", эсвэл холбоосоо дахин нээсэн":""} тоо. "▶ Үргэлжлүүлэх" нь хариултыг нь хэвээр үлдээж, дахин нээнэ. "Дахин өгүүлэх" нь оролдлогыг устгаж, дахин өгөх боломж олгоно. Жагсаалт 10 секунд тутам шинэчлэгдэнэ.</div>
     ${miss.length?`<h3 style="margin:14px 0 6px">Ороогүй сурагчид (${miss.length})</h3><p style="margin:0">${miss.map(esc).join(', ')}</p>`:''}`;
   box.querySelectorAll('[data-oereset]').forEach(b=>b.onclick=async()=>{
     const a=A.find(x=>x.attemptId===b.dataset.oereset);
     if(!confirm((a?a.name:'')+'-ийн оролдлогыг устгаж, шалгалтыг дахин өгөх боломж олгох уу?'))return;
     try{await sbRpc('oe_reset',{p_att:b.dataset.oereset});oeLoad();}catch(e){oeErr(e.message);}});
+  box.querySelectorAll('[data-oeresume]').forEach(b=>b.onclick=async()=>{
+    const a=A.find(x=>x.attemptId===b.dataset.oeresume);
+    if(!confirm((a?a.name:'')+'-д үргэлжлүүлэх эрх өгөх үү?\n\nХариулт нь хэвээр үлдэнэ. Сурагч холбоосоо дахин нээж өөрийгөө сонгоод үлдсэн хугацаагаараа (дор хаяж 5 минут) үргэлжлүүлнэ.'
+      +(o.open?'':'\n\n⚠ Шалгалт одоо хаалттай — сурагч орохын тулд «Шалгалтыг нээх»-ийг дарна уу.')))return;
+    try{const r=await sbRpc('oe_resume',{p_att:b.dataset.oeresume});if(!r||!r.ok)throw new Error(r&&r.error||'Чадсангүй.');oeLoad();
+      const m=$('#oeMsg');if(m){m.style.color='';m.textContent='▶ '+(a?a.name:'Сурагч')+' үргэлжлүүлж өгөх боломжтой боллоо ('+Math.round((r.remainingMs||0)/60000)+' минут). Холбоосоо дахин нээгээд өөрийгөө сонгоно.';}}
+    catch(e){oeErr(e.status===404||/could not find|schema cache/i.test(e.message)?'«Үргэлжлүүлэх» ажиллахын тулд Supabase дээр 17-р алхмын SQL (supabase-setup-17.sql)-ийг ажиллуулна уу.':e.message);}});
 }
 /* Нээлттэй цахим шалгалтын хариултыг 10 секунд тутам татна (программ нээлттэй, дэлгэц идэвхтэй үед) */
 setInterval(()=>{const o=state&&state.exam&&state.exam.online;
@@ -11315,6 +11358,20 @@ const oxCall=(f,args,keep)=>fetch(SB_URL+'/rest/v1/rpc/'+f,{method:'POST',keepal
     headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)})
   .then(r=>r.json()).then(j=>j&&j.ok===undefined&&j.message?{ok:false,error:j.message}:j);
 const oxKey=k=>'ox_'+OX.id+'_'+k;
+/* Багшийн тогтоосон гарах дүрэм (17-р алхам). Хуучин нийтлэлд: 5 сек, 2 дахь удаад дуусна */
+const oxLv=()=>{const l=(OX.exam&&OX.exam.lv)||{};return{sec:[3,5,10].includes(+l.sec)?+l.sec:5,
+  max:l.max!=null&&[0,1,2,3].includes(+l.max)?+l.max:2,reopen:l.reopen!==false};};
+function oxRuleTxt(){const L=oxLv(),s=L.sec+' секундээс удаан гарвал ';
+  return(L.max===1?s+'<b>шалгалт шууд дуусна.</b>':L.max===2?s+'эхний удаад анхааруулна, <b>2 дахь удаад шалгалт шууд дуусна.</b>'
+    :L.max===3?s+'2 удаа анхааруулна, <b>3 дахь удаад шалгалт дуусна.</b>':s+'анхааруулж, <b>гарсан тоог багшид харуулна.</b>')
+    +(L.reopen?' Холбоосоо хааж дахин нээвэл нэг удаа гарсанд тооцогдоно.':'');}
+/* Сэдвийн дүн (17-р алхам): [{t,got,max}] → хүснэгт. Нэрлэсэн сэдэв байхгүй бол харуулахгүй */
+function oxTopicsHtml(tp){
+  if(!Array.isArray(tp)||!tp.length||!tp.some(x=>x&&x.t&&x.t!=='Бусад'))return'';
+  const rows=tp.filter(x=>x&&+x.max>0).map(x=>{const p=+x.got/+x.max,ic=p>=.8?'✅':p>=.5?'🟡':'⚠';
+    return`<tr><td>${esc(x.t)}</td><td class="num"><b>${+(+x.got).toFixed(1)}</b> / ${+(+x.max).toFixed(1)}</td><td>${ic}${p<.5?' <small>давтах</small>':''}</td></tr>`;}).join('');
+  const weak=tp.filter(x=>x&&+x.max>0&&+x.got/+x.max<.5).map(x=>esc(x.t));
+  return`<div class="ox-topics"><h3>📚 Сэдэв бүрийн дүн</h3><table>${rows}</table>${weak.length?`<p class="ox-note">Давтах сэдэв: <b>${weak.join(', ')}</b></p>`:tp.every(x=>!x||!(+x.max>0)||+x.got/+x.max>=.8)?'<p class="ox-note">Бүх сэдэвт сайн байна!</p>':'<p class="ox-note">🟡 сэдвүүдээ дахин нэг бататгаарай.</p>'}</div>`;}
 const oxSave=(k,v)=>{try{localStorage.setItem(oxKey(k),JSON.stringify(v));}catch(e){}};
 const oxLoad=k=>{try{return JSON.parse(localStorage.getItem(oxKey(k)));}catch(e){return null;}};
 const oxDel=k=>{try{localStorage.removeItem(oxKey(k));}catch(e){}};
@@ -11351,7 +11408,7 @@ function oxIdentity(){
     <ul class="sq-rules">
       <li>Хугацаа <b>${q.minutes} минут</b>. "Эхлэх" дарснаас тоологдож, дуусахад хариулт тань өөрөө илгээгдэнэ.</li>
       <li>Асуулт бүрт зөв гэж үзсэн хариултаа дарна. Хариултаа дуустал хүссэн үедээ сольж болно.</li>
-      <li><b>Шалгалтын үеэр өөр цонх, программ руу бүү гар.</b> 5 секундээс удаан гарвал эхний удаад анхааруулна, <b>2 дахь удаад шалгалт шууд дуусна.</b> Утасныхаа дэлгэцийг унтраахгүй байгаарай.</li>
+      <li><b>Шалгалтын үеэр өөр цонх, программ руу бүү гар.</b> ${oxRuleTxt()} Утасныхаа дэлгэцийг унтраахгүй байгаарай.</li>
     </ul>
     <div class="btns"><button class="btn" id="oxStart" ${OX.who&&(!pick||hasV)?'':'disabled'} style="width:100%;padding:14px;font-size:1.1rem">Эхлэх</button></div>
     <div class="msg" id="oxErr" style="color:var(--stain)"></div></div>`;
@@ -11361,6 +11418,32 @@ function oxIdentity(){
   sqEl().querySelectorAll('.namebtn').forEach(b=>b.onclick=()=>{const st=selCls.students.find(x=>String(x.code)===b.dataset.code);
     OX.who={cls:selCls.name,code:String(st.code),name:st.name};oxIdentity();const s2=$('#oxStart');if(s2)s2.scrollIntoView({behavior:'smooth',block:'center'});});
   $('#oxStart').onclick=oxBegin;
+  if(q.closed){   // багш хаасан, хариулт харуулахыг зөвшөөрсөн (17-р алхам)
+    const sb=$('#oxStart');sb.textContent='📖 Хариултаа харах';sb.disabled=!OX.who;sb.onclick=oxReview;
+    const h=sqEl().querySelector('.panel h2');if(h)h.textContent='Шалгалт дууссан — өөрийгөө сонгоод хариултаа хараарай';
+    sqEl().querySelectorAll('.sq-rules,.oxv').forEach(x=>{const g=x.closest('.bubgrp');(x.classList.contains('oxv')&&g?g:x).remove();});}
+}
+/* Хаасны дараа: өөрийн хариулт ба зөв хариулт (oe_review) */
+const oxAnsTxt=(q,s)=>{s=String(s||'');if(!s.replace(/-/g,''))return'—';
+  if(q.p===4)return[...s.slice(0,TF_N)].map((c,j)=>c==='-'?'':(j+1)+'. '+(c==='Ү'?'Үнэн':'Худал')).filter(Boolean).join(', ');
+  if(q.p===5)return[...s].map((c,j)=>c==='-'?'':M2LET[j]+' → '+c).filter(Boolean).join(', ');
+  return q.p===2?[...s].join(', '):s;};
+async function oxReview(){
+  const b=$('#oxStart');b.disabled=true;b.textContent='Ачаалж байна...';let r;
+  try{r=await oxCall('oe_review',{p_id:OX.id,p_cls:OX.who.cls,p_code:OX.who.code});}
+  catch(e){b.disabled=false;b.textContent='📖 Хариултаа харах';$('#oxErr').textContent='Холболт тасарлаа. Дахин оролдоно уу.';return;}
+  if(!r||!r.ok){b.disabled=false;b.textContent='📖 Хариултаа харах';$('#oxErr').textContent=r&&(r.error||r.message)||'Чадсангүй.';return;}
+  OX.v=+r.v||0;OX.answers=Array.from({length:OX.exam.n},(_,i)=>String(r.answers&&r.answers[i]||''));
+  const ord=oxOrder(),sc=r.score,vn=OX.exam.vcount>1?' · '+VNAMES[OX.v]+' хувилбар':'';
+  const card=(i,pos)=>{const q=oxView(i),e=r.q&&r.q[i],k=r.keys&&r.keys[i];
+    if(q.p===3||!e)return`<div class="ox-q ox-rev">${oxCardInner(i,pos)}</div>`;
+    const ok=+e.got>=+e.max&&+e.max>0,part=!ok&&+e.got>0;
+    return`<div class="ox-q ox-rev ${ok?'ok':part?'part':'bad'}">${oxCardInner(i,pos)}
+      <div class="ox-ra"><span>Таны хариулт: <b>${esc(oxAnsTxt(q,OX.answers[i]))}</b></span><span>Зөв хариулт: <b>${esc(oxAnsTxt(q,k))}</b></span>
+      <span class="ox-rs">${ok?'✅':part?'🟡':'❌'} ${+(+e.got).toFixed(1)} / ${+(+e.max).toFixed(1)} оноо</span></div></div>`;};
+  sqEl().innerHTML=oxHead(esc(r.name||OX.who.name)+', '+esc(OX.who.cls)+vn)
+    +`<div class="panel" style="text-align:center"><h2>📖 Таны хариулт</h2>${sc&&+sc.max>0?`<div class="sq-big">${sc.got} / ${sc.max} оноо</div>`:''}${oxTopicsHtml(r.topics)}</div>`
+    +ord.map((i,pos)=>card(i,pos)).join('');
 }
 let oxLookT=null;
 function oxLookup(){
@@ -11451,16 +11534,17 @@ function oxAskSubmit(){
 function oxWarn(){
   if($('#oxWarn'))return;
   sqEl().insertAdjacentHTML('beforeend',`<div class="sq-overlay" id="oxWarn"><div class="panel"><h2 class="b">⚠ Анхааруулга</h2>
-    <p>Та шалгалтаас <b>гарлаа</b>. Энэ нь багшид харагдана.</p><p><b>Дахин 5 секундээс удаан гарвал шалгалт тань шууд дуусна.</b> Хугацаа үргэлжлэн тоологдож байгаа.</p>
+    <p>Та шалгалтаас <b>гарлаа</b>${OX.leaves>1?' ('+OX.leaves+' дахь удаа)':''}. Энэ нь багшид харагдана.</p><p><b>${(()=>{const L=oxLv(),left=L.max-OX.leaves;
+      return L.max<=0?'Гарсан тоо тань багшид харагдана.':left<=1?'Дахин '+L.sec+' секундээс удаан гарвал шалгалт тань шууд дуусна.':'Дахин '+left+' удаа гарвал шалгалт тань дуусна.';})()}</b> Хугацаа үргэлжлэн тоологдож байгаа.</p>
     <div class="btns"><button class="btn" id="oxWarnOk" style="width:100%">Ойлголоо, үргэлжлүүлэх</button></div></div></div>`);
   $('#oxWarnOk').onclick=()=>{OX.warn=false;$('#oxWarn').remove();};
 }
-/* 5 секундээс удаан өөр цонх, программ руу гарсныг тоолно: 1 дэх удаад анхааруулга, 2 дахь удаад дуусгана */
+/* Багшийн тогтоосон секундээс удаан өөр цонх, программ руу гарсныг тоолно. max-д хүрвэл дуусгана (0 = дуусгахгүй) */
 function oxAway(){if(OX.inExam&&!OX.done&&!OX.awayAt)OX.awayAt=Date.now();}
 function oxBack(){
-  if(!OX.inExam||OX.done||!OX.awayAt)return;const d=Date.now()-OX.awayAt;OX.awayAt=0;if(d<5000)return;
+  if(!OX.inExam||OX.done||!OX.awayAt)return;const d=Date.now()-OX.awayAt,L=oxLv();OX.awayAt=0;if(d<L.sec*1000)return;
   OX.leaves++;
-  if(OX.leaves>=2)return oxFinish('left');
+  if(L.max>0&&OX.leaves>=L.max)return oxFinish('left');
   OX.warn=true;oxWarn();oxCall('oe_leave',{p_att:OX.att},true).then(r=>{if(r&&r.ended&&OX.inExam)oxFinish('left');}).catch(()=>{});
 }
 let oxGuarded=false;
@@ -11483,15 +11567,15 @@ async function oxFinish(reason){
 function oxShowResult(r,reason){
   if(r&&(r.ok||r.already)){oxDel('pending');
     const need=oxOrder().filter(i=>oxView(i).p!==3),got=need.filter(i=>oxFilled(i,oxView(i))).length;
-    const sc=r.score,open=oxOrder().some(i=>oxView(i).p===3),title=reason==='left'?'Та шалгалтаас 2 удаа гарсан тул шалгалт дууслаа':reason==='time'?'⏱ Хугацаа дууслаа':'✅ Шалгалт амжилттай илгээгдлээ';
+    const sc=r.score,open=oxOrder().some(i=>oxView(i).p===3),title=reason==='left'?'Та шалгалтаас '+(oxLv().max||2)+' удаа гарсан тул шалгалт дууслаа':reason==='time'?'⏱ Хугацаа дууслаа':'✅ Шалгалт амжилттай илгээгдлээ';
     if(sc&&+sc.max>0){const pct=Math.round(sc.got/sc.max*100);
       oxMsg(title,`<p style="margin:4px 0 0">Нийт <b>${sc.max}</b> онооноос</p>
         <div class="sq-big">${sc.got} оноо</div>
         <div class="ox-pct"><div class="ox-bar"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></div><b>${pct}%</b></div>
         <p class="ox-note">${got} / ${need.length} асуултад хариулсан.${open?' Задгай даалгаврын оноог багш дараа нь нэмнэ.':''}</p>
-        <p class="ox-wish">${pct>=90?'🌟 Гайхалтай!':pct>=70?'👏 Сайн байна!':pct>=50?'👍 Болж байна!':'💪 Бүү бууж өг!'} Дараагийн шалгалтад амжилт хүсье!</p>`,reason==='left'?'b':'');}
+        <p class="ox-wish">${pct>=90?'🌟 Гайхалтай!':pct>=70?'👏 Сайн байна!':pct>=50?'👍 Болж байна!':'💪 Бүү бууж өг!'} Дараагийн шалгалтад амжилт хүсье!</p>${oxTopicsHtml(r.topics)}`,reason==='left'?'b':'');}
     else oxMsg(title,`<div class="sq-big">${got} / ${need.length}</div><p>асуултад хариулсан. Таны хариулт багшид очлоо — дүнгээ багшаасаа сонсоорой.</p>
-        <p class="ox-wish">Дараагийн шалгалтад амжилт хүсье!</p>`,reason==='left'?'b':'');}
+        <p class="ox-wish">Дараагийн шалгалтад амжилт хүсье!</p>${oxTopicsHtml(r.topics)}`,reason==='left'?'b':'');}
   else oxMsg('Илгээж чадсангүй',`<p>${esc(r&&r.error||'')}</p>`,'b');
 }
 function oxResend(body){
