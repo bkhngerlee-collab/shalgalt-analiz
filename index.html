@@ -1558,13 +1558,16 @@ body.student #studentApp{display:block}
         <div class="imp-rules"><b>📌 Материал бэлтгэх заавар</b>
           <ol><li>Асуулт бүр <b>дугаартай</b>: 1. 2. 3.</li>
             <li>Сонголт <b>A. B. C. D.</b> · үнэн/худал: <b>«Үнэн/худал»</b> гарчиг + <b>a) b) c) d)</b> мэдэгдэл</li>
+            <li><b>Нөхөх, харгалзуулах, дараалал:</b> «нөх», «харгалзуул» эсвэл «дараалал» үгтэй асуулт + <b>a) b) c)</b> мөрүүд, нөхөх үгс <b>«Үгс: 1) … 2) …»</b>. Цахимаар сурагч чирж, холбож хариулна</li>
+            <li><b>«Богино хариулт»</b> гарчгийн доор 1–3 үгээр хариулах асуулт, <b>«Задгай даалгавар»</b> гарчгийн доор урт хариулттай даалгавар <b>(N оноо)</b></li>
             <li>Зураг асуултынхаа доор. Схем, диаграм <b>зураг</b> хэлбэртэй (эсвэл Word-ын <b>PDF</b>-ийг хамт сонгоно)</li>
             <li>Хамгийн төгсгөлд <b>Хариулт</b>, хүсвэл <b>Агуулга</b> — «Хариулт ийм байна» жишээ шиг.
               Хэд хэдэн асуулт нэг агуулгатай бол <b>«1–3 Антибиотик»</b>, <b>«4–6 Фермент»</b> гэж нэг мөрөөр бичиж болно</li></ol>
           <details class="imp-tpl"><summary class="btn ghost">⬇ Загвар, жишээ татах ▾</summary><div class="imp-tpl-list"><button type="button" class="btn ghost" id="tplWord">📝 Word загвар</button><button type="button" class="btn ghost" id="tplWord2">📝 Word загвар · 2 хувилбартай</button><button type="button" class="btn ghost" id="tplJishig" title="11 асуулт (зурагтай), А ба Б хувилбар, хариулт, агуулгатай бэлэн жишиг шалгалт">⭐ Жишиг шалгалт (11 асуулт, 2 хувилбар)</button><button type="button" class="btn ghost" id="tplXlsx">📊 Excel загвар</button><button type="button" class="btn ghost" id="qtplBtn">🧩 Бусад жишээ (хуулах, хариулт, PDF)</button></div></details></div>
         <div class="imp-key"><div class="imp-key-h"><b>📋 Хариулт ийм байна</b><button type="button" class="btn ghost" id="impKeyCopy">📋 Хуулах</button></div>
           <pre class="imp-key-pre" id="impKeyPre"></pre>
-          <small>Мөр бүрт нэг асуулт. <code>1-B, 2-C</code> эсвэл <code>1. (B)</code> гэж бичсэн ч танина.</small></div>
+          <small>Мөр бүрт нэг асуулт. <code>1-B, 2-C</code> эсвэл <code>1. (B)</code> гэж бичсэн ч танина.
+            Нөхөх, харгалзуулах: <code>a3 b2 c1 d4</code> (эсвэл <code>1-b, 2-a</code>) · дараалал: <code>b → a → d → c</code> · богино хариулт: зөв хариултуудыг <code>/</code>-ээр · задгай: <code>шалгуур оноо · шалгуур оноо</code> бичвэл рубрик болно.</small></div>
       </div>
       <div class="imp-paste" id="impPaste" hidden>
         <details class="imp-more"><summary>Дэлгэрэнгүй: хүснэгт, жагсаалтаар бичих ▾</summary>
@@ -1598,8 +1601,9 @@ body.student #studentApp{display:block}
         <div class="xi-f"><label for="optn"><i class="xi-ic c-amber" aria-hidden="true">🔤</i>I хэсэг: сонголтын тоо</label><select id="optn">
           <option value="3">3 (A–C)</option><option value="4">4 (A–D)</option><option value="5">5 (A–E)</option></select></div>
         <div class="xi-f"><label for="qcount4"><i class="xi-ic c-purple" aria-hidden="true">⚖️</i>III хэсэг: үнэн/худал (0–60)</label><input id="qcount4" type="number" min="0" max="60"></div>
-        <div class="xi-f"><label for="qcount3"><i class="xi-ic c-teal" aria-hidden="true">✍️</i>IV хэсэг: задгай даалгавар (0–6)</label><input id="qcount3" type="number" min="0" max="6"></div>
-        <div class="xi-f xi-span3"><label for="vcount"><i class="xi-ic c-green" aria-hidden="true">📊</i>Шалгалтын хувилбар (А, Б…)</label><select id="vcount">
+        <div class="xi-f"><label for="qcount3s"><i class="xi-ic c-teal" aria-hidden="true">⌨️</i>IV хэсэг: богино хариулт</label><input id="qcount3s" type="number" min="0" max="6" title="1 мөр бичих зайтай (нэр томьёо, тоо, 1–3 үг). Цахимаар апп өөрөө шалгана."></div>
+        <div class="xi-f"><label for="qcount3"><i class="xi-ic c-teal" aria-hidden="true">✍️</i>IV хэсэг: урт хариулт (задгай)</label><input id="qcount3" type="number" min="0" max="6" title="Богино ба урт хариулт нийлээд 6 хүртэл"></div>
+        <div class="xi-f xi-span2"><label for="vcount"><i class="xi-ic c-green" aria-hidden="true">📊</i>Шалгалтын хувилбар (А, Б…)</label><select id="vcount">
           <option value="1">1 хувилбар</option><option value="2">2 хувилбар (А, Б)</option>
           <option value="3">3 хувилбар (А, Б, В)</option><option value="4">4 хувилбар (А, Б, В, Г)</option></select></div>
         <div class="xi-p2">
@@ -3229,6 +3233,9 @@ const mKeyDone=q=>{const k=mNorm(q.key,q.rows);return k.length===+q.rows&&!k.inc
 /* [I хэсэг, II хэсэг, задгай (IV), үнэн/худал (III)] — массив дахь дараалал нь I, II, Ү/Х, задгай */
 const partCount=()=>{const q=state.exam.questions;
   return[q.filter(isP1).length,q.filter(isP2).length,q.filter(isP3).length,q.filter(isP4).length];};
+/* IV хэсгийн богино хариулт (1 мөр, зөв хариулттай тулгана) — q.short; хуучин нь зөв хариулт (sa) бөглөсөн бол (2026-12-10) */
+const isShort=q=>isP3(q)&&(q.short===true||(q.short==null&&!!String(q.sa||'').trim()));
+const newShort=()=>Object.assign(newQ(3),{short:true,lines:1,scale:'pts',points:1});
 function qEarn(q,a){
   const pts=+q.points||0;if(!a)return 0;
   if(isP3(q)){const st=p3Steps(q),i=parseInt(a,10);return isNaN(i)||i<0||i>=st.length?0:st[i].pts;}
@@ -3257,21 +3264,32 @@ function sEarn(s,i,q){q=q||state.exam.questions[i];const o=s.ovr&&s.ovr[i];
 function sOk(s,i,q){q=q||state.exam.questions[i];const o=s.ovr&&s.ovr[i];
   if(o===1)return true;if(o===0)return false;return qOk(qv(q,s.v),sAns(s,i));}
 const sFixed=s=>!!((s.fix&&Object.keys(s.fix).length)||(s.ovr&&Object.keys(s.ovr).length));
-function resizeParts(n1,n2,n3,n4){
+/* IV хэсэг: ns богино + (n3-ns) урт. ns өгөөгүй бол одоогийн богино хариултын тоо хэвээр (n3-аас хэтрэхгүй) */
+function p3Resize(p3,n3,ns){
+  const sh=p3.filter(isShort),lg=p3.filter(q=>!isShort(q));
+  if(ns==null)ns=Math.min(sh.length,n3);ns=Math.max(0,Math.min(ns,n3));const nl=n3-ns;
+  const keep=new Set([...sh.slice(0,ns),...lg.slice(0,nl)]),arr=p3.filter(q=>keep.has(q));
+  const addS=Math.max(0,ns-sh.length),addL=Math.max(0,nl-lg.length);
+  const pos=arr.reduce((a,q,i)=>isShort(q)?i+1:a,0);   // шинэ богино хариулт — богинуудын төгсгөлд (урт даалгаврын өмнө)
+  arr.splice(pos,0,...Array.from({length:addS},newShort));
+  for(let k=0;k<addL;k++)arr.push(newQ(3));
+  return arr;
+}
+function resizeParts(n1,n2,n3,n4,ns){
   const qs=state.exam.questions,[o1,o2,o3,o4]=partCount();
   if(n3==null)n3=o3;if(n4==null)n4=o4;
-  const p1=qs.filter(isP1),p2=qs.filter(isP2),p3=qs.filter(isP3),p4=qs.filter(isP4);
+  const p1=qs.filter(isP1),p2=qs.filter(isP2),p4=qs.filter(isP4);
   const hadP2=p2.length>0;   // II хэсэг шинээр нэмэгдвэл үргэлж 0–9 (хуучин 8 сонголттой шалгалтыг өөрчлөхгүй)
   while(p1.length<n1)p1.push(newQ(1));while(p2.length<n2)p2.push(newQ(2));
   if(!hadP2&&n2>0)state.exam.p2N=10;
-  while(p4.length<n4)p4.push(newQ(4));while(p3.length<n3)p3.push(newQ(3));
-  p1.length=n1;p2.length=n2;p3.length=n3;p4.length=n4;
-  state.exam.questions=[...p1,...p2,...p4,...p3];
-  const fit=(a,n)=>{while(a.length<n)a.push('');a.length=n;return a;};
-  state.students.forEach(s=>{
-    const a1=s.answers.slice(0,o1),a2=s.answers.slice(o1,o1+o2),
-      a4=s.answers.slice(o1+o2,o1+o2+o4),a3=s.answers.slice(o1+o2+o4,o1+o2+o4+o3);
-    s.answers=[...fit(a1,n1),...fit(a2,n2),...fit(a4,n4),...fit(a3,n3)];});
+  while(p4.length<n4)p4.push(newQ(4));
+  p1.length=n1;p2.length=n2;p4.length=n4;
+  const p3=p3Resize(qs.filter(isP3),n3,ns);
+  const nq=[...p1,...p2,...p4,...p3],from=nq.map(q=>qs.indexOf(q));   // шинэ байрлал бүрт хуучин дугаар (-1 = шинэ)
+  state.exam.questions=nq;
+  /* Хариулт, оноо засвар, рубрик, бичсэн текст зэргийг асуулттай нь хамт шилжүүлнэ */
+  state.students.forEach(s=>{const a=s.answers||[];s.answers=from.map(o=>o>=0&&a[o]!=null?a[o]:'');
+    ['fix','ovr','rb','ot','ag','aiw'].forEach(k=>{if(!s[k])return;const m={};from.forEach((o,j)=>{if(o>=0&&s[k][o]!=null)m[j]=s[k][o];});s[k]=m;});});
 }
 function blank(n){return{id:uid(),exam:{title:'',date:today(),p2N:10,questions:Array.from({length:n},newQ)},students:[]};}
 function load(){
@@ -3378,8 +3396,16 @@ function matGuard(){
   renderSetup();return true;
 }
 /* Асуултын тоог багасгахад яг аль асуулт, хэдэн хариулт устахыг тоолно */
-function lostInfo(n1,n2,n3,n4){
+function lostInfo(n1,n2,n3,n4,ns){
   const [o1,o2,o3,o4]=partCount(),idx=[],lines=[];
+  if(ns!=null){   // IV хэсэг богино / урт тусдаа: хасагдах даалгаврыг төрлөөр нь олно
+    const qs=state.exam.questions,p3=qs.filter(isP3),kept=new Set(p3Resize(p3,n3,ns)),gone=p3.filter(q=>!kept.has(q));
+    const r=lostInfo(n1,n2,o3,n4);r.idx.push(...gone.map(q=>qs.indexOf(q)));
+    const s=gone.filter(isShort).length,l=gone.length-s;
+    if(s)r.lines.push('  IV хэсэг (богино хариулт): '+s+' даалгавар устана');
+    if(l)r.lines.push('  IV хэсэг (урт хариулт): '+l+' даалгавар устана');
+    r.ans=0;state.students.forEach(st=>r.idx.forEach(i=>{if(st.answers&&st.answers[i])r.ans++;}));
+    return r;}
   const add=(from,to,lab,fromN,toN,base)=>{if(to<=from)return;
     for(let i=from;i<to;i++)idx.push(i);
     lines.push('  '+lab+' хэсэг: '+toN+' → '+fromN+'  ('+(from-base+1)+'–'+(to-base)+'-р асуулт устана)');};
@@ -3811,7 +3837,8 @@ function renderSetup(){
   renderExams();renderOkBar();renderRosterSetup();renderSheetPanel();renderVariants();impRender();renderBloomBox();if(typeof renderCloud==='function'&&$('#cApi'))renderCloud();
   {const so=$('#s-online');if(so&&!so.classList.contains('sec-off')&&window.oeRender)oeRender();}
   const [n1,n2,n3,n4]=partCount();
-  $('#qcount').value=n1;$('#qcount2').value=n2;$('#qcount3').value=n3;$('#qcount4').value=n4;$('#optn').value=optN();
+  {const ns=state.exam.questions.filter(isShort).length;$('#qcount3s').value=ns;$('#qcount3').value=n3-ns;}
+  $('#qcount').value=n1;$('#qcount2').value=n2;$('#qcount4').value=n4;$('#optn').value=optN();
   $('#p2opts').hidden=!n2;$('#p2hint').hidden=false;$('#p2mode').value=state.exam.p2mode||'exact';$('#p2n').value=p2N();$('#p2nWrap').hidden=p2N()===10;   // шинэ шалгалт үргэлж 0–9; зөвхөн хуучин 8 сонголттойд харагдана
   /* Хариулт орсон шалгалтын материалыг түгжинэ */
   const nst=state.students.length,lk=matLocked();
@@ -3823,7 +3850,7 @@ function renderSetup(){
     : `<div class="unlocked"><b>🔓 Түгжээ тайлагдлаа.</b>
         <small>${why}. Асуулт хасах, тоог өөрчлөхөд дүн шууд өөрчлөгдөнө.</small>
         <button type="button" class="btn ghost" id="matLockBtn">Дахин түгжих</button></div>`;
-  ['#qcount','#qcount2','#qcount3','#qcount4','#optn','#p2n','#vcount','#vmode','#addQ1','#addQ5','#qbulkBtn'].forEach(s=>{const el=$(s);if(el)el.disabled=lk;});
+  ['#qcount','#qcount2','#qcount3','#qcount3s','#qcount4','#optn','#p2n','#vcount','#vmode','#addQ1','#addQ5','#qbulkBtn'].forEach(s=>{const el=$(s);if(el)el.disabled=lk;});
   if(vOwn())$('#qbulkBtn').disabled=false;   // Б хувилбарын асуултыг түгжээтэй үед ч оруулж болно (А-д matGuard хамгаална)
   const multi=n2||n3||n4;
   $('#qtable').innerHTML=(state.exam.matGone&&!hasMaterial(state)?`<div class="hp-warn" style="margin:0 0 10px">📊 Энэ шалгалтын асуултын материал (текст, сонголт, зураг) ${esc(state.exam.matGone)}-нд устгагдсан. <b>Зөв хариулт, агуулга, оноо, сурагчдын дүн, анализ хадгалагдаж байна.</b> Хариултын хуудас хэвлэх, хуудас уншуулах, хариулт засах зэрэг нь хэвийн ажиллана.</div>`:'')+qTableHTML(lk);
@@ -3859,7 +3886,7 @@ function qCardHTML(base,i,v,lk){
     :i===0&&n1?`<div class="part-head">I хэсэг <small>${opts1().join(' ')} — нэг зөв хариулттай тест</small></div>`
     :i===n1&&n2?`<div class="part-head">II хэсэг <small>${isP2M(base)?'хүснэгт — мөр (a, b, c …) бүрт '+m2Dig()[0]+'–'+m2Dig().slice(-1)+' цифрээс нэг':opts2()[0]+'–'+opts2()[p2N()-1]+', чадвар шаардсан даалгавар'}</small></div>`
     :i===n1+n2&&n4?'<div class="part-head">III хэсэг <small>үнэн/худал — нэг асуултад 4 мэдэгдэл</small></div>'
-    :i===n1+n2+n4&&n3?'<div class="part-head">IV хэсэг <small>задгай даалгавар — сурагч гараар бичнэ, багш уншаад оноог нь будна</small></div>':'';
+    :i===n1+n2+n4&&n3?'<div class="part-head">IV хэсэг <small>богино хариулт ба урт хариулт (задгай) — сурагч гараар бичнэ, багш уншаад оноог нь будна</small></div>':'';
   const nav=B?'<span></span><span></span>'
     :`<button type="button" class="qbtn" data-i="${i}" data-f="qins"${lk?' disabled title="Шалгалт түгжээтэй"':' title="Доор нь шинэ асуулт нэмэх"'}>＋</button>
       <button type="button" class="qbtn del" data-i="${i}" data-f="qdel"${lk?' disabled title="Шалгалт түгжээтэй"':' title="Энэ асуултыг хасах"'}>✕</button>`;
@@ -3889,8 +3916,8 @@ function qCardHTML(base,i,v,lk){
         <button type="button" class="tfb" data-i="${i}"${dv} data-f="tfkey" data-j="${j}" data-v="Х" aria-pressed="${k[j]==='Х'}">Худал</button>
       </span>`).join('')}</div>
     </div>`;}
-  if(p3){const steps=p3Steps(base),rb=hasRub(base),lk=rb?' disabled title="Рубрикийн шалгууруудын оноогоор тогтоно"':'';
-    return`${head}<div class="qcard p3">
+  if(p3){const steps=p3Steps(base),rb=hasRub(base),lk=rb?' disabled title="Рубрикийн шалгууруудын оноогоор тогтоно"':'',sh=isShort(base);
+    return`${head}<div class="qcard p3${sh?' p3s':''}">
     <div class="qhead"><b>${N}</b>${topic}
     ${`<select data-i="${i}" data-f="scale" aria-label="${N}-р даалгаврын үнэлэх хэлбэр"${lk}>
       <option value="tier"${base.scale!=='pts'?' selected':''}>Шатлал</option>
@@ -3898,22 +3925,26 @@ function qCardHTML(base,i,v,lk){
     <input data-i="${i}" data-f="points" type="number" min="1" max="10" step="1" value="${esc(p3Max(base))}" aria-label="${N}-р даалгаврын оноо"${lk}>`}
     ${nav}</div>
     ${bl}
+    ${B?'':`<div class="p2form"><label for="pt${i}">Төрөл</label><select id="pt${i}" data-i="${i}" data-f="ptype">
+      <option value="s"${sh?' selected':''}>⌨️ Богино хариулт</option><option value="l"${sh?'':' selected'}>✍️ Урт хариулт (задгай)</option></select>
+      <small>${sh?'1 мөр бичих зайтай · цахимаар апп зөв хариулттай нь тулгана':'Сурагч тайлбарлаж бичнэ · шатлал, шууд оноо эсвэл рубрикээр үнэлнэ · цахимаар '+OX_WMAX+' үг хүртэл'}</small></div>`}
     <div class="p3bar">Хуудсан дээр: ${steps.map(s=>`<span>${esc(s.label)}</span>`).join('')}
       <small>${base.scale==='pts'?'Та авсан оноог нь шууд будна: '+steps.map(s=>s.pts).join(', ')
         :'Оноо: '+steps.slice().reverse().map(s=>s.label+' = '+s.pts).join(', ')}</small></div>
     <textarea data-i="${i}"${dv} data-f="text" placeholder="Даалгаврын текст. Жишээ: Фотосинтезийн явцыг тайлбарла." aria-label="${lab}-р даалгаврын текст">${esc(q.text||'')}</textarea>
-    <label style="margin-top:8px">Зөв хариултын санаа — үнэлэхдээ үүнтэй харьцуулна</label>
-    <textarea data-i="${i}"${dv} data-f="key" style="min-height:70px;font-family:inherit" placeholder="Жишээ: Ургамал хлоропласт дотроо нарны энергийг ашиглан ус, нүүрстөрөгчийн давхар ислээс глюкоз үүсгэж, хүчилтөрөгч ялгаруулдаг." aria-label="${lab}-р даалгаврын зөв хариултын санаа">${esc(q.key||'')}</textarea>
-    ${B?'':`<label style="margin-top:8px" for="sa${i}">✍️ Богино хариулт — зөв хариултууд <small style="font-weight:400">(заавал биш, «/»-ээр тусгаарлана)</small></label>
-    <input id="sa${i}" data-i="${i}" data-f="sa" value="${esc(base.sa||'')}" placeholder="Жишээ: Penicillium / пенициллиум" maxlength="300">
-    <small class="hint" style="display:block">Бөглөвөл цахим шалгалтад нэг мөр бичих талбар гарч, апп сурагчийн хариултыг үүнтэй өөрөө тулгана. Хоосон бол задгай — ${OX_WMAX} үг хүртэл бичнэ.</small>`}
+    ${sh&&!B?`<label style="margin-top:8px" for="sa${i}">⌨️ Зөв хариултууд <small style="font-weight:400">(«/»-ээр тусгаарлана — аль нэгтэй нь таарвал зөв)</small></label>
+    <input id="sa${i}" data-i="${i}" data-f="sa" value="${esc(base.sa||'')}" placeholder="Жишээ: Penicillium / пенициллиум" maxlength="300"${String(base.sa||'').trim()?'':' style="border-color:var(--iodine)"'}>
+    <small class="hint" style="display:block">Цахим шалгалтад сурагч нэг мөрөнд бичнэ, апп үүнтэй өөрөө тулгана (бага зэргийн үсгийн алдааг ≈ гэж тэмдэглэнэ). Хариултын хуудсан дээр 1 мөр бичих зайтай гарч, та оноогоо будна.</small>`:''}
+    <label style="margin-top:8px${sh?';display:none':''}">Зөв хариултын санаа — үнэлэхдээ үүнтэй харьцуулна</label>
+    <textarea data-i="${i}"${dv} data-f="key" style="${sh?'display:none;':''}min-height:70px;font-family:inherit" placeholder="Жишээ: Ургамал хлоропласт дотроо нарны энергийг ашиглан ус, нүүрстөрөгчийн давхар ислээс глюкоз үүсгэж, хүчилтөрөгч ялгаруулдаг." aria-label="${lab}-р даалгаврын зөв хариултын санаа">${esc(q.key||'')}</textarea>
     ${B?'':`<div class="row" style="margin-top:8px"><div style="max-width:300px"><label for="ln${i}">Хуудсан дээрх бичих зай</label>
       <select id="ln${i}" data-i="${i}" data-f="lines">
+        <option value="1"${+base.lines===1?' selected':''}>1 мөр (богино хариулт)</option>
         <option value="3"${+base.lines===3?' selected':''}>3 мөр (≈25 үг)</option>
         <option value="6"${+base.lines===6?' selected':''}>6 мөр (≈45 үг)</option>
         <option value="10"${+base.lines===10?' selected':''}>10 мөр (≈75 үг)</option>
         <option value="0"${+base.lines===0?' selected':''}>Хоосон талбар (бодолт, зураг)</option></select></div></div>`}
-    ${B?'':rubBlock(i,base)}
+    ${B||sh?'':rubBlock(i,base)}
     </div>`;}
   /* II хэсэг — хүснэгт: мөр (a, b, c …) бүрт нэг цифр */
   if(isP2M(base)){const R=+base.rows,D=m2Dig(),k=mNorm(q.key,R).padEnd(R,'-'),subs=q.subs||[];
@@ -5939,7 +5970,7 @@ const smRub=raw=>{const parts=String(raw||'').split(/\s*[·•;|]\s*/).filter(Bo
   for(const p of parts){const m=p.match(/^(.{2,60}?)\s*[-–:]?\s*(\d)\s*(?:оноо|marks?)?$/i);if(!m||+m[2]<1||+m[2]>3)return null;r.push({n:m[1].trim(),d:'',m:+m[2]});}
   return r.length?r.slice(0,RUB_N):null;};
 function smartBuild(it,ph){let q;
-  if(it.kind==='short'){q=newQ(3);q.text=it.stem;q.sa=String(it.key||'').trim().slice(0,300);q.points=it.pts>0?Math.min(10,Math.round(it.pts)):1;q.scale='pts';q.lines=1;}
+  if(it.kind==='short'){q=newQ(3);q.short=true;q.text=it.stem;q.sa=String(it.key||'').trim().slice(0,300);q.points=it.pts>0?Math.min(10,Math.round(it.pts)):1;q.scale='pts';q.lines=1;}
   else{const n=it.rows.length;q=newQ(2);q.rows=n;q.subs=it.rows.slice();q.form=it.form;
     q.text=(it.stem+(it.list.length?'\n'+it.list.map((x,k)=>(k+1)+'. '+x).join('\n'):'')).trim();
     q.points=it.pts>0?it.pts:n;q.key=smartKey(it.form,it.key,n);}
@@ -6315,13 +6346,15 @@ const IMP_KEY=`Хариулт
 1. B
 2. C
 3. a T, b F, c T, d F
-4. B
-5. A
+4. a3 b2 c1 d4
+5. b → a → d → c
+6. Penicillium / пенициллиум
+7. Тодорхойлолт 1 · Тайлбар 2
 
 Агуулга
 1-2 Эсийн бүтэц
 3 Фермент
-4-5 Антибиотик`;
+4-7 Антибиотик`;
 let impGuideOpen=false;
 function impRender(){
   const hub=$('#impHub');if(!hub)return;const has=hasMaterial(state);
@@ -7109,10 +7142,14 @@ function onCounts(){
   if(matGuard())return;
   let n1=Math.max(0,Math.min(60,parseInt($('#qcount').value)||0));
   const n2=Math.max(0,Math.min(4,parseInt($('#qcount2').value)||0)),
-    n3=Math.max(0,Math.min(6,parseInt($('#qcount3').value)||0)),
     n4=Math.max(0,Math.min(60,parseInt($('#qcount4').value)||0));
+  /* IV хэсэг: богино хариулт + урт хариулт, нийлээд хариултын хуудсанд 6 хүртэл */
+  let ns=Math.max(0,Math.min(6,parseInt($('#qcount3s').value)||0)),nl=Math.max(0,Math.min(6,parseInt($('#qcount3').value)||0));
+  if(ns+nl>6){const m=$('#qbulkMsg');if(m){m.style.color='var(--iodine)';m.textContent='IV хэсэгт богино ба урт хариулт нийлээд 6 хүртэл байна.';}
+    if(this&&this.id==='qcount3s')ns=6-nl;else nl=6-ns;}
+  const n3=ns+nl;
   if(!n1&&!n2&&!n3&&!n4)n1=1;        // дор хаяж нэг асуулт байх ёстой
-  const L=lostInfo(n1,n2,n3,n4);
+  const L=lostInfo(n1,n2,n3,n4,ns);
   if(L.idx.length){
     const msg='⚠ Асуултын тоог багасгаж байна.\n\n'+L.lines.join('\n')+'\n\n'
       +'  • Нийт '+L.idx.length+' асуулт устана\n'
@@ -7121,7 +7158,7 @@ function onCounts(){
     if(!confirm(msg)){renderSetup();return;}   // цуцалбал нүднүүд хуучин тоонд буцна
     snap(L.idx.length+' асуулт хасах');
   }
-  resizeParts(n1,n2,n3,n4);draft=[];draftRb={};save();refreshAll();
+  resizeParts(n1,n2,n3,n4,ns);draft=[];draftRb={};save();refreshAll();
   if(L.idx.length)undoBar(L.idx.length+' асуулт хасагдлаа'+(L.ans?' ('+L.ans+' хариулт устсан).':'.'));
 }
 /* Байгаа асуултуудыг хэвээр нь үлдээж, доор нь шинэ асуулт нэмнэ */
@@ -7143,6 +7180,7 @@ $('#addQ5').addEventListener('click',()=>addQuestions(5));
 $('#qcount').addEventListener('change',onCounts);
 $('#qcount2').addEventListener('change',onCounts);
 $('#qcount3').addEventListener('change',onCounts);
+$('#qcount3s').addEventListener('change',onCounts);
 $('#qcount4').addEventListener('change',onCounts);
 $('#p2mode').addEventListener('change',e=>{state.exam.p2mode=e.target.value;save();});
 /* 8 → 10 болгоход хуучин хуудасны A–H дугуй яг байрандаа үлдэнэ (I, J нь баруун талд нэмэгдэнэ) */
@@ -7182,6 +7220,9 @@ $('#qtable').addEventListener('change',e=>{
   if(f==='key'&&e.target.tagName==='INPUT'){if(isP2M(state.exam.questions[i])){renderSetup();return;}e.target.value=edObj(e.target).key;return;}
   if(f==='key'&&e.target.tagName==='SELECT'){const o=e.target.querySelector('option[value=""]');   // Б хувилбарын "?" тэмдэг
     if(o&&e.target.value){o.remove();e.target.style.borderColor='';}return;}
+  if(f==='ptype'){const q=state.exam.questions[i],s=e.target.value==='s';q.short=s;   // IV хэсэг: богино / урт хариулт
+    if(s){q.lines=1;q.scale='pts';}else if(+q.lines===1)q.lines=3;
+    save();renderSetup();renderSheetPanel();return;}
   if(f==='form'){save();renderSetup();return;}   // II хэсгийн цахим хэлбэр (утгыг input хадгалсан)
   if(f==='scale'||f==='lines'||f==='tfmode'){const q=state.exam.questions[i];
     q[f]=f==='lines'?+e.target.value:e.target.value;save();renderSetup();renderSheetPanel();}
@@ -7198,7 +7239,7 @@ $('#qtable').addEventListener('change',e=>{
     e.target.style.borderColor=e.target.value==='-'?'var(--stain)':'';}
 });
 $('#qtable').addEventListener('input',e=>{
-  const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null||f==='img')return;
+  const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null||f==='img'||f==='ptype')return;
   const Q=state.exam.questions[i],q=edObj(e.target);
   if(f==='bloom'){const v=+e.target.value||0;if(v)Q.bloom=v;else delete Q.bloom;save();bloomRefreshRow(+i);renderBloomBox();return;}
   if(f==='stmt'){q.stmts=q.stmts||[];q.stmts[+e.target.dataset.j]=e.target.value;}
@@ -8632,7 +8673,7 @@ function p3ItemsSVG(items,r){
     const ty=it.ty||it.y+4,bt=it.bt||it.y+6;
     /* Шахуу хуудсанд хүрээг саарал: хар хэвтээ шугам нь камерын чиглэл таних шугамтай андуурагдахгүй */
     g+=`<text x="${x0}" y="${ty}" font-size="3.4" font-weight="700">${it.i+1}.</text>
-      <text x="${x0+6}" y="${ty}" font-size="${H?2.9:3.2}">${esc((it.q.text||it.q.topic||'Задгай даалгавар').replace(/\s*\n\s*/g,' ').slice(0,H?42:92))}</text>
+      <text x="${x0+6}" y="${ty}" font-size="${H?2.9:3.2}">${isShort(it.q)?'<tspan font-weight="700">Богино хариулт: </tspan>':''}${esc((it.q.text||it.q.topic||'Задгай даалгавар').replace(/\s*\n\s*/g,' ').slice(0,isShort(it.q)?(H?24:74):(H?42:92)))}</text>
       <text x="${x0+w}" y="${ty}" font-size="3" text-anchor="end" font-weight="700">${p3Max(it.q)} оноо</text>
       <rect x="${x0}" y="${bt}" width="${w}" height="${it.bh}" fill="none" stroke="${it.c?'#8a8a8a':'#000'}" stroke-width=".3" rx="1.5"/>`;
     if(lines)for(let k=1;k<=lines;k++)g+=`<line x1="${x0+4}" y1="${bt+k*7}" x2="${x0+w-4}" y2="${bt+k*7}" stroke="#bbb" stroke-width=".2"/>`;
@@ -11535,7 +11576,7 @@ function oePayload(o,withImg){
     if(p===5){const F=p2Form(q);if(F){r.f=F.f;if(F.li.length){r.li=F.li.map(x=>x.slice(0,200));if(F.stem)r.text=F.stem.slice(0,3000);else delete r.text;}}}
     if(p===1&&r.ot){const C=cxOf(q);if(C){r.cx={f:C.f,rl:C.rl,rows:C.rows.map(x=>x.slice(0,400)),ll:C.ll,li:C.li.map(x=>x.slice(0,200)),m:C.m};
       if(C.stem)r.text=C.stem.slice(0,3000);else delete r.text;}}
-    if(p===3&&o.ftype!==false)r.w=String(q.sa||'').trim()?'s':'l';
+    if(p===3&&o.ftype!==false)r.w=isShort(q)?'s':'l';
     const tp=String(q.topic||'').trim();if(tp)r.tp=tp.slice(0,60);   // сэдвийн дүнд (17-р алхам)
     return r;};
   const classes=db.classes.filter(c=>o.classes.includes(c.name)).map(c=>({name:c.name,
@@ -11852,7 +11893,7 @@ function oeGradeRender(force){
   box.innerHTML=`<h3 style="margin:18px 0 4px">✍️ Бичгээр ирсэн хариултууд</h3>
     <p class="hint" style="margin:0 0 8px">Уншаад оноогоо сонгоно — дүн, анализ шууд шинэчлэгдэнэ. Богино хариултыг зөв хариулттай нь тулгаж урьдчилан оноо тавьсан (✓ ≈ ✗).${aiOn()?' «🤖 AI-аар үнэлэх» нь санал өгнө, та шалгаад засна. AI руу сурагчийн нэр очихгүй.':''}</p>`
     +T.map(i=>{const q=qs[i],R=oeGradeRows(i),miss=R.filter(s=>String(sAns(s,i)||'')==='').length,sa=String(q.sa||'').trim();
-      return`<div class="oeg" data-gq="${i}"><div class="oeg-h"><b>${qN(i)}. ${sa?'Богино хариулт':'Задгай даалгавар'}</b> · ${p3Max(q)} оноо · ${R.length} хариулт${miss?` · <span class="b">${miss} үнэлээгүй</span>`:''}
+      return`<div class="oeg" data-gq="${i}"><div class="oeg-h"><b>${qN(i)}. ${isShort(q)?'Богино хариулт':'Урт хариулт'}</b> · ${p3Max(q)} оноо · ${R.length} хариулт${miss?` · <span class="b">${miss} үнэлээгүй</span>`:''}
         ${aiOn()?`<button type="button" class="btn ghost" data-aig="${i}" style="padding:3px 12px;margin-left:auto"${OEG.busy>=0?' disabled':''}>${OEG.busy===i?'🤖 Үнэлж байна…':'🤖 AI-аар үнэлэх'}</button>`:''}</div>
         <div class="oeg-q">${esc(String(q.text||'').slice(0,400))}${sa?`<br><small>Зөв хариулт: <b>${esc(sa)}</b></small>`:q.key?`<br><small>Хариултын санаа: ${esc(String(q.key).slice(0,300))}</small>`:''}${hasRub(q)?`<br><small>Рубрик: ${q.rub.map(c=>esc(c.n)+' '+c.m).join(' · ')}</small>`:''}</div>
         ${OEG.msg[i]?`<div class="msg" style="margin:4px 0">${esc(OEG.msg[i])}</div>`:''}
