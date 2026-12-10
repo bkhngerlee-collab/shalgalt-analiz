@@ -580,7 +580,8 @@ td input,td select{min-width:70px}
 .xi-logo{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.18);font-size:1.5rem;flex:0 0 auto}
 .xi-tag{margin-left:auto;font-style:italic;font-weight:600;font-family:Georgia,'Times New Roman',serif;font-size:1.02rem;opacity:.95;
   border-bottom:2px solid rgba(255,255,255,.55);padding-bottom:1px;white-space:nowrap;position:relative;z-index:1}
-.xi-art{font-size:1.9rem;letter-spacing:-6px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));white-space:nowrap;position:relative;z-index:1}
+.xi-art{display:block;line-height:0;margin:-10px -6px -15px 4px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12));position:relative;z-index:1}.xi-art svg{display:block}
+.xi-ic{border-radius:9px!important}
 .xi-body{position:relative;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px;padding:16px 18px 18px}
 .xi-f{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;min-width:0;box-shadow:0 1px 2px rgba(16,26,22,.03)}
 .xi-f label{display:flex;align-items:center;gap:9px;margin:0 0 8px;font-weight:600;font-size:.88rem;color:var(--ink);line-height:1.25}
@@ -614,7 +615,7 @@ td input,td select{min-width:70px}
 @media(max-width:980px){.xi-body{grid-template-columns:1fr 1fr}.xi-span2{grid-column:span 2}.xi-p2b{grid-template-columns:1fr 1fr}.xi-p2b .xi-f:last-child{grid-column:1/-1}}
 @media(max-width:560px){
   .xi-head{padding:12px 14px;gap:10px;flex-wrap:wrap}.xi-head h3{font-size:1.12rem;padding-left:10px}.xi-logo{width:38px;height:38px;font-size:1.2rem}
-  .xi-tag{order:3;margin-left:0;font-size:.9rem}.xi-art{margin-left:auto;font-size:1.4rem}
+  .xi-tag{order:3;margin-left:0;font-size:.9rem}.xi-art{margin:-8px -4px -12px auto}.xi-art svg{width:110px;height:auto}
   .xi-body{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.xi-body>.xi-f:first-child{grid-column:1/-1}.xi-span2{grid-column:auto}
   .xi-f{padding:9px 10px 10px}.xi-f label{font-size:.82rem;gap:7px}.xi-ic{flex-basis:26px;width:26px;height:26px;font-size:.85rem}
   .xi-p2{padding:10px}.xi-p2b{gap:10px}}
@@ -950,6 +951,13 @@ tr.pick{cursor:pointer} tr.pick:hover{background:var(--bg)} tr.sel{background:va
 .bl-verbs{font-size:.82rem;color:var(--muted)}
 .bl-ok{color:var(--leaf,#2e7d4f);font-weight:700}.bl-low{color:var(--stain,#b23b3b);font-weight:700}.bl-hi{color:var(--iodine,#b7791f);font-weight:700}
 .bl-sum td{border-top:2px solid var(--line)}
+.bl-grid{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);gap:14px;align-items:start}
+.bl-pyr{border:1px solid #F2D3B4;border-radius:14px;padding:10px 12px;background:linear-gradient(180deg,#FFF7EE,var(--surface));color:var(--ink)}
+.bl-pyr svg{display:block;width:100%;height:auto}
+.bl-kpi{display:flex;gap:8px;margin:8px 0 6px}.bl-kpi div{flex:1;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--surface);font-size:.78rem;color:var(--muted)}
+.bl-kpi b{display:block;font-size:1.15rem;color:var(--ink)}.bl-pyr small{color:var(--muted);font-size:.78rem}
+@media (max-width:760px){.bl-grid{grid-template-columns:minmax(0,1fr)}.bl-pyr{max-width:340px}}
+@media (prefers-color-scheme:dark){.bl-pyr{background:rgba(242,155,94,.08);border-color:rgba(242,155,94,.3)}}
 .bl-line{margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:.88rem}
 .bl-tip{margin:6px 0 4px;padding:6px 9px;border-left:3px solid var(--pine,#1f7a5a);background:var(--bg);border-radius:6px;font-size:.86rem;line-height:1.45;color:var(--ink,inherit)}
 .rub-bl{font-weight:600}
@@ -1191,7 +1199,8 @@ body.student #studentApp{display:block}
 .imp-btns .btn{padding:5px 12px;font-size:.88rem}
 .imp-key-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .imp-key-h .btn{padding:3px 10px;font-size:.85rem}
-.imp-key-pre{margin:6px 0;padding:8px 10px;border-radius:10px;background:#F8FAF9;color:#14211B;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;max-height:230px}
+.imp-key-pre{margin:6px 0;padding:8px 10px;border-radius:10px;background:#F8FAF9;color:#14211B;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;max-height:360px;scrollbar-width:thin;scrollbar-color:#C9D6CF transparent}
+.imp-rules code.nw{white-space:nowrap}
 .imp-key-pre .h{color:#047857;font-weight:700}.imp-key-pre .t{color:#B45309;font-weight:700}.imp-key-pre .g{color:#7C3AED;font-weight:700}
 .imp-key small{color:var(--muted);font-size:.8rem}
 .imp-paste{margin-top:14px}
@@ -1210,6 +1219,31 @@ body.student #studentApp{display:block}
 .imp-rep ul{margin:4px 0 0;padding-left:18px}
 @media (max-width:760px){.imp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.imp-guide{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-color-scheme:dark){.imp-card.main{background:rgba(4,120,87,.22);color:#D1FAE5}.imp-card.main small{color:#6EE7B7}.imp-key-pre{background:rgba(255,255,255,.06);color:inherit}.imp-rep{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35)}.imp-rep.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35)}}
+/* 2026-12-10: өнгөт импорт картууд — карт бүр өөрийн пастел өнгөтэй, дүрс цагаан хавтан дээр, бичиг бараан хэвээр */
+.imp-cards .imp-card{--t1:#FFFDF7;--t2:#F6F1E3;--tb:var(--line,#D7E3DC);--ts:rgba(16,26,22,.12);background:linear-gradient(160deg,var(--t1),var(--t2));border-color:var(--tb)}
+.imp-card.main{--t1:#E4F7EC;--t2:#C9EEDA;--tb:#7CCBA2;--ts:rgba(4,120,87,.24)}
+.imp-card.ic-p{--t1:#FDEBEF;--t2:#F9D3DC;--tb:#EFA3B4;--ts:rgba(180,49,74,.2)}
+.imp-card.ic-b{--t1:#E3F4F8;--t2:#C8E9F1;--tb:#8CCCDD;--ts:rgba(14,116,144,.2)}
+.imp-card.ic-o{--t1:#FFF3DF;--t2:#FDE3B8;--tb:#F2C27A;--ts:rgba(163,98,10,.22)}
+.imp-card.ai-card{--t1:#F1EAFD;--t2:#E1D3FA;--tb:#B79DEB;--ts:rgba(109,40,217,.22);color:#3d2380}
+.imp-card.ic-y{--t1:#FFF8E6;--t2:#FFFDF7;--tb:#F2DFA8;--ts:rgba(163,98,10,.16);background:linear-gradient(90deg,var(--t1),var(--t2))}
+.imp-card:hover,.imp-card:focus-visible{border-color:var(--tb);box-shadow:0 8px 20px var(--ts)}
+.imp-card[aria-expanded="true"]{border-color:var(--leaf,#047857);box-shadow:0 0 0 2px rgba(4,120,87,.18)}
+.imp-cards:not(.x) .imp-card:not(.wide) .imp-ic{display:grid;place-items:center;width:56px;height:56px;margin-bottom:6px;border-radius:16px;background:#fff;font-size:1.8rem;box-shadow:0 6px 14px var(--ts)}
+.imp-card.main small{color:#03573F}
+.imp-card[hidden]{display:none!important}
+.imp-rules,.imp-key{background:var(--surface)}
+.imp-hub.compact .imp-card .imp-ic{width:auto;height:auto;margin:0;background:none;box-shadow:none;font-size:1.15rem}
+@media (prefers-color-scheme:dark){
+  .imp-cards .imp-card{--t1:rgba(255,255,255,.04);--t2:rgba(255,255,255,.02)}
+  .imp-card.main{--t1:rgba(16,185,129,.2);--t2:rgba(16,185,129,.1);--tb:rgba(52,211,153,.45)}
+  .imp-card.ic-p{--t1:rgba(244,114,142,.18);--t2:rgba(244,114,142,.08);--tb:rgba(244,114,142,.45)}
+  .imp-card.ic-b{--t1:rgba(56,189,248,.16);--t2:rgba(56,189,248,.07);--tb:rgba(56,189,248,.42)}
+  .imp-card.ic-o{--t1:rgba(251,191,36,.16);--t2:rgba(251,191,36,.07);--tb:rgba(251,191,36,.42)}
+  .imp-card.ai-card{--t1:rgba(167,139,250,.2);--t2:rgba(167,139,250,.08);--tb:rgba(167,139,250,.5);color:#e5dbff}
+  .imp-card.ic-y{--t1:rgba(251,191,36,.12);--t2:rgba(251,191,36,.03);--tb:rgba(251,191,36,.35)}
+  .imp-card.main small{color:#6EE7B7}
+  .imp-cards:not(.x) .imp-card:not(.wide) .imp-ic{background:rgba(255,255,255,.1)}}
 .oe-pill{display:inline-block;font-size:.8rem;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--leaf-soft);color:var(--leaf)}
 .oe-pill.off{background:var(--stain-soft);color:var(--stain)}
 /* цахим шалгалт: сурагч */
@@ -1539,11 +1573,11 @@ body.student #studentApp{display:block}
       <div class="imp-cards">
         <label class="imp-card main" tabindex="0"><span class="imp-ic" aria-hidden="true">📁</span><b>Word / Excel файл</b><small>⭐ Зөвлөж байна — зураг, хариулттай нь</small>
           <input type="file" id="impFile" multiple hidden accept=".docx,.xlsx,.csv,.txt,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/pdf,text/plain,text/csv"></label>
-        <button type="button" class="imp-card" id="pdfImp2"><span class="imp-ic" aria-hidden="true">📄</span><b>PDF файл</b><small>Схем, хүснэгттэй бэлэн тест</small></button>
-        <button type="button" class="imp-card" id="impPasteBtn" aria-expanded="false"><span class="imp-ic" aria-hidden="true">📋</span><b>Хуулж буулгах</b><small>Текстээр</small></button>
-        <button type="button" class="imp-card" id="impHandBtn"><span class="imp-ic" aria-hidden="true">✍️</span><b>Гараар бичих</b><small>Асуулт бүрийг нэг нэгээр</small></button>
+        <button type="button" class="imp-card ic-p" id="pdfImp2"><span class="imp-ic" aria-hidden="true">📄</span><b>PDF файл</b><small>Схем, хүснэгттэй бэлэн тест</small></button>
+        <button type="button" class="imp-card ic-b" id="impPasteBtn" aria-expanded="false"><span class="imp-ic" aria-hidden="true">📋</span><b>Хуулж буулгах</b><small>Текстээр</small></button>
+        <button type="button" class="imp-card ic-o" id="impHandBtn"><span class="imp-ic" aria-hidden="true">✍️</span><b>Гараар бичих</b><small>Асуулт бүрийг нэг нэгээр</small></button>
         <button type="button" class="imp-card ai-card" id="aiCard" hidden><span class="imp-ic" aria-hidden="true">🤖</span><b>AI-аар үүсгэх</b><small>Word агуулгаас Блумаар</small></button>
-        <button type="button" class="imp-card wide" id="impKeyBtn" aria-expanded="false"><span class="imp-ic" aria-hidden="true">⚡</span><b>Зөвхөн хариулт</b><small>Асуулт нь цаасан дээр бэлэн бол — түлхүүр, агуулгаа буулгаад шууд хариултын хуудас хэвлэнэ</small></button>
+        <button type="button" class="imp-card wide ic-y" id="impKeyBtn" aria-expanded="false"><span class="imp-ic" aria-hidden="true">⚡</span><b>Зөвхөн хариулт</b><small>Асуулт нь цаасан дээр бэлэн бол — түлхүүр, агуулгаа буулгаад шууд хариултын хуудас хэвлэнэ</small></button>
       </div>
       <div class="imp-paste" id="impKeyOnly" hidden>
         <p class="hint" style="margin:0 0 6px"><b>Асуулт нь цаасан дээр бэлэн байгаа бол</b> зөвхөн зөв хариулт, хүсвэл агуулгыг буулгана.
@@ -1556,18 +1590,19 @@ body.student #studentApp{display:block}
       </div>
       <div class="imp-guide" id="impGuide">
         <div class="imp-rules"><b>📌 Материал бэлтгэх заавар</b>
-          <ol><li>Асуулт бүр <b>дугаартай</b>: 1. 2. 3.</li>
-            <li>Сонголт <b>A. B. C. D.</b> · үнэн/худал: <b>«Үнэн/худал»</b> гарчиг + <b>a) b) c) d)</b> мэдэгдэл</li>
-            <li><b>Нөхөх, харгалзуулах, дараалал:</b> «нөх», «харгалзуул» эсвэл «дараалал» үгтэй асуулт + <b>a) b) c)</b> мөрүүд, нөхөх үгс <b>«Үгс: 1) … 2) …»</b>. Цахимаар сурагч чирж, холбож хариулна</li>
-            <li><b>«Богино хариулт»</b> гарчгийн доор 1–3 үгээр хариулах асуулт, <b>«Задгай даалгавар»</b> гарчгийн доор урт хариулттай даалгавар <b>(N оноо)</b></li>
+          <ol><li>Асуулт бүр <b>дугаартай</b>: 1. 2. 3. Сонголт <b>A. B. C. D.</b></li>
+            <li><b>Үнэн/худал, нөхөх, харгалзуулах, дараалал</b> — асуултын доор мэдэгдэл, мөрүүдээ <b>1) 2) 3)</b> гэж бичээд хариултыг <b>A–D сонголтоор</b> өгнө, жишээ нь:<br>
+              <code class="nw">A. Х Ү Ү Х</code>&nbsp;&nbsp;·&nbsp;&nbsp;<code class="nw">B. 1c, 2a, 3b, 4d</code>&nbsp;&nbsp;·&nbsp;&nbsp;<code class="nw">C. 3 → 2 → 4 → 1</code><br> Нөхөх үгсийг <b>«Үгс: a) … b) …»</b>. Цахимаар сурагч чирж, холбож хариулна</li>
+            <li><b>«Богино хариулт»</b> гарчгийн доор 1–3 үгээр хариулах асуулт, <b>«Задгай даалгавар»</b> гарчгийн доор урт хариулттай даалгавар <b>(N оноо)</b> — хамгийн сүүлд</li>
             <li>Зураг асуултынхаа доор. Схем, диаграм <b>зураг</b> хэлбэртэй (эсвэл Word-ын <b>PDF</b>-ийг хамт сонгоно)</li>
-            <li>Хамгийн төгсгөлд <b>Хариулт</b>, хүсвэл <b>Агуулга</b> — «Хариулт ийм байна» жишээ шиг.
-              Хэд хэдэн асуулт нэг агуулгатай бол <b>«1–3 Антибиотик»</b>, <b>«4–6 Фермент»</b> гэж нэг мөрөөр бичиж болно</li></ol>
+            <li>Хамгийн төгсгөлд <b>Хариулт</b>, хүсвэл <b>Агуулга</b>, <b>Блум</b> — «Хариулт ийм байна» жишээ шиг.
+              Хэд хэдэн асуулт нэг агуулгатай бол <b>«1-2 Антибиотик»</b> гэж нэг мөрөөр. Блумыг нэрээр эсвэл 1–6 тоогоор</li></ol>
+          <p class="hint" style="margin:4px 0 8px;font-size:.8rem">Хуучин хэлбэр ч танигдана: «Үнэн/худал» гарчиг + a) b) c) d) мэдэгдэл (хариулт <code>a Ү, b Х, c Ү, d Х</code>), нөхөх, харгалзуулах <code>a3 b2 c1 d4</code>, дараалал <code>b → a → d → c</code>. Энэ хэлбэрт хагас зөвд хэсэгчилсэн оноо өгнө.</p>
           <details class="imp-tpl"><summary class="btn ghost">⬇ Загвар, жишээ татах ▾</summary><div class="imp-tpl-list"><button type="button" class="btn ghost" id="tplWord">📝 Word загвар</button><button type="button" class="btn ghost" id="tplWord2">📝 Word загвар · 2 хувилбартай</button><button type="button" class="btn ghost" id="tplJishig" title="11 асуулт (зурагтай), А ба Б хувилбар, хариулт, агуулгатай бэлэн жишиг шалгалт">⭐ Жишиг шалгалт (11 асуулт, 2 хувилбар)</button><button type="button" class="btn ghost" id="tplXlsx">📊 Excel загвар</button><button type="button" class="btn ghost" id="qtplBtn">🧩 Бусад жишээ (хуулах, хариулт, PDF)</button></div></details></div>
         <div class="imp-key"><div class="imp-key-h"><b>📋 Хариулт ийм байна</b><button type="button" class="btn ghost" id="impKeyCopy">📋 Хуулах</button></div>
           <pre class="imp-key-pre" id="impKeyPre"></pre>
           <small>Мөр бүрт нэг асуулт. <code>1-B, 2-C</code> эсвэл <code>1. (B)</code> гэж бичсэн ч танина.
-            Нөхөх, харгалзуулах: <code>a3 b2 c1 d4</code> (эсвэл <code>1-b, 2-a</code>) · дараалал: <code>b → a → d → c</code> · богино хариулт: зөв хариултуудыг <code>/</code>-ээр · задгай: <code>шалгуур оноо · шалгуур оноо</code> бичвэл рубрик болно.</small></div>
+            Богино хариулт: зөв хариултуудыг <code>/</code>-ээр · задгай: <code>шалгуур оноо · шалгуур оноо</code> бичвэл рубрик болно.</small></div>
       </div>
       <div class="imp-paste" id="impPaste" hidden>
         <details class="imp-more"><summary>Дэлгэрэнгүй: хүснэгт, жагсаалтаар бичих ▾</summary>
@@ -1593,7 +1628,15 @@ body.student #studentApp{display:block}
         <span class="xi-logo" aria-hidden="true">🧬</span>
         <h3>Шалгалтын мэдээлэл</h3>
         <span class="xi-tag">Илүү сайн ирээдүйн төлөө</span>
-        <span class="xi-art" aria-hidden="true">🌿📚🎓</span>
+        <span class="xi-art" aria-hidden="true"><svg viewBox="0 0 214 74" width="172" height="60"><ellipse cx="112" cy="71" rx="96" ry="4" fill="rgba(0,0,0,.14)"/>
+          <rect x="24" y="50" width="96" height="17" rx="3" fill="#FDE3B8"/><rect x="24" y="50" width="11" height="17" rx="2" fill="#E9A23B"/>
+          <rect x="32" y="35" width="86" height="15" rx="3" fill="#C8E9F1"/><rect x="32" y="35" width="10" height="15" rx="2" fill="#3BA7C4"/>
+          <rect x="28" y="21" width="82" height="14" rx="3" fill="#F9D3DC"/><rect x="28" y="21" width="10" height="14" rx="2" fill="#D8566F"/>
+          <rect x="134" y="9" width="46" height="59" rx="6" fill="#fff"/><rect x="145" y="3" width="24" height="10" rx="3" fill="#B79DEB"/>
+          <path d="M142 26l4 4 7-8M142 41l4 4 7-8M142 56l4 4 7-8" stroke="#047857" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="158" y="25" width="15" height="3.4" rx="1.7" fill="#D8D1BE"/><rect x="158" y="40" width="15" height="3.4" rx="1.7" fill="#D8D1BE"/><rect x="158" y="55" width="15" height="3.4" rx="1.7" fill="#D8D1BE"/>
+          <path d="M192 68c-2-17 4-31 17-42-2 15-6 28-17 42z" fill="#BDEFD3"/><path d="M192 68c-8-11-10-23-6-34 6 9 8 21 6 34z" fill="#86DDB2"/>
+          <path d="M6 68c0-13 6-22 15-26-2 11-6 19-15 26z" fill="#BDEFD3"/></svg></span>
       </div>
       <div class="xi-body">
         <div class="xi-f"><label for="edate"><i class="xi-ic c-green" aria-hidden="true">📅</i>Огноо</label><input id="edate" type="date"></div>
@@ -3633,6 +3676,17 @@ function bloomSugLater(i){clearTimeout(blTimer);blTimer=setTimeout(()=>{const q=
 /* Мини өнгөт зурвас: түвшин бүрийн асуултын тоо (тавиагүй нь саарал) */
 function bloomStrip(cnt,none){const n=cnt.reduce((a,b)=>a+b,0)+none;if(!n)return'';
   return`<span class="bl-strip" aria-hidden="true">${cnt.map((c,k)=>c?`<i style="flex:${c};background:${BLOOM[k].bg}" title="${esc(BLOOM[k].name)}: ${c}"></i>`:'').join('')}${none?`<i style="flex:${none};background:var(--line)" title="Тавиагүй: ${none}"></i>`:''}</span>`;}
+/* 2026-12-10: Блумын пирамид — асуултуудад тавьсан түвшнээс тоологдоно (доод нь Санах, орой нь Бүтээх) */
+function bloomPyrHTML(cnt,none){
+  const tag=cnt.reduce((a,b)=>a+b,0),hi=cnt[3]+cnt[4]+cnt[5],cx=88;
+  const lay=BLOOM.slice().reverse().map((b,k)=>{const c=cnt[b.id-1],y=4+k*24,t=15+11*k,w=26+11*k,lx=cx+20.5+11*k+5;
+    return`<g><title>${esc(b.id+'. '+b.name)}: ${c} асуулт</title><polygon points="${cx-t},${y} ${cx+t},${y} ${cx+w},${y+22} ${cx-w},${y+22}" fill="${b.bg}"${c?'':' fill-opacity=".32"'}/>
+      <text x="${cx}" y="${y+15.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${c?b.ink:'#3a1a12'}">${c}</text>
+      <text x="${lx}" y="${y+15.5}" font-size="10.5" fill="currentColor">${esc(b.name)}</text></g>`;}).join('');
+  return`<div class="bl-pyr"><svg viewBox="0 0 226 150" role="img" aria-label="Блумын пирамид: ${BLOOM.map((b,k)=>esc(b.name)+' '+cnt[k]).join(', ')}">${lay}</svg>
+    <div class="bl-kpi"><div><b>${tag?hi:'–'}</b>Дээд түвшин (4–6)</div><div><b>${tag?Math.round(hi/tag*100)+'%':'–'}</b>Дээд түвшний хувь</div></div>
+    <small>${tag?`Түвшин тавьсан ${tag} асуултаас тооцов${none?` · ${none} асуулт тооцоонд ороогүй`:''}`:'Асуултуудад түвшин тавихад пирамид бөглөгдөнө'}</small></div>`;
+}
 let blOpen=null;
 function renderBloomBox(){
   const el=$('#bloomBox');if(!el)return;
@@ -3645,13 +3699,14 @@ function renderBloomBox(){
       <small>${tag}/${qs.length} асуултад тавьсан${pSum?` · төлөвлөгөө ${pSum}`:''}${sug?` · 💡 ${sug} санал`:''}</small></summary>
     <p class="hint" style="margin:8px 0">Асуулт бүрийн доор түвшнийг сонгоно. <b>💡</b> санал нь асуултын үйл үгээс автоматаар гарна — зөвхөн санал, эцсийн шийдвэр багшийнх.
       «Төлөвлөсөн» баганад түвшин бүрээс хэдэн асуулт авахаа бичвэл аль нь дутуу байгааг харуулна.</p>
+    <div class="bl-grid">${bloomPyrHTML(cnt,none)}
     <div class="scroll"><table class="bl-tab"><thead><tr><th>Түвшин</th><th>Жишээ үйл үг · командын үг</th><th class="num">Төлөвлөсөн</th><th class="num">Одоо</th><th>Байдал</th></tr></thead>
       <tbody>${BLOOM.map((b,k)=>`<tr><td><span class="bl-chip" style="${bloomStyle(b.id)}">${b.id}. ${esc(b.name)}</span></td>
         <td class="bl-verbs">${esc(b.ex)} · <i>${esc(b.cw)}</i></td>
         <td class="num"><input type="number" min="0" max="99" data-bp="${k}" value="${plan[k]||''}" placeholder="–" aria-label="${esc(b.name)} түвшний төлөвлөсөн асуултын тоо"></td>
         <td class="num"><b>${cnt[k]}</b></td><td>${st(plan[k],cnt[k])}</td></tr>`).join('')}
         <tr class="bl-sum"><td><b>Нийт</b></td><td>${none?`<span class="bl-low">${none} асуултад түвшин тавиагүй</span>`:'<span class="bl-ok">Бүх асуултад тавьсан ✓</span>'}</td>
-          <td class="num"><b>${pSum||'–'}</b></td><td class="num"><b>${tag}</b></td><td>${pSum&&pSum!==qs.length?`<small>асуулт ${qs.length}</small>`:''}</td></tr></tbody></table></div>
+          <td class="num"><b>${pSum||'–'}</b></td><td class="num"><b>${tag}</b></td><td>${pSum&&pSum!==qs.length?`<small>асуулт ${qs.length}</small>`:''}</td></tr></tbody></table></div></div>
     <div class="btns" style="margin:8px 0 0">
       <button type="button" class="btn ghost" id="blApply"${sug?'':' disabled'}>💡 Саналыг тавих${sug?' ('+sug+' асуулт)':''}</button>
       <button type="button" class="btn ghost" id="blClear"${tag?'':' disabled'}>Түвшнийг арилгах</button></div>
@@ -5754,10 +5809,27 @@ function bulkTopics(t){
     return Object.keys(map).length?{text:L.slice(0,i).join('\n'),topics:map}:null;}
   return null;
 }
+/* «Блум» хэсэг (Агуулга шиг): «1-2 Санах», «3 3», «10 Үнэлэх» → асуултын Блумын түвшин */
+const BL_HEAD=/^(?:блум(?:ын\s+түвшин)?|bloom(?:'?s)?(?:\s+(?:level|taxonomy))?)\s*[:\-–]?\s*$/i;
+const BL_EN=['rememb','understand','apply','analy','evaluat','creat'];
+function bloomLv(s){s=String(s||'').trim().toLowerCase().replace(/^\d\s*[.)]\s*(?=\D)/,'');
+  const d=s.match(/^([1-6])\b/);if(d)return+d[1];
+  for(const b of BLOOM){const n=b.name.toLowerCase();if(s.startsWith(n.slice(0,Math.min(5,n.length))))return b.id;}
+  const k=BL_EN.findIndex(e=>s.startsWith(e));return k>=0?k+1:0;}
+function bulkBloom(t){
+  const L=String(t||'').replace(/\r/g,'').split('\n'),C=L.map(cleanLine);
+  for(let i=C.length-1;i>=0;i--){if(!BL_HEAD.test(C[i]))continue;
+    const rest=C.slice(i+1).filter(Boolean);if(!rest.length)return null;
+    const map={};for(const s of rest){const m=s.match(TOP_LINE)||s.match(/^(\d{1,3}(?:\s*-\s*\d{1,3})?)\s*[.):\-]?\s*([1-6])$/);if(!m)return null;
+      const lv=bloomLv(m[2]);if(!lv)return null;topicNums(m[1]).forEach(n=>{map[n]=lv;});}
+    return Object.keys(map).length?{text:L.slice(0,i).join('\n'),bloom:map}:null;}
+  return null;
+}
 /* Төгсгөлийн хариулт ба агуулгын хэсгүүдийг (аль ч дарааллаар) салгана */
 function bulkTail(t){
-  const out={text:String(t||''),mc:{},tf:{},topics:{},found:false};
-  for(let g=0;g<4;g++){let ch=false;
+  const out={text:String(t||''),mc:{},tf:{},topics:{},bloom:{},found:false};
+  for(let g=0;g<5;g++){let ch=false;
+    const bl=bulkBloom(out.text);if(bl){out.text=bl.text;Object.assign(out.bloom,bl.bloom);ch=out.found=true;}
     const k=bulkKeys(out.text);if(k){out.text=k.text;Object.assign(out.mc,k.mc);Object.assign(out.tf,k.tf);ch=out.found=true;}
     const p=bulkTopics(out.text);if(p){out.text=p.text;Object.assign(out.topics,p.topics);ch=out.found=true;}
     if(!ch)break;}
@@ -5780,6 +5852,7 @@ function applyTailToExam(K,m){
   QS.forEach((Q,i)=>{if(isP2M(Q))return;   // II хэсэг (мөр × цифр) — "2.1 …" түлхүүрийг P2X-ээр дээр оноосон
     const n=byLbl&&/^\d+$/.test(String(Q.lbl||''))?+Q.lbl:i+1;
     if(K.topics[n]){Q.topic=K.topics[n];nt++;}
+    if(K.bloom&&K.bloom[n])Q.bloom=K.bloom[n];
     if(isP3(Q))return;
     if(isP4(Q)){const v=K.tf[n]||(K.mc[n]&&/^[ТTFФҮХ]{4}$/i.test(K.mc[n])?K.mc[n]:'');if(v)setKey(Q,tfNorm(v));return;}
     const v=K.mc[n];if(!v)return;const k=keyNorm(v);
@@ -5975,6 +6048,7 @@ function smartBuild(it,ph){let q;
     q.text=(it.stem+(it.list.length?'\n'+it.list.map((x,k)=>(k+1)+'. '+x).join('\n'):'')).trim();
     q.points=it.pts>0?it.pts:n;q.key=smartKey(it.form,it.key,n);}
   if(ph&&ph.topic)q.topic=ph.topic;
+  if(ph&&ph.bloom)q.bloom=ph.bloom;
   return q;}
 function bulkImport(SRC,X){X=X||{};
   const SM=smartPre(SRC);SRC=SM.text;
@@ -6019,6 +6093,7 @@ function bulkImport(SRC,X){X=X||{};
   /* Төгсгөлийн түлхүүрийг асуултын дугаараар (дарааллаар) оноох */
   if(KK.found)qs.forEach((q,i)=>{const n=i+1;
     if(KK.topics[n])q.topic=KK.topics[n];
+    if(KK.bloom&&KK.bloom[n])q.bloom=KK.bloom[n];
     if(isP4(q)){if(KK.tf[n])q.key=KK.tf[n];else if(KK.mc[n]&&/^[ТTFФҮХ]{4}$/i.test(KK.mc[n]))q.key=tfNorm(KK.mc[n]);return;}
     const v=KK.mc[n];if(!v)return;const k=keyNorm(v);
     if(isP2(q))q.key=k;else if(k&&OPTS.includes(k[0]))q.key=k[0];});
@@ -6035,6 +6110,8 @@ function bulkImport(SRC,X){X=X||{};
   if(P2X.tasks.length)state.exam.p2N=10;   // хүснэгт: 0–9
   /* IV хэсэг — салгаж авсан задгай даалгаврууд (зураг нь onParsed-ээр очно) */
   const oq3=openQs(P3X),new3=oq3.slice();
+  /* «Агуулга» жагсаалтаас задгай даалгаврын сэдэв (эх файл дахь дугаараар) */
+  if(KK.found)oq3.forEach((q,k)=>{const t=P3X.tasks[k],n=t&&(t.src||t.n);if(n&&KK.topics[n]&&!q.topic)q.topic=String(KK.topics[n]).slice(0,80);if(n&&KK.bloom[n]&&!q.bloom)q.bloom=KK.bloom[n];});
   /* «Богино хариулт» (IV хэсэг) задгай даалгаврын өмнө; хариултын хуудсанд 6 хүртэл */
   {const sm3=qs.filter(isP3);if(sm3.length){qs=qs.filter(q=>!isP3(q));new3.unshift(...sm3);if(new3.length>6){new3.splice(6);P3X.cut=true;}}}
   qs.push(...new3);
@@ -6108,6 +6185,7 @@ function bulkImport(SRC,X){X=X||{};
     +(P2X.warn.length?' ⚠ '+P2X.warn.join('; ')+'.':'')+(P3X.warn.length?' ⚠ '+P3X.warn.join('; ')+'.':'')+(P3X.cut?' Задгай даалгавар 6-аас олон байсан тул эхний 6-г авлаа.':'')
     +(Object.keys(KK.mc).length+Object.keys(KK.tf).length?' Төгсгөлийн хариултын түлхүүрийг ('+(Object.keys(KK.mc).length+Object.keys(KK.tf).length)+') дугаараар нь оноолоо.':'')
     +(Object.keys(KK.topics).length?' Төгсгөлийн агуулгын жагсаалтыг ('+Object.keys(KK.topics).length+' асуулт) оноолоо.':'')
+    +(Object.keys(KK.bloom||{}).length?' Блумын түвшинг ('+Object.keys(KK.bloom).length+' асуулт) тавилаа.':'')
     +(grpUsed?' Бүлгийн "Агуулга:" гарчгийг доорх асуултуудад оноолоо.':'')
     +(noKey?' ⚠ '+noKey+' асуултын зөв хариулт олдсонгүй — доорх жагсаалтад улаанаар харагдана, сонгоно уу.':'')
     +(used>=2?' Хариултын хувилбар '+O.join(', ')+' гэж тогтоолоо.':'')
@@ -6343,18 +6421,34 @@ async function docxFinish(rep,D,pdf,m,fname){
 }
 /* ---------- Төвийн товчнууд, заавар ---------- */
 const IMP_KEY=`Хариулт
-1. B
-2. C
-3. a T, b F, c T, d F
-4. a3 b2 c1 d4
-5. b → a → d → c
-6. Penicillium / пенициллиум
-7. Тодорхойлолт 1 · Тайлбар 2
+1. C
+2. B
+3. B
+4. A
+5. B
+6. C
+7. D
+8. Флеминг / Fleming
+9. хоёр хуваагдал / энгийн хуваагдал
+10. График унших 1 · Тайлбар 2 · Үндэслэл 1
 
 Агуулга
-1-2 Эсийн бүтэц
-3 Фермент
-4-7 Антибиотик`;
+1-2 Бичил биетний бүтэц
+3-4 Антибиотикт тэсвэржилт
+5-6 Эм ба эмчилгээ
+7 Антибиотикт тэсвэржилт
+8-9 Бичил биетний бүтэц
+10 Эм ба эмчилгээ
+
+Блум
+1 Ойлгох
+2 Санах
+3 Задлан шинжлэх
+4 Ойлгох
+5 Санах
+6-7 Ойлгох
+8-9 Санах
+10 Үнэлэх`;
 let impGuideOpen=false;
 function impRender(){
   const hub=$('#impHub');if(!hub)return;const has=hasMaterial(state);
@@ -6369,7 +6463,7 @@ function impRender(){
   const nv=vCount();sv.hidden=!(vOwn()&&nv>1);
   if(!sv.hidden){const cur=sv.value;sv.innerHTML='<option value="">Хувилбар: файлаас таних</option>'+Array.from({length:nv},(_,v)=>`<option value="${v}">${VNAMES[v]} хувилбарын файл</option>`).join('');sv.value=cur&&+cur<nv?cur:'';}
   aiCardShow();
-  const pre=$('#impKeyPre');if(pre&&!pre.dataset.done){pre.dataset.done=1;pre.innerHTML=esc(IMP_KEY).split('\n').map(l=>/^(Хариулт|Агуулга)$/.test(l)?`<span class="${l==='Хариулт'?'h':'g'}">${l}</span>`:/ a [TF],/.test(l)?`<span class="t">${l}</span>`:l).join('\n');}
+  const pre=$('#impKeyPre');if(pre&&!pre.dataset.done){pre.dataset.done=1;pre.innerHTML=esc(IMP_KEY).split('\n').map(l=>/^(Хариулт|Агуулга|Блум)$/.test(l)?`<span class="${l==='Хариулт'?'h':'g'}">${l}</span>`:/ a [TF],/.test(l)?`<span class="t">${l}</span>`:l).join('\n');}
 }
 $('#impFile').addEventListener('change',e=>{const f=e.target.files;if(f&&f.length)impFiles(f).finally(()=>{e.target.value='';});});
 $('#impHub .imp-card.main').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#impFile').click();}});
@@ -8201,6 +8295,13 @@ function sheetLetters(){
 /* Нягт загвар: хариултын дугуйнууд ойрхон. Ийм хуудасны дээд талд жижиг хар дөрвөлжин (DMARK) хэвлэгдэх тул
    уншигч тохиргооноос үл хамааран аль загвар болохыг өөрөө танина — хуучин хуудас уншигдсаар байна. */
 const DMARK={x:128,y:10,s:6};
+/* Шинэ толгой (2026-12-10): Анги 1–12-оос нэг дугуй (хоёр оронгоор биш). Ийм хуудсанд баруун доод талд GMARK
+   хэвлэгдэнэ — тэмдэггүй (өмнө хэвлэсэн) хуудсыг хуучнаар (Анги 2 орон) уншина. */
+const GMARK={x:168,y:281,s:6};
+let SHEET_GOVR=null;   // уншиж байх үед: хуудсан дээрх GMARK-аас тогтоосон
+const sheetG=()=>SHEET_GOVR!==false;
+const G12=[...Array(12)].map((_,i)=>String(i+1));
+const gmarkSVG=()=>sheetG()?`<rect x="${GMARK.x}" y="${GMARK.y}" width="${GMARK.s}" height="${GMARK.s}" fill="#000"/>`:'';
 let SHEET_OVR=null;   // уншиж байх үед: тухайн хуудсан дээрх тэмдгээс тогтоосон загвар
 const sheetDense=()=>SHEET_OVR!=null?SHEET_OVR:!!(db.sheet&&db.sheet.dense);
 const denseMarkSVG=()=>sheetDense()?`<rect x="${DMARK.x}" y="${DMARK.y}" width="${DMARK.s}" height="${DMARK.s}" fill="#000"/>`:'';
@@ -8219,9 +8320,9 @@ function sheetLayoutM(qs,letters){
   const LX=14,LW=90,ix0=37,idx=6.5,idy=5.7,it=55;
   const row=(k,vals)=>({y:it+k*idy,cols:vals.map((v,i)=>({v,x:ix0+i*idx}))});
   const L={horiz:true,fid:[[10,10],[192,10],[10,279],[192,279]],fs:8,r,top:it,dy:idy,q2:[],y2:0};
-  let k=0;L.grade=[row(k++,d),row(k++,d)];L.letter=[row(k++,letters.slice(0,10))];L.code=[row(k++,d),row(k++,d)];
+  let k=0;if(sheetG())L.grade=[{y:it+(k++)*idy,cols:G12.map((v,i)=>({v,x:32+i*6.2}))}];else L.grade=[row(k++,d),row(k++,d)];L.letter=[row(k++,letters.slice(0,10))];L.code=[row(k++,d),row(k++,d)];
   if(nv>1)L.vb=[row(k++,VNAMES.slice(0,nv))];
-  L.idLabels=['Анги 1','Анги 2','Бүлэг','Код 1','Код 2','Хувилбар'];L.idBox=[LX,50,LX+LW,50+k*idy+6.5];
+  L.idLabels=sheetG()?['Анги','Бүлэг','Код 1','Код 2','Хувилбар']:['Анги 1','Анги 2','Бүлэг','Код 1','Код 2','Хувилбар'];L.idBox=[LX,50,LX+LW,50+k*idy+6.5];
   /* II хэсэг: баруун багана. Мөрийн зай 5.4 мм, багтахгүй бол 4.8 хүртэл шахна */
   const RX=110,RX1=196,bx0=RX+10,D=m2Dig(),bw=Math.min(7.8,(RX1-4-bx0)/(D.length-1));
   const tot=P2.reduce((a,q)=>a+(+q.rows),0),need=dy=>6.5+P2.length*5+tot*dy+Math.max(0,P2.length-1)*1.4;
@@ -8268,8 +8369,13 @@ function sheetLayoutR(qs,letters){
   L.idLbl=[[16,yI[0],'Анги 1'],[103,yI[0],'Анги 2'],[16,yI[1],'Код 1'],[103,yI[1],'Код 2'],[16,yI[2],'Бүлэг']];
   if(nv>1)L.idLbl.push([103,yI[2],'Хувилбар']);
   L.idBox=[14,48.5,196,67.5];
+  L.y0=70;
+  if(sheetG()){L.g1=true;L.grade=[row(yI[0],31,G12)];L.letter=[row(yI[0],124,letters.slice(0,10))];delete L.vb;
+    L.idLbl=[[16,yI[0],'Анги'],[107,yI[0],'Бүлэг'],[16,yI[1],'Код 1'],[103,yI[1],'Код 2']];
+    if(nv>1){L.vb=[row(yI[2],42,VNAMES.slice(0,nv))];L.idLbl.push([16,yI[2],'Хувилбар']);L.vbBox=[14,yI[2]-3.6,(nv-1)*6.3+32.2,7.2];}
+    else{L.idBox=[14,48.5,196,61.5];L.y0=64;}}
   const fit=dy2=>{
-    const sec=[];let y=70;
+    const sec=[];let y=L.y0;
     /* I хэсэг */
     const ow=O1.length>=5?5.6:6,q=[];
     if(n1){sec.push({t:'I хэсэг',rt:'асуулт бүрт нэг дугуй',y});const y0=y+9;
@@ -8301,10 +8407,10 @@ function sheetLayoutR(qs,letters){
 }
 function sheetLayout(qs,letters){
   if(SHEET_ROVR===true){const R=sheetLayoutR(qs,letters);if(R)return R;}
-  const L=sheetLayoutX(qs,letters);
-  /* Одоогийн загвар нэмэлт хуудас шаардах бол мөрийн загварыг оролдоно (1 хуудсанд багтвал) */
-  if(SHEET_ROVR==null&&sheet3For(L).extra.length){const R=sheetLayoutR(qs,letters);if(R)return R;}
-  return L;
+  /* 2026-12-10: шинээр хэвлэхэд шахуу мөрийн загвар үндсэн — 1 хуудсанд багтвал түүгээр, багтахгүй бол хуучин загвар.
+     Өмнө хэвлэсэн (XMARK-гүй) хуудсыг уншихад SHEET_ROVR=false тул хуучнаар нь уншина. */
+  if(SHEET_ROVR==null){const R=sheetLayoutR(qs,letters);if(R)return R;}
+  return sheetLayoutX(qs,letters);
 }
 function sheetLayoutX(qs,letters){
   if(sheetIsM(qs))return sheetLayoutM(qs,letters);
@@ -8320,7 +8426,7 @@ function sheetLayout0(qs,letters){
   const top=74,dy=6.2,col=(x,vals)=>({x,rows:vals.map((v,d)=>({v,y:top+d*dy}))}),digits=[...'0123456789'];
   const lc=Math.max(1,Math.ceil(letters.length/10)),lx=52;
   const L={fid:[[10,10],[192,10],[10,279],[192,279]],fs:8,r:2.3,top,dy,
-    grade:[col(24,digits),col(31.5,digits)],
+    grade:sheetG()?[col(24,G12.slice(0,10)),col(31.5,G12.slice(10))]:[col(24,digits),col(31.5,digits)],g1:sheetG(),
     letter:[...Array(lc)].map((_,k)=>col(lx+k*7.5,letters.slice(k*10,k*10+10))),
     code:[col(lx+lc*7.5+16,digits),col(lx+lc*7.5+23.5,digits)]};
   const O1=opts1();let ow=O1.length>=5?6.6:7.5,need=11+(O1.length-1)*ow+3;
@@ -8345,7 +8451,7 @@ function sheetLayoutDense(qs,letters,n1,n2){
   const top=74,dy=6.2,col=(x,vals)=>({x,rows:vals.map((v,d)=>({v,y:top+d*dy}))}),digits=[...'0123456789'];
   const lc=Math.max(1,Math.ceil(letters.length/10)),lx=52;
   const L={fid:[[10,10],[192,10],[10,279],[192,279]],fs:8,r:2.3,top,dy,dense:true,
-    grade:[col(24,digits),col(31.5,digits)],
+    grade:sheetG()?[col(24,G12.slice(0,10)),col(31.5,G12.slice(10))]:[col(24,digits),col(31.5,digits)],g1:sheetG(),
     letter:[...Array(lc)].map((_,k)=>col(lx+k*7.5,letters.slice(k*10,k*10+10))),
     code:[col(lx+lc*7.5+16,digits),col(lx+lc*7.5+23.5,digits)]};
   const O1=opts1();let ow=O1.length>=5?5.6:5.8;
@@ -8365,19 +8471,22 @@ function sheetLayoutDense(qs,letters,n1,n2){
    уншигч хоёр хуудсыг ижил кодоор таних боломжтой. */
 function idGroupsSVG(L,st){
   const r=L.r;
-  const fill=(group,ci,val)=>st&&st[group]&&st[group][ci]!=null&&grpNorm(st[group][ci])===grpNorm(val);
+  const g1=k=>k==='grade'&&L.g1;   // шинэ толгой: Анги 1–12 хоёр баганад (1–10, 11–12), нэг дугуй
+  const fill=(group,ci,val)=>{if(g1(group))ci=0;return st&&st[group]&&st[group][ci]!=null&&grpNorm(st[group][ci])===grpNorm(val);};
   const show=(key,v)=>key==='letter'||key==='vb'?grpShow(v):v;
   const group=(cols,label,key)=>{
     const mw=key==='vb'?18:16;
     let x0=cols[0].x-5,x1=cols[cols.length-1].x+5;if(x1-x0<mw){const m=(x0+x1)/2;x0=m-mw/2;x1=m+mw/2;}
     let h=`<rect x="${x0}" y="50" width="${x1-x0}" height="${L.top+9*L.dy+6-50}" fill="none" stroke="#000" stroke-width=".35" rx="1.5"/>
       <text x="${(x0+x1)/2}" y="55" font-size="3.2" font-weight="700" text-anchor="middle">${label}</text>`;
+    if(g1(key)){h+=`<rect x="${cols[0].x-3}" y="58" width="${cols[1].x-cols[0].x+6}" height="7" fill="#fff" stroke="#000" stroke-width=".25"/>`;
+      if(st&&st.grade&&st.grade[0]!=null)h+=`<text x="${(cols[0].x+cols[1].x)/2}" y="63.3" font-size="4" text-anchor="middle" font-weight="700">${esc(st.grade[0])}</text>`;}
     cols.forEach((c,ci)=>{
-      h+=`<rect x="${c.x-3}" y="58" width="6" height="7" fill="#fff" stroke="#000" stroke-width=".25"/>`;
-      if(st&&st[key]&&st[key][ci]!=null)h+=`<text x="${c.x}" y="63.3" font-size="4" text-anchor="middle" font-weight="700">${esc(show(key,st[key][ci]))}</text>`;
+      if(!g1(key))h+=`<rect x="${c.x-3}" y="58" width="6" height="7" fill="#fff" stroke="#000" stroke-width=".25"/>`;
+      if(!g1(key)&&st&&st[key]&&st[key][ci]!=null)h+=`<text x="${c.x}" y="63.3" font-size="4" text-anchor="middle" font-weight="700">${esc(show(key,st[key][ci]))}</text>`;
       c.rows.forEach(rw=>{const f=fill(key,ci,rw.v);
         h+=`<circle cx="${c.x}" cy="${rw.y}" r="${r}" fill="${f?'#000':'#fff'}" stroke="#555" stroke-width=".25"/>`+
-          (f?'':`<text x="${c.x}" y="${rw.y+0.9}" font-size="2.5" fill="#b0b0b0" text-anchor="middle">${esc(show(key,rw.v))}</text>`);});
+          (f?'':`<text x="${c.x}" y="${rw.y+0.9}" font-size="${String(rw.v).length>1?2.1:2.5}" fill="#b0b0b0" text-anchor="middle">${esc(show(key,rw.v))}</text>`);});
     });
     return h;
   };
@@ -8390,6 +8499,7 @@ function sheetSVGM(opts,L){
   let g='';
   L.fid.forEach(([x,y])=>g+=`<rect x="${x}" y="${y}" width="${L.fs}" height="${L.fs}" fill="#000"/>`);
   g+=`<rect x="${MMARK.x}" y="${MMARK.y}" width="${MMARK.s}" height="${MMARK.s}" fill="#000"/>`;
+  g+=gmarkSVG();
   if(L.vb)g+=`<rect x="${VMARK.x}" y="${VMARK.y}" width="${VMARK.s}" height="${VMARK.s}" fill="#000"/>`;
   const nx=sheet3Layout().extra.length;
   g+=`<text x="22" y="16.5" font-size="5.2" font-weight="700">Хариултын хуудас</text>
@@ -8405,7 +8515,7 @@ function sheetSVGM(opts,L){
   const st2=L.vb&&ov>=0?Object.assign({},st||{},{vb:[VNAMES[ov]]}):st;
   const idr=[...L.grade.map((rw,ci)=>[rw,'grade',ci]),...L.letter.map(rw=>[rw,'letter',0]),...L.code.map((rw,ci)=>[rw,'code',ci]),...(L.vb||[]).map(rw=>[rw,'vb',0])];
   idr.forEach(([rw,key,ci],k)=>{g+=`<text x="${bx0+2.5}" y="${rw.y+1.1}" font-size="3" font-weight="700">${L.idLabels[k]}</text>`;
-    if(k===2||k===3||k===5)g+=`<line x1="${bx0+1}" y1="${rw.y-L.dy/2}" x2="${bx1-1}" y2="${rw.y-L.dy/2}" stroke="#bbb" stroke-width=".2"/>`;
+    if(k>0&&idr[k-1][1]!==key)g+=`<line x1="${bx0+1}" y1="${rw.y-L.dy/2}" x2="${bx1-1}" y2="${rw.y-L.dy/2}" stroke="#bbb" stroke-width=".2"/>`;
     rw.cols.forEach(c=>{const f=st2&&st2[key]&&st2[key][ci]!=null&&grpNorm(st2[key][ci])===grpNorm(c.v);g+=C(c.x,rw.y,key==='letter'||key==='vb'?grpShow(c.v):c.v,f);});});
   /* I хэсэг */
   if(L.q.length){const h=L.q1hdr;g+=`<rect x="${h.x-2}" y="${h.y-8.5}" width="${h.w+2}" height="5.5" fill="#000"/><text x="${h.x+1}" y="${h.y-4.4}" font-size="3.4" font-weight="700" fill="#fff">I хэсэг</text><text x="${h.x+h.w-1}" y="${h.y-4.4}" font-size="2.7" fill="#fff" text-anchor="end">асуулт бүрт нэг дугуй</text>`;
@@ -8437,6 +8547,7 @@ function sheetSVGR(opts,L){
   let g='';
   L.fid.forEach(([x,y])=>g+=`<rect x="${x}" y="${y}" width="${L.fs}" height="${L.fs}" fill="#000"/>`);
   g+=`<rect x="${XMARK.x}" y="${XMARK.y}" width="${XMARK.s}" height="${XMARK.s}" fill="#000"/>`;
+  g+=gmarkSVG();
   if(L.vb)g+=`<rect x="${VMARK.x}" y="${VMARK.y}" width="${VMARK.s}" height="${VMARK.s}" fill="#000"/>`;
   g+=`<text x="22" y="16.5" font-size="5.2" font-weight="700">Хариултын хуудас</text>
     <text x="188" y="16.5" font-size="3.2" text-anchor="end">${esc(state.exam.date||'')}</text>
@@ -8448,7 +8559,9 @@ function sheetSVGR(opts,L){
     <text x="15" y="47.6" font-size="2.6" fill="#333"><tspan font-weight="700">Заавар:</tspan> хар/хөх үзгээр дугуйг бүтэн будна${L.q2.length?' · II хэсэг: мөр бүрт нэг цифр':''}${L.page0R.page0.p3.length?' · задгай даалгаврын «Оноо»-г багш будна':''}</text>`;
   /* Анги / Бүлэг / Код / Хувилбар — 3 мөр, 2 багана */
   const st2=L.vb&&ov>=0?Object.assign({},st||{},{vb:[VNAMES[ov]]}):st;
-  const idr=[[L.grade[0],'grade',0],[L.grade[1],'grade',1],[L.code[0],'code',0],[L.code[1],'code',1],[L.letter[0],'letter',0],...(L.vb||[]).map(rw=>[rw,'vb',0])];
+  const idr=L.g1?[[L.grade[0],'grade',0],[L.letter[0],'letter',0],[L.code[0],'code',0],[L.code[1],'code',1],...(L.vb||[]).map(rw=>[rw,'vb',0])]
+    :[[L.grade[0],'grade',0],[L.grade[1],'grade',1],[L.code[0],'code',0],[L.code[1],'code',1],[L.letter[0],'letter',0],...(L.vb||[]).map(rw=>[rw,'vb',0])];
+  if(L.vbBox){const [x,y,w,h]=L.vbBox;g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#000" stroke-width=".45" rx="1.6"/><text x="${x+w+4}" y="${y+h/2+1}" font-size="2.6" fill="#444">← асуултын хуудсан дээр бичсэн хувилбарынхаа үсгийг будна</text>`;}
   idr.forEach(([rw,key,ci],k)=>{const [lx,ly,lt]=L.idLbl[k];g+=`<text x="${lx}" y="${ly+1}" font-size="2.7" font-weight="700">${lt}</text>`;
     rw.cols.forEach(c=>{const f=st2&&st2[key]&&st2[key][ci]!=null&&grpNorm(st2[key][ci])===grpNorm(c.v);g+=C(c.x,rw.y,key==='letter'||key==='vb'?grpShow(c.v):c.v,f);});});
   /* Хэсгийн хар зурвасууд */
@@ -8476,7 +8589,7 @@ function sheetSVG(opts){
   if(L.horiz)return sheetSVGM(opts,L);
   let g='';
   L.fid.forEach(([x,y])=>g+=`<rect x="${x}" y="${y}" width="${L.fs}" height="${L.fs}" fill="#000"/>`);
-  g+=denseMarkSVG()+sideMarkSVG();
+  g+=denseMarkSVG()+sideMarkSVG()+gmarkSVG();
   /* opts.v: -1 = хувилбарыг сурагч өөрөө будна; 0..3 = тэр хувилбарын хуудас (дугуй нь урьдчилан будсан) */
   const ov=opts.v==null?-1:+opts.v;
   if(L.vb)g+=`<rect x="${VMARK.x}" y="${VMARK.y}" width="${VMARK.s}" height="${VMARK.s}" fill="#000"/>`;
@@ -8493,7 +8606,7 @@ function sheetSVG(opts){
     <line x1="137" y1="39.5" x2="188" y2="39.5" stroke="#000" stroke-width=".25"/>`;
   g+=idGroupsSVG(L,L.vb&&ov>=0?Object.assign({},st||{},{vb:[VNAMES[ov]]}):st);
   const ix=L.ix;
-  const tips=['Зааварчилгаа','Хар эсвэл хөх үзгээр дугуйг бүтэн будна.','Нэг асуултад зөвхөн нэг дугуй будна.','Анги: 11 бол хоёр баганад 1, 1-ийг будна.','Бүлэг: ангийнхаа үсгийг будна.','Код: багшийн өгсөн кодоо, жишээ нь 07','бол эхний баганад 0, дараагийнхад 7.','Хуудсыг нугалж, үрчийлгэхгүй.'];
+  const tips=['Зааварчилгаа','Хар эсвэл хөх үзгээр дугуйг бүтэн будна.','Нэг асуултад зөвхөн нэг дугуй будна.',(L.g1?'Анги: ангийнхаа тоог (1–12) нэг дугуйгаар будна.':'Анги: 11 бол хоёр баганад 1, 1-ийг будна.'),'Бүлэг: ангийнхаа үсгийг будна.','Код: багшийн өгсөн кодоо, жишээ нь 07','бол эхний баганад 0, дараагийнхад 7.','Хуудсыг нугалж, үрчийлгэхгүй.'];
   if(L.vb)tips.splice(7,0,'Хувилбар: шалгалтын хувилбараа будна.');
   if(L.q2.length)tips.splice(3,0,'II хэсэг: зөв гэж үзсэн бүх хувилбараа будна.');
   g+=`<rect x="${ix}" y="50" width="${190-ix}" height="${L.top+9*L.dy+6-50}" fill="none" stroke="#000" stroke-width=".25" rx="1.5"/>`;
@@ -8545,6 +8658,9 @@ function p3IdLayout(c){
   const letters=sheetLetters().slice(0,10),d=[...'0123456789'];
   if(c){const dx=6.3,y=[23.6,29.6,35.6],A=39,B=127;
     const row=(yy,x0,vals,lbl,lx)=>({y:yy,lbl,lx,cols:vals.map((v,i)=>({v,x:x0+i*dx}))});
+    if(sheetG())return{r:2.2,c:true,g1:true,hy:y[2],
+      grade:[row(y[0],34,G12,'Анги',16)],letter:[row(y[0],127,letters,'Бүлэг',108)],
+      code:[row(y[1],A,d,'Код 1-р орон',16),row(y[1],B,d,'Код 2-р орон',105)]};
     return{r:2.2,c:true,
       grade:[row(y[0],A,d,'Анги 1-р орон',16),row(y[0],B,d,'Анги 2-р орон',105)],
       letter:[row(y[2],A,letters,'Бүлэг',16)],
@@ -8557,14 +8673,14 @@ function p3IdLayout(c){
 function p3IdSVG(st,c){
   const H=p3IdLayout(c),r=H.r;
   const of=(key,ci,v)=>st&&st[key]&&st[key][ci]!=null&&grpNorm(st[key][ci])===grpNorm(v);
-  let g=H.c?`<text x="105" y="${H.letter[0].y+1}" font-size="2.6" fill="#666">Ангиа, бүлгээ, кодоо будна. "Багшийн оноо"-г сурагч бөглөхгүй.</text>`
+  let g=H.c?`<text x="${H.g1?16:105}" y="${(H.hy||H.letter[0].y)+1}" font-size="2.6" fill="#666">Ангиа, бүлгээ, кодоо будна. "Багшийн оноо"-г сурагч бөглөхгүй.</text>`
     :`<rect x="14" y="30" width="182" height="${H.dy*H.rows+6}" fill="none" stroke="#000" stroke-width=".35" rx="1.5"/>`;
   const all=[...H.grade.map((rw,i)=>[rw,'grade',i]),...H.letter.map(rw=>[rw,'letter',0]),...H.code.map((rw,i)=>[rw,'code',i])];
   all.forEach(([rw,key,ci])=>{
     g+=`<text x="${rw.lx}" y="${rw.y+1}" font-size="${H.c?2.6:2.7}"${H.c?' font-weight="700"':''}>${rw.lbl}</text>`;
     rw.cols.forEach(c=>{const f=of(key,ci,c.v);
       g+=`<circle cx="${c.x}" cy="${rw.y}" r="${r}" fill="${f?'#000':'#fff'}" stroke="#555" stroke-width=".25"/>`
-        +(f?'':`<text x="${c.x}" y="${rw.y+0.9}" font-size="2.5" fill="#b0b0b0" text-anchor="middle">${esc(key==='letter'?grpShow(c.v):c.v)}</text>`);});
+        +(f?'':`<text x="${c.x}" y="${rw.y+0.9}" font-size="${String(c.v).length>1?2.1:2.5}" fill="#b0b0b0" text-anchor="middle">${esc(key==='letter'?grpShow(c.v):c.v)}</text>`);});
   });
   return g;
 }
@@ -8691,7 +8807,7 @@ function sheet3SVG(page,pno,total,opts){
   L.fid.forEach(([x,y])=>g+=`<rect x="${x}" y="${y}" width="${L.fs}" height="${L.fs}" fill="#000"/>`);
   for(let k=0;k<Math.min(P3MARK.max,pno);k++)
     g+=`<rect x="${p3MarkX(k)}" y="${P3MARK.y}" width="${P3MARK.s}" height="${P3MARK.s}" fill="#000"/>`;
-  g+=denseMarkSVG()+sideMarkSVG();
+  g+=denseMarkSVG()+sideMarkSVG()+gmarkSVG();
   if(p3New()){   // шахуу толгой: 2 мөр бичвэр + 3 мөр код, 43 мм-т чиглэлийн шугам
     g+=`<rect x="${XMARK.x}" y="${XMARK.y}" width="${XMARK.s}" height="${XMARK.s}" fill="#000"/>
       <text x="22" y="15.5" font-size="4.4" font-weight="700">${page.tf.length&&!page.p3.length?'Үнэн / худал':'Үргэлжлэл'} — ${pno+1} / ${total+1} хуудас</text>
@@ -8729,7 +8845,7 @@ function allSheets(opts){
 }
 function studentSheetData(c,n){
   const p=classParts(c.name),letters=sheetLetters(),li=letters.findIndex(x=>grpNorm(x)===grpNorm(p.letter));
-  return{name:n,cls:c.name,grade:p.grade?[...p.grade]:null,letter:li>=0?[letters[li]]:null,code:[...pad2(c.codes[n])]};
+  return{name:n,cls:c.name,grade:p.grade?(sheetG()?[String(+p.grade)]:[...p.grade]):null,letter:li>=0?[letters[li]]:null,code:[...pad2(c.codes[n])]};
 }
 function renderSheetPanel(){
   if(!$('#sPreview'))return;
@@ -8798,7 +8914,7 @@ $('#printCodes').addEventListener('click',()=>{
   const c=db.classes.find(x=>x.name===rosterCls);if(!c||!c.students.length)return;
   const p=classParts(c.name),hasSid=!!(c.sids&&Object.keys(c.sids).length);
   printPages(`<div class="codes-print"><h2>${esc(c.name)} анги: сурагчдын код</h2>
-    <p>Хариултын хуудсан дээр Анги хэсэгт ${esc(p.grade)}, Бүлэг хэсэгт ${esc(grpShow(p.letter))}, Код хэсэгт өөрийн кодыг будна.</p>
+    <p>Хариултын хуудсан дээр Анги хэсэгт ${esc(p.grade?String(+p.grade):'')}, Бүлэг хэсэгт ${esc(grpShow(p.letter))}, Код хэсэгт өөрийн кодыг будна.</p>
     <table><thead><tr><th>Код</th>${hasSid?'<th>Сургуулийн код</th>':''}<th>Нэр</th></tr></thead><tbody>${c.students.map(n=>`<tr><td><b>${pad2(c.codes[n])}</b></td>${hasSid?`<td>${esc(c.sids[n]||'')}</td>`:''}<td>${esc(n)}</td></tr>`).join('')}</tbody></table></div>`,'12mm');
 });
 
@@ -9895,7 +10011,10 @@ function omrRead(im,qs,letters,opt){opt=opt||{};
     /* Мөрийн загвар: 1-р хуудас (дээд дунд хар дөрвөлжингүй) дээр XMARK байвал */
     const xref=av(XMARK.x+XMARK.s+3,XMARK.y,XMARK.x+XMARK.s+11,XMARK.y+XMARK.s),xink=av(XMARK.x+1.5,XMARK.y+1.5,XMARK.x+XMARK.s-1.5,XMARK.y+XMARK.s-1.5);
     const p0ref=av(p3MarkX(2)+P3MARK.s+2,P3MARK.y,p3MarkX(2)+P3MARK.s+10,P3MARK.y+P3MARK.s),p0ink=av(p3MarkX(0)+1.5,P3MARK.y+1.5,p3MarkX(0)+P3MARK.s-1.5,P3MARK.y+P3MARK.s-1.5);
-    SHEET_ROVR=!(p0ref-p0ink>45)&&xref-xink>45;}
+    SHEET_ROVR=!(p0ref-p0ink>45)&&xref-xink>45;
+    /* Шинэ толгой (Анги 1–12): GMARK */
+    const gref=av(GMARK.x+GMARK.s+3,GMARK.y,GMARK.x+GMARK.s+11,GMARK.y+GMARK.s),gink=av(GMARK.x+1.5,GMARK.y+1.5,GMARK.x+GMARK.s-1.5,GMARK.y+GMARK.s-1.5);
+    SHEET_GOVR=gref-gink>45;}
   try{
   const map=best.map,L=sheetLayout(qs,letters);
   const score=(cx,cy)=>{
@@ -9934,7 +10053,7 @@ function omrRead(im,qs,letters,opt){opt=opt||{};
   const readRow=rw=>rw.cols.map(c=>{const sc=score(c.x,rw.y);marks.push({x:c.x,y:rw.y,sc});return{v:c.v,sc};});
   const H3=pno?p3IdLayout():null;
   const HZ=pno?H3:L.horiz?L:null;   // хэвтээ мөрт ID (нэмэлт хуудас, шахуу загвар)
-  const g=HZ?HZ.grade.map(rw=>pick1(readRow(rw))):L.grade.map(c=>pick1(readCol(c))),
+  const g=HZ?HZ.grade.map(rw=>pick1(readRow(rw))):L.g1?[pick1(L.grade.flatMap(readCol))]:L.grade.map(c=>pick1(readCol(c))),
     lt=HZ?pick1(HZ.letter.flatMap(readRow)):pick1(L.letter.flatMap(readCol)),
     cd=HZ?HZ.code.map(rw=>pick1(readRow(rw))):L.code.map(c=>pick1(readCol(c)));
   const answers=qs.map(()=>''),amb=qs.map(()=>false);
@@ -9968,7 +10087,7 @@ function omrRead(im,qs,letters,opt){opt=opt||{};
   /* Хувилбарын дугуй: vb = 0..3 (танигдсан), -1 (тэмдэгтэй хуудас боловч будаагүй/эргэлзээтэй), null (хувилбарын баганагүй хуудас) */
   let vb=null,vbAmb=false;
   if(!pno&&hasVB&&L.vb){const r=pick1(L.horiz?readRow(L.vb[0]):readCol(L.vb[0]));vb=r.v?VNAMES.indexOf(r.v):-1;vbAmb=!!r.amb||vb<0;}
-  const res={ok:true,grade:digits(g),letter:lt.v,code:digits(cd),idAmb:g.some(x=>x.amb)||lt.amb||cd.some(x=>x.amb),answers,amb,p3:pno,p3idx,tfidx,vb,vbAmb};
+  const gd=digits(g),res={ok:true,grade:gd.length===1?'0'+gd:gd,letter:lt.v,code:digits(cd),idAmb:g.some(x=>x.amb)||lt.amb||cd.some(x=>x.amb),answers,amb,p3:pno,p3idx,tfidx,vb,vbAmb};
   if(opt.preview===false)return res;
   const S=3,cv=document.createElement('canvas');cv.width=210*S;cv.height=297*S;const cx=cv.getContext('2d'),out=cx.createImageData(cv.width,cv.height),od=out.data,src=im.data;
   for(let Y=0;Y<cv.height;Y++)for(let X=0;X<cv.width;X++){let[u,v]=map(X/S,Y/S);u=Math.round(u);v=Math.round(v);const o=4*(Y*cv.width+X);
@@ -9985,7 +10104,7 @@ function omrRead(im,qs,letters,opt){opt=opt||{};
   res.idCrop=pno?(SHEET_XOVR?crop(14,20.5,196,39):crop(14,29,196,34+5*7.2+4)):L.horiz?crop(L.idBox[0],L.idBox[1]-1,L.idBox[2],L.idBox[3]+1)
     :crop(16,48,(L.vb&&hasVB?L.vb[0].x+9:L.code[L.code.length-1].x+7),L.top+9*L.dy+8);
   res.preview=cv.toDataURL('image/jpeg',.8);return res;
-  }finally{SHEET_OVR=null;SHEET_MOVR=null;SHEET_SOVR=null;SHEET_XOVR=null;SHEET_ROVR=null;}
+  }finally{SHEET_OVR=null;SHEET_MOVR=null;SHEET_SOVR=null;SHEET_XOVR=null;SHEET_ROVR=null;SHEET_GOVR=null;}
 }
 let omrItems=[];
 function omrMatch(it){
