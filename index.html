@@ -552,6 +552,10 @@ td input,td select{min-width:70px}
 @media (prefers-color-scheme:dark){.ex-g.g9,.ex-g.g10,.ex-g.g11,.ex-g.g12{background:rgba(255,255,255,.06);border-color:var(--line)}
   .ex-g.g9{color:#F5B964}.ex-g.g10{color:#93B4F7}.ex-g.g11{color:#6EE7B7}.ex-g.g12{color:#C4A5F7}}
 .ex-t{min-width:0}
+.ex-t>.ex-qa{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;font-weight:400;white-space:normal;overflow:visible}
+.ex-qa button{font:inherit;font-size:.8rem;font-weight:700;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.ex-qa button:hover{background:var(--bg)}
+.ex-qa .ex-qa-del{color:#b3261e;border-color:#f0c4c0}
 .ex-t>span{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ex-t small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ex-cur{color:var(--leaf)}
@@ -1150,6 +1154,7 @@ body.student #studentApp{display:block}
 .ai-ty button[aria-pressed="true"]::before{content:"✓ "}
 .ai-ty button.wk[aria-pressed="true"]{background:#a98bdc;border-color:#a98bdc}
 .ai-lvw{font-size:.76rem;font-weight:700;color:#6b5000;background:#FFF8E1;border-radius:6px;padding:2px 8px;justify-self:start;grid-column:1/-1;margin:-1px 0 1px}
+.ai-lvw.ai-lvf{color:#3d2a8a;background:#EEE9FF}
 .ai-bv{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}
 .ai-vl{display:inline-block;min-width:20px;text-align:center;font-size:.72rem;font-weight:800;border-radius:6px;padding:0 5px;background:#e3f2ea;color:#0d6b4c;vertical-align:1px}.ai-vl.b{background:#ece4ff;color:#5a32a3}
 .ai-m2{font-size:.85rem;margin-top:4px;line-height:1.55}.ai-m2 .k{background:#d9f2e6;color:#0d6b4c;font-weight:700;border-radius:4px;padding:0 5px}
@@ -3532,7 +3537,7 @@ function renderExams(){
       :`<span class="ex-res" title="Ангийн дундаж гүйцэтгэл"><span class="ex-trk"><i class="${lvl(a)}" style="width:${Math.max(2,Math.min(100,a))}%"></i></span><b class="${lvl(a)}">Дундаж ${Math.round(a)}%</b></span>`;
     return`${head}<div class="ex-row${cur?' on':''}${n?'':' ex-empty'}" role="option" tabindex="0" aria-selected="${cur}" data-id="${e.id}">
       <span class="ex-g${g?' g'+Math.min(12,Math.max(9,g)):''}">${g?g+'-р анги':'—'}</span>
-      <span class="ex-t"><span>${esc(examName(e))}</span><small>${sub}</small></span>
+      <span class="ex-t"><span>${esc(examName(e))}</span><small>${sub}</small>${!g&&exGrade==='0'?`<span class="ex-qa"><button type="button" data-qa="edit" data-id="${e.id}">✏️ Нэр, анги өгөх</button><button type="button" data-qa="del" data-id="${e.id}" class="ex-qa-del">🗑 Устгах</button></span>`:''}</span>
       ${res}
       <span class="ex-d">${esc(e.exam.date?e.exam.date.slice(5):'—')}</span>
       <span class="ex-act"><button type="button" class="ex-more" data-more="${e.id}" title="Засах, устгах" aria-label="${esc(examName(e))} — цэс" aria-haspopup="menu">⋯</button></span></div>`;}).join('')
@@ -5404,6 +5409,8 @@ $('#edate').addEventListener('change',()=>setTimeout(renderSheetPanel));
 $('#edate').addEventListener('change',e=>{state.exam.date=e.target.value;save();});
 $('#exList').addEventListener('click',e=>{
   const mo=e.target.closest('.ex-more');if(mo){e.stopPropagation();exMenu(mo);return;}
+  const qa=e.target.closest('[data-qa]');if(qa){e.stopPropagation();const x=db.exams.find(k=>k.id===qa.dataset.id);if(!x)return;
+    if(qa.dataset.qa==='edit')okDlg(x,'edit',true);else deleteExam(x.id);return;}
   const b=e.target.closest('.ex-row');if(!b||b.dataset.id===state.id)return;openExam(b.dataset.id);});
 /* Мөрийн «⋯» цэс: засах, анализ, устгах (жагсаалт гүйдэг тул цэс хуудсанд тогтмол байрлалтай гарна) */
 function exMenuClose(){const m=document.getElementById('exMenu');if(m)m.remove();document.querySelectorAll('.ex-more[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));}
@@ -6505,7 +6512,10 @@ async function aiCall(body){
 const aiTopics=()=>[...new Set(state.exam.questions.map(q=>String(q.topic||'').trim()).filter(Boolean))].slice(0,30);
 const aiPlanSum=()=>AI.plan.reduce((a,b)=>a+(+b||0),0);
 /* Асуулттай түвшин бүрт ядаж нэг хэлбэр (🖼-ээс гадна) сонгосон уу */
-const aiTyOk=()=>AI.plan.every((n,k)=>!(+n)||(AI.ty[k]||[]).some(x=>x!=='pic'));
+/* Хэлбэр сонгоогүй түвшин: AI тухайн түвшинд тохирох (сул биш) хэлбэрүүдээс өөрөө сонгоно */
+const aiTyFree=k=>!(AI.ty[k]||[]).some(x=>x!=='pic');
+const aiTyFor=k=>{const a=AI.ty[k]||[];if(!aiTyFree(k))return a.slice();const w=AI_TY_WEAK[BLOOM[k].id]||[],all=AI_TY.map(t=>t[0]).filter(x=>x!=='pic'&&!w.includes(x));return(all.length?all:['I','IV']).concat(a.includes('pic')?['pic']:[]);};
+const aiTyOk=()=>true;
 const aiP2Room=()=>{const qs=state.exam.questions;return qs.some(q=>isP2(q)&&!isP2M(q))?0:Math.max(0,4-qs.filter(isP2).length);};
 /* Ахиулах / Б / рубрик жагсаалтад орох асуулт. II хэсгийн хүснэгт даалгавар зөвхөн Б хувилбарт. */
 const aiPickable=q=>!!q&&!!String(q.text||'').trim()&&(AI.tab==='rub'?isP3(q):isP2(q)?AI.sub==='var'&&isP2M(q):true);
@@ -6610,7 +6620,7 @@ async function aiGo(){
   if(AI.busy)return;AI.err='';const tab=AI.tab,mode=tab==='gen'?'gen':tab==='rub'?'rub':AI.sub;
   const body={mode,lang:AI.lang,optN:optN(),req:AI.req.trim(),topics:aiTopics()};
   if(mode==='gen'){
-    const tot=aiPlanSum(),types=AI.ty.map((a,k)=>+AI.plan[k]?a.slice():[]);
+    const tot=aiPlanSum(),types=AI.ty.map((a,k)=>+AI.plan[k]?aiTyFor(k):[]);
     const parts=[...new Set(types.flat().filter(x=>x!=='pic').map(x=>['order','match','fill'].includes(x)?'II':x))];
     if(!AI.text)return aiRender('','Эхлээд Word файлаа сонгоно уу.');
     if(!aiTyOk())return aiRender('','Асуулттай түвшин бүрт ядаж нэг хэлбэр (Тест, Ү/Х…) сонгоно уу.');
@@ -6779,7 +6789,7 @@ function aiGenHtml(){
       const wk=sel.filter(x=>weak.includes(x)).map(x=>AI_TY.find(t=>t[0]===x)[1]);
       return`<div class="ai-lvr" style="${bloomStyle(b.id)}"><b>${b.id}. ${esc(b.name)}</b><input type="number" min="0" max="10" data-bl="${k}" value="${n}" aria-label="${esc(b.name)} — асуултын тоо">`
         +`<div class="ai-ty" role="group" aria-label="${esc(b.name)} — асуултын хэлбэр">${tys.map(([id,t])=>`<button type="button" data-ty="${k}:${id}" ${P(sel.includes(id))}${weak.includes(id)?` class="wk" title="Энэ хэлбэрээр ${esc(b.name)} түвшинг бүрэн хэмжихэд хэцүү"`:''}>${esc(t)}</button>`).join('')}</div>`
-        +(n&&!sel.some(x=>x!=='pic')?`<div class="ai-lvw">⚠ Ядаж нэг хэлбэр сонгоно уу</div>`:n&&wk.length?`<div class="ai-lvw">⚠ ${esc(wk.join(', '))} хэлбэрээр «${esc(b.name)}» түвшин бүрэн хэмжигдэхгүй байж болно</div>`:'')+`</div>`;}).join('')+`</div>`;
+        +(n&&!sel.some(x=>x!=='pic')?`<div class="ai-lvw ai-lvf">✨ Хэлбэр сонгоогүй — AI тохирохыг өөрөө сонгоно</div>`:n&&wk.length?`<div class="ai-lvw">⚠ ${esc(wk.join(', '))} хэлбэрээр «${esc(b.name)}» түвшин бүрэн хэмжигдэхгүй байж болно</div>`:'')+`</div>`;}).join('')+`</div>`;
   if(AI.ty.some((a,k)=>+AI.plan[k]&&a.some(x=>['order','match','fill'].includes(x))))
     h+=`<p class="ai-small" style="text-align:left;margin:-4px 0 10px">Дараалал, харгалзуулах, нөхөх нь II хэсэгт (мөр бүрт нэг цифр будна) орно — нэг шалгалтад 4 хүртэл${aiP2Room()<4&&!exIsBlank(state)?` (энэ шалгалтад дахиад ${aiP2Room()})`:''}.</p>`;
   h+=`<span class="ai-lbl">Зураг (Word-ынх + та нэмж болно: Ctrl+V, чирэх, файл)</span><div class="ai-imgs">`
