@@ -2293,7 +2293,7 @@ body.student #studentApp{display:block}
     </div>
     <h3>Хуудас, хариулт, анализ</h3>
     <ul class="hp-list">
-      <li><b>Хэвлэх:</b> "Хариултын хуудас" табын "Хувилбар" цэснээс А, Б-г тус тусад нь хэвлэнэ. Хуудсан дээр "А хувилбар" гэж бичигдэнэ.</li>
+      <li><b>Хэвлэх:</b> "Хариултын хуудас" табын "Хувилбар" цэснээс А, Б-г тус тусад нь хэвлэнэ. Хуудсан дээр "А хувилбар" гэж бичигдэнэ. "Сурагч бүрд нэр, кодыг нь будсан" хэвлэхэд "🔀 Сурагчдад ээлжлэн" сонговол код 01 → А, 02 → Б гэж хуваарилна (цахим шалгалттай адил).</li>
       <li><b>Гараар оруулах:</b> сурагчийн хуудасны хувилбарыг сонгоод бөглөнө.</li>
       <li><b>Уншуулах:</b> "Одоо уншиж буй хуудсуудын хувилбар"-ыг сонгоно. Нэг хувилбарын хуудсуудыг дараалан уншуулаад дараа нь цэсээ сольж нөгөөг уншуулна.</li>
       <li><b>Анализ:</b> сурагч бүрийг өөрийнх нь хувилбарын зөв хариултаар бодно. "Хувилбар" шүүлтүүрээр зөвхөн А эсвэл зөвхөн Б-г харж, дүнгийн хүснэгтэд хувилбар багана гарна.</li>
@@ -8996,7 +8996,8 @@ function renderSheetPanel(){
   $('#sNupWrap').hidden=mode!=='blank';$('#sNup').value=String([1,2,4].includes(+S.nup)?+S.nup:1);
   const nv=vCount();$('#sVarWrap').hidden=nv<2;
   if(nv>1){const cur=sVarVal();
-    $('#sVar').innerHTML=`<option value="-1"${cur<0?' selected':''}>✏️ Сурагч хувилбараа өөрөө будна</option>`
+    $('#sVar').innerHTML=`<option value="-1"${cur===-1?' selected':''}>✏️ Сурагч хувилбараа өөрөө будна</option>`
+      +(mode==='class'?`<option value="-2"${cur===-2?' selected':''}>🔀 Сурагчдад ээлжлэн, кодоор: 01 → ${esc(grpShow(VNAMES[0]))}, 02 → ${esc(grpShow(VNAMES[1]))}${nv>2?', 03 → '+esc(grpShow(VNAMES[2])):''}… (дугуй нь будсан)</option>`:'')
       +Array.from({length:nv},(_,v)=>`<option value="${v}"${v===cur?' selected':''}>${esc(grpShow(VNAMES[v]))} хувилбарын хуудас (дугуй нь будсан)</option>`).join('');}
   const sel=$('#sCls'),cur=sel.value||examCls();
   sel.innerHTML=db.classes.map(c=>`<option value="${esc(c.name)}"${c.name===cur?' selected':''}>👥 ${esc(c.name)}</option>`).join('');
@@ -9009,7 +9010,10 @@ function renderSheetPanel(){
     if(!p.grade||!sheetLetters().some(x=>grpNorm(x)===grpNorm(p.letter))){m.style.color='var(--stain)';
       m.textContent='"'+c.name+'" ангийн нэрээс анги эсвэл бүлгийн үсгийг таньсангүй. Ангийн нэрийг "11С" гэх мэтээр бичиж, бүлгийн үсгүүдэд "'+p.letter+'" байгаа эсэхийг шалгана уу.';}
   }
-  const sheets=allSheets({student:st,v:sVarVal()});
+  const sheets=allSheets({student:st,v:st?sVarFor(c,c.students[0]):Math.max(-1,sVarVal())});
+  /* Ээлжлэн хуваарилахад хувилбар бүрт хэдэн сурагч ногдсоныг харуулна */
+  if(sVarVal()===-2&&c&&c.students.length&&!m.textContent){const cnt=Array(vCount()).fill(0);c.students.forEach(n=>cnt[sVarFor(c,n)]++);
+    m.textContent='🔀 '+cnt.map((x,v)=>grpShow(VNAMES[v])+' хувилбар — '+x+' сурагч').join(', ')+'. Хуудас бүрт сурагчийн нэр, хувилбар бичигдэнэ — асуултын цаасыг хувилбарт нь тааруулж өгнө. Доорх нь эхний сурагчийн хуудас.';}
   $('#sPreview').innerHTML=sheets.join('<div style="height:8px;background:var(--bg)"></div>');
   /* Шинэ шахуу хуудсанд I хэсгийн бүх асуулт багтаагүй бол (хуудасны доор улаанаар бичсэн) энд ч анхааруулна */
   const ovr=/I хэсгийн (\d+) асуулт хуудсанд багтсангүй/.exec(sheets[0]||'');
@@ -9030,7 +9034,11 @@ $('#sLetters').addEventListener('change',e=>{
 $('#sMode').addEventListener('change',renderSheetPanel);
 $('#sVar').addEventListener('change',renderSheetPanel);
 /* Хэвлэх хувилбар: -1 = сурагч өөрөө будна (анхдагч), 0..3 = тэр хувилбарын хуудас */
-function sVarVal(){const s=$('#sVar');if(!s||vCount()<2)return -1;const v=s.value===''?-1:+s.value;return isFinite(v)&&v<vCount()?v:-1;}
+function sVarVal(){const s=$('#sVar');if(!s||vCount()<2)return -1;const v=s.value===''?-1:+s.value;
+  if(v===-2)return $('#sMode').value==='class'?-2:-1;   // -2 = сурагчдад кодоор ээлжлэн
+  return isFinite(v)&&v<vCount()?v:-1;}
+/* Тухайн сурагчийн хуудасны хувилбар: «ээлжлэн» бол цахим шалгалттай адил кодоор (01 → А, 02 → Б …) */
+function sVarFor(c,n){const v=sVarVal();if(v!==-2)return v;const k=+(c&&c.codes&&c.codes[n]);return k>0?(k-1)%vCount():0;}
 $('#sCls').addEventListener('change',e=>{if(e.target.value){state.exam.cls=entryCls=e.target.value;save();}renderSheetPanel();});
 function printPages(html,margin,land){
   const pa=$('#printArea');pa.innerHTML=html;document.body.classList.add('printing');
@@ -9049,7 +9057,7 @@ $('#sPrint').addEventListener('click',()=>{
     printPages(wrap({print:true,v}));return;}
   const c=db.classes.find(x=>x.name===$('#sCls').value);
   if(!c||!c.students.length){$('#sMsg').style.color='var(--stain)';$('#sMsg').textContent='Анги сонгож, нэрсээ оруулна уу.';return;}
-  printPages(c.students.map(n=>wrap({print:true,v,student:studentSheetData(c,n)})).join(''));
+  printPages(c.students.map(n=>wrap({print:true,v:sVarFor(c,n),student:studentSheetData(c,n)})).join(''));
 });
 $('#printCodes').addEventListener('click',()=>{
   const c=db.classes.find(x=>x.name===rosterCls);if(!c||!c.students.length)return;
