@@ -368,6 +368,14 @@ td input,td select{min-width:70px}
 .omr-ans label{display:flex;flex-direction:column;align-items:center;font-size:.75rem;color:var(--muted);margin:0}
 .omr-ans select,.omr-ans input{width:56px;padding:4px;text-align:center}
 .omr-ans .amb select,.omr-ans .amb input{border-color:var(--iodine);background:var(--iodine-soft);border-width:2px}
+.omr-ans .mk{color:var(--stain);font-weight:700}
+.omr-ans .mk select,.omr-ans .mk input{border-color:var(--stain);background:var(--stain-soft);border-width:2px}
+.omr-crop.mk{background:var(--stain-soft)}
+/* Будалтын алдаа: хоёр будсан / тодгүй — буруу гэж тооцсон (давхар улаан хүрээ) */
+.well.mk{border:2px solid var(--stain);color:var(--stain);box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px var(--stain);position:relative}
+.well.mk::after{content:'';position:absolute;left:3px;right:3px;top:50%;border-top:1.5px solid var(--stain);transform:rotate(-45deg)}
+td.mx-mk{position:relative}
+td.mx-mk::after{content:'⊗';position:absolute;top:0;right:2px;font-size:.62rem;color:var(--stain);line-height:1}
 .omr-st{font-size:.9rem;margin:4px 0}
 .ls{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column;color:#fff}
 .ls video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -1929,6 +1937,7 @@ body.student #studentApp{display:block}
       </div>
     </div>
     <label style="display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink)"><input type="checkbox" id="omrAuto" style="width:auto" checked> Итгэлтэй уншсан хуудсыг шууд хадгалах (сурагч танигдсан, эргэлзээтэй хариултгүй)</label>
+    <label style="display:flex;align-items:flex-start;gap:8px;margin-top:6px;color:var(--ink)"><input type="checkbox" id="omrAmbW" style="width:auto;margin-top:3px" checked> <span>Хоёр дугуй будсан эсвэл тодгүй будсан хариултыг <b>буруу гэж тооцоод</b> хадгалах — анализ дээр <b style="color:var(--stain)">⊗</b> тэмдэгтэй гарна. <small style="color:var(--muted)">Унтраавал ийм хуудсыг шалгах жагсаалтад гаргаж, багш гараар сонгоно. Сурагчийн код тодгүй бол үргэлж шалгуулна.</small></span></label>
     <label style="display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--ink)"><input type="checkbox" id="autoEntry" style="width:auto"> 💻 Утсаар уншуулахад <b>энэ төхөөрөмж</b> дээр «Хариултын бүртгэл»-ийг автоматаар нээж, уншиж буй анги, сурагчийг харуулах</label>
     <p class="hint" style="margin:2px 0 0 26px;font-size:.82rem">Компьютер дээр асаалттай, утсан дээр унтраалттай байхад тохиромжтой. Хоёр төхөөрөмж нэг данстай нэвтэрсэн байх ёстой.</p>
     <div class="msg" id="omrMsg" role="status"></div>
@@ -3307,6 +3316,8 @@ const qOk=(q,a)=>!!a&&(isP3(q)?parseInt(a,10)===p3Steps(q).length-1
    s.fix[i] — засварласан хариулт (цахим шалгалтын сурагчид: серверээс дахин ирэх хариулт үүнийг дарахгүй);
    s.ovr[i] — 1 = зөв гэж тооцох (бүтэн оноо), 0 = буруу гэж тооцох. Дүн, анализ, тайлан бүгд эдгээрээр бодогдоно. */
 const sAns=(s,i)=>s.fix&&s.fix[i]!=null?s.fix[i]:(s.answers||[])[i];
+/* s.mk[i] — хариултын хуудасны будалтын алдаа (уншигч буруу гэж тооцсон): 'd' хоёр будсан, 'f' бүдэг/тодгүй */
+const MK_TXT={d:'хоёр дугуй будсан',f:'бүдэг, тодгүй будсан'};
 const qFull=q=>isP3(q)?p3Max(q):+q.points||0;
 function sEarn(s,i,q){q=q||state.exam.questions[i];const o=s.ovr&&s.ovr[i];
   if(o===1)return qFull(q);if(o===0)return 0;return qEarn(qv(q,s.v),sAns(s,i));}
@@ -3338,7 +3349,7 @@ function resizeParts(n1,n2,n3,n4,ns){
   state.exam.questions=nq;
   /* Хариулт, оноо засвар, рубрик, бичсэн текст зэргийг асуулттай нь хамт шилжүүлнэ */
   state.students.forEach(s=>{const a=s.answers||[];s.answers=from.map(o=>o>=0&&a[o]!=null?a[o]:'');
-    ['fix','ovr','rb','ot','ag','aiw'].forEach(k=>{if(!s[k])return;const m={};from.forEach((o,j)=>{if(o>=0&&s[k][o]!=null)m[j]=s[k][o];});s[k]=m;});});
+    ['fix','ovr','rb','ot','ag','aiw','mk'].forEach(k=>{if(!s[k])return;const m={};from.forEach((o,j)=>{if(o>=0&&s[k][o]!=null)m[j]=s[k][o];});s[k]=m;});});
 }
 function blank(n){return{id:uid(),exam:{title:'',date:today(),p2N:10,questions:Array.from({length:n},newQ)},students:[]};}
 function load(){
@@ -5339,7 +5350,7 @@ $('#qtable').addEventListener('click',e=>{
     if(part===4){nq.tfmode=q.tfmode||'scale';nq.points=q.points||1.5;}
     nq.topic=q.topic||'';
     state.exam.questions.splice(i+1,0,nq);
-    state.students.forEach(s=>s.answers.splice(i+1,0,''));
+    state.students.forEach(s=>{s.answers.splice(i+1,0,'');mkShift(s,i+1,1);});
     shiftVariants(i+1,1);
     draft=[];draftRb={};save();renderSetup();
     m.style.color='';m.textContent=(i+2)+'-р байранд шинэ '+(part===3?'задгай даалгавар':'асуулт')+' нэмэгдлээ. Дараагийнх нь нэгээр ухарлаа.';
@@ -5361,7 +5372,7 @@ $('#qtable').addEventListener('click',e=>{
   if(!confirm(warn))return;
   snap((i+1)+'-р асуултыг хасах');
   state.exam.questions.splice(i,1);
-  state.students.forEach(s=>s.answers.splice(i,1));
+  state.students.forEach(s=>{s.answers.splice(i,1);mkShift(s,i,-1);});
   shiftVariants(i,-1);
   draft=[];draftRb={};save();refreshAll();
   const m=$('#qbulkMsg');m.style.color='';
@@ -6261,11 +6272,17 @@ function bulkImport(SRC,X){X=X||{};
     put(A1,b1);put(A2,b2);
     A4.forEach((qi,k)=>{const s=b4[k],Q=QS[qi];if(!s)return;Q.alt=Array.isArray(Q.alt)?Q.alt:[];
       Q.alt[tv]={text:s.text||'',opts:[],stmts:(s.stmts||[]).slice(),key:isP4(s)?tfNorm(s.key):''};if(s.img)Q.alt[tv].img=s.img;});
+    /* IV хэсэг (задгай): Б хувилбарын даалгаврын текст, хариултын санаа (рубрик нь А-гийнх — бүх хувилбарт нэг) */
+    const A3=QS.map((q,i)=>i).filter(i=>isP3(QS[i])),b3=qs.filter(isP3);
+    A3.forEach((qi,k)=>{const s=b3[k],Q=QS[qi];if(!s||!String(s.text||'').trim())return;Q.alt=Array.isArray(Q.alt)?Q.alt:[];
+      const ky=String(s.key||'').trim()||(Array.isArray(s.rub)?s.rub.map(r=>r.n+' '+r.m).join(' · '):'');
+      Q.alt[tv]=Object.assign({},Q.alt[tv]||{},{text:s.text||'',opts:[],stmts:[],key:ky.slice(0,600)});if(s.img)Q.alt[tv].img=s.img;});
+    const n3=Math.min(A3.length,b3.filter(s=>String(s.text||'').trim()).length);
     draft=[];draftRb={};save();refreshAll();$('#qbulk').value='';
     undoBar(nm+' хувилбарын асуултууд орлоо.');
     const diff=b1.length!==A1.length||b2.length!==A2.length||b4.length!==A4.length;
     m.style.color=diff?'var(--iodine)':'';
-    m.textContent=nm+' хувилбарт I хэсгийн '+Math.min(A1.length,b1.length)+' асуулт'+(A2.length?', II хэсгийн '+Math.min(A2.length,b2.length)+' асуулт':'')+(A4.length?', үнэн/худлын '+Math.min(A4.length,b4.length)+' асуулт':'')+' орлоо.'
+    m.textContent=nm+' хувилбарт I хэсгийн '+Math.min(A1.length,b1.length)+' асуулт'+(A2.length?', II хэсгийн '+Math.min(A2.length,b2.length)+' асуулт':'')+(A4.length?', үнэн/худлын '+Math.min(A4.length,b4.length)+' асуулт':'')+(n3?', задгай '+n3+' даалгавар':'')+' орлоо.'
       +(diff?' Анхаар: '+VNAMES[0]+' хувилбар I хэсэгт '+A1.length+(A2.length?', II хэсэгт '+A2.length:'')+' асуулттай, харин буулгасан нь '
         +b1.length+(b2.length||A2.length?' ба '+b2.length:'')+' асуулттай байна. Дугаараар нь тааруулсан тул доорх жагсаалтаас шалгана уу.'
         :' Зөв хариултыг доорх жагсаалтаас шалгана уу.');
@@ -6449,7 +6466,7 @@ async function impFiles(list){
           el.onload=()=>{URL.revokeObjectURL(u);res(el);};el.onerror=()=>{URL.revokeObjectURL(u);res(null);};el.src=u;}):null));
         const secs=impSplitVariants(D.text);
         if(!secs.length||!String(D.text||'').trim()){skipped.push(f.name);continue;}   // текстгүй (хоосон эсвэл зөвхөн зурагтай) файл
-        if(secs.length>1)secs.forEach(s=>parts.push({v:s.v,text:s.text,D,name:f.name}));
+        if(secs.length>1)secs.forEach(s=>parts.push({v:s.v,text:s.text,D,name:f.name,fx:s.fx}));
         else parts.push({v:secs[0].v!=null?secs[0].v:impVarFromName(f.name),text:D.text,D,name:f.name});}
       if(!parts.length)return say('"'+skipped.join('", "')+'" файлаас текст олдсонгүй. Файл хоосон, эсвэл асуултууд нь зураг хэлбэрээр (скан) байж магадгүй — ийм бол «PDF файл»-аар оруулна уу.',true);
       /* Хувилбар тодорхойгүй ганц файл → дээрх «Аль хувилбар» сонголт (эсвэл А) */
@@ -6464,7 +6481,9 @@ async function impFiles(list){
           if(!keyOnly&&rep)await docxFinish(rep,p.D,parts.length===1?pdf:null,mm,p.name+(parts.length>1||p.v>0?' · '+VNAMES[p.v]+' хувилбар':''));
           msgs.push((parts.length>1?VNAMES[p.v]+': ':'')+mm.textContent);
           if(k+1<parts.length)run(k+1);
-          else if(parts.length>1){mm.style.color='';mm.textContent='✓ '+parts.length+' хувилбар ('+parts.map(x=>VNAMES[x.v]).join(', ')+') орлоо. Хариултын хуудсыг одоо хэвлэвэл «Хувилбар» мөр гарч, камер хувилбарыг өөрөө ялгана. '+msgs.join(' · ');}}});};
+          else if(parts.length>1){mm.style.color='';mm.textContent='✓ '+parts.length+' хувилбар ('+parts.map(x=>VNAMES[x.v]).join(', ')+') орлоо. Хариултын хуудсыг одоо хэвлэвэл «Хувилбар» мөр гарч, камер хувилбарыг өөрөө ялгана. '
+            +parts.filter(x=>x.fx!=null).map(x=>'⚠ Файлын '+(x.v+1)+' дахь шалгалтын толгойд «хувилбар '+VNAMES[x.fx]+'» гэж бичигдсэн байсан тул '+VNAMES[x.v]+' хувилбар гэж авлаа — Word дээрээ засаарай. ').join('')
+            +msgs.join(' · ');}}});};
       const msgs=[];run(0);
       return;}
     if(xlsx){say('📊 "'+xlsx.name+'" файлыг уншиж байна…');
@@ -6487,12 +6506,23 @@ const VINL=/(?:^|[\s(·—–\-|:,])(?:хувилбар\s*[-–:№]?\s*([АБВ
 function impSplitVariants(text){
   const L=String(text||'').split('\n'),out=[];let cur={v:null,lines:[]};
   const hasQ=a=>a.some(x=>/^\s*\d{1,3}\s*[.)]/.test(x));
-  L.forEach(l=>{let m=l.match(VHEAD),inl=false;
+  /* «Хариулт» гарчиг; дараагийн хоосон биш мөр; асуултын дугаар 1-ээс дахин эхлэх эсэх */
+  const KEYH=/^\s*(?:зөв\s+)?(?:хариулт|түлхүүр|answers?(?:\s*key)?|mark\s*scheme)\s*[:.]?\s*$/i;
+  const nextL=i=>{for(let j=i+1;j<L.length;j++)if(L[j].trim())return L[j];return '';};
+  const restart=i=>{for(let j=i+1;j<Math.min(L.length,i+40);j++){const q=L[j].match(/^\s*(\d{1,3})\s*[.)]/);if(q)return +q[1]===1;}return false;};
+  L.forEach((l,i)=>{let m=l.match(VHEAD),inl=false,fx=null;
+    /* «А хувилбар» мөр «Хариулт»-ын яг өмнө, одоогийн хувилбартай ижил → энэ хувилбарын хариултын шошго, шинэ хэсэг биш */
+    if(m&&cur.v!=null&&hasQ(cur.lines)&&VLET[(m[1]||m[2]||m[3]).toUpperCase()]===cur.v&&KEYH.test(nextL(i)))return;
     /* мөр доторх хувилбарын нэр: асуулт, сонголт, хариултын гарчиг биш, богино толгойн мөр */
     if(!m&&l.trim().length<=90&&!/^\s*(?:\d{1,3}\s*[.)]|[A-JА-Г]\s*[.)])/.test(l)&&!/хариу|түлхүүр|answer|сонго|аль\s+нь/i.test(l)){
       const x=l.match(VINL);if(x){const ch=(x[1]||x[2]).toUpperCase();
         /* шинэ хувилбар эхэлж байгаа үед л (өмнөх хэсэгт асуулт байгаа, эсвэл одоо хүртэл хувилбаргүй) */
-        if(VLET[ch]!=null&&VLET[ch]!==cur.v&&(cur.v==null||hasQ(cur.lines))){m=[null,ch];inl=true;}}}
+        if(VLET[ch]!=null&&VLET[ch]!==cur.v&&(cur.v==null||hasQ(cur.lines))){m=[null,ch];inl=true;}
+        /* Толгой нь ижил үсэгтэй («хувилбар А» хоёр удаа) боловч өмнөх хувилбар асуулт + хариулттайгаа дуусч,
+           асуулт 1-ээс дахин эхэлж байна → дараагийн хувилбар (толгойн үсгийг буруу бичсэн) */
+        else if(VLET[ch]!=null&&VLET[ch]===cur.v&&hasQ(cur.lines)&&cur.lines.some(x=>KEYH.test(x))&&restart(i)){
+          const nv=Math.max(cur.v,...out.map(s=>s.v==null?-1:s.v))+1;
+          if(nv<=3){m=[null,'АБВГ'[nv]];inl=true;fx=VLET[ch];}}}}
     if(m){const ch=(m[1]||m[2]||m[3]).toUpperCase();
       let carry=[];
       if(cur.v!=null||hasQ(cur.lines)){
@@ -6502,10 +6532,11 @@ function impSplitVariants(text){
             carry.unshift(cur.lines.pop());n++;}}
         out.push(cur);}
       cur={v:VLET[ch]!=null?VLET[ch]:null,lines:cur.v==null&&!out.length?cur.lines.slice():carry};
+      if(fx!=null)cur.fx=fx;
       if(inl)cur.lines.push(l);return;}
     cur.lines.push(l);});
   out.push(cur);
-  return out.filter(s=>s.lines.some(x=>x.trim())).map(s=>({v:s.v,text:s.lines.join('\n')}));
+  return out.filter(s=>s.lines.some(x=>x.trim())).map(s=>Object.assign({v:s.v,text:s.lines.join('\n')},s.fx!=null?{fx:s.fx}:{}));
 }
 function impVarFromName(n){const m=String(n||'').replace(/\.[^.]+$/,'').match(/(?:^|[_\-\s.(])([АБВГABCD])(?:\s*хувилбар)?(?=$|[_\-\s.)])/i);
   return m&&VLET[m[1].toUpperCase()]!=null?VLET[m[1].toUpperCase()]:null;}
@@ -6514,9 +6545,16 @@ function docxAttach(qs,D,src){
   /* Олон хувилбартай файлд зөвхөн энэ хэсгийн (src) зургийг авна */
   const own=(t,k)=>src==null||String(src).includes("⟦"+t+"#"+k+"⟧");
   const at={},dr={},MK=/⟦(зураг|диаграм)#(\d+)⟧/g;
+  /* Шалгалтын толгой (БАТЛАВ, Нэр:, Анги:, хугацаа …) дахь лого, тамга — 1-р асуултынх биш */
+  const hdr=new Set();
+  {const S=String(src!=null?src:''),j=S.search(/^\s*1\s*[.)]\s*\S/m);
+    /* зөвхөн толгойн сүүлчийн мөр (Нэр:, Анги:, хугацаа …)-өөс өмнөх зураг; түүний дараах нь 1-р асуултын зураг байж болно */
+    if(j>0){const pre=S.slice(0,j);let e=-1;
+      for(const h of pre.matchAll(/^.*(?:батлав|нэр\s*:|анги\s*:|хугацаа|name\s*:|class\s*:|time\s*:|duration).*$/gim))e=h.index+h[0].length;
+      if(e>0)for(const mm of pre.slice(0,e).matchAll(MK))if(mm[1]==='зураг')hdr.add(+mm[2]);}}
   const strip=s=>String(s||'').replace(DOCX_MK,'\n').replace(/\n{2,}/g,'\n').replace(/^\n|\n$/g,'').trim();
   qs.forEach((q,i)=>{const all=[q.text,...(q.opts||[]),...(q.stmts||[])].join('\n');
-    for(const mm of all.matchAll(MK))(mm[1]==='зураг'?at:dr)[+mm[2]]??=i;
+    for(const mm of all.matchAll(MK)){if(mm[1]==='зураг'&&hdr.has(+mm[2]))continue;(mm[1]==='зураг'?at:dr)[+mm[2]]??=i;}
     q.text=strip(q.text);if(q.opts)q.opts=q.opts.map(o=>strip(o).replace(/\n/g,' '));if(q.stmts)q.stmts=q.stmts.map(o=>strip(o).replace(/\n/g,' '));});
   /* "Figure 2"-ыг дурдсан асуулт байвал зураг тэнд (тайлбар нь асуултын өмнө байх тохиолдол) */
   const figQ=f=>qs.findIndex(q=>new RegExp('(?:figure|fig\\.?|зураг|диаграм|схем|график|graph|chart|picture)\\s*'+f+'(?!\\d)','i').test(q.text));
@@ -6530,7 +6568,7 @@ function docxAttach(qs,D,src){
     const cv=document.createElement('canvas');cv.width=w;cv.height=hs.reduce((a,h)=>a+h,0)+gap*(els.length-1);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
     let y=0;els.forEach((e,k)=>{const ww=Math.round(e.naturalWidth*Math.min(1,w/e.naturalWidth));x.drawImage(e,(w-ww)/2,y,ww,hs[k]);y+=hs[k]+gap;});
     const d=piEncode(cv,860,IMG_MAX_KB);cv.width=cv.height=0;if(d){qs[i].img=d;put++;}}catch(e){}});
-  return{qs,at,dr,put};
+  return{qs,at,dr,put,hdr};
 }
 /* Шалгалтын нэр хоосон бол файлын нэрээр ("Enzymes_Test.docx" → "Enzymes Test") */
 function impTitle(fname){if(String(state.exam.title||'').trim())return;
@@ -6538,7 +6576,8 @@ function impTitle(fname){if(String(state.exam.title||'').trim())return;
   if(t){state.exam.title=t;save();if($('#title'))$('#title').value=t;}}
 async function docxFinish(rep,D,pdf,m,fname){
   const {qs,at,dr,put}=rep;impTitle(fname);
-  const lost=D.imgs.map((im,k)=>at[k]==null&&(rep.src==null||rep.src.includes("⟦зураг#"+k+"⟧"))?k+1:0).filter(Boolean),nImg=D.imgs.filter((im,k)=>rep.src==null||rep.src.includes("⟦зураг#"+k+"⟧")).length;
+  const hd=rep.hdr||new Set(),mine=k=>!hd.has(k)&&(rep.src==null||rep.src.includes("⟦зураг#"+k+"⟧"));
+  const lost=D.imgs.map((im,k)=>at[k]==null&&mine(k)?k+1:0).filter(Boolean),nImg=D.imgs.filter((im,k)=>mine(k)).length;
   /* qs нь шалгалтад орсон асуултын объектууд — PDF-ээс тайрсан зураг шууд орно */
   const drwQ=[...new Set(Object.values(dr))].map(i=>({i,q:qs[i]}));
   let fromPdf=0;
@@ -7927,11 +7966,12 @@ function renderFix(){
     <div class="scroll" style="max-height:calc(100vh - 300px);overflow:auto"><table><thead><tr><th>№</th><th>Агуулга</th><th>Сурагчийн хариулт</th><th>Зөв</th><th class="num">Оноо</th><th>Багшийн шийдвэр</th></tr></thead><tbody>
     ${qs.map((q,i)=>{const v=qv(q,s.v),o=s.ovr&&s.ovr[i],fx=s.fix&&s.fix[i]!=null,e=sEarn(s,i,q),full=qFull(q),ok=sOk(s,i,q);
       const key=isP3(q)?'—':isP4(q)?tfNorm(v.key):(v.key||'?');
+      const mkw=s.mk&&s.mk[i]?' <span class="b" title="Хариултын хуудсан дээр '+MK_TXT[s.mk[i]]+' тул буруу гэж тооцсон">⊗ '+MK_TXT[s.mk[i]]+'</span>':'';
       const st=o===1?'<span class="g">✓ Багш зөв гэсэн</span>':o===0?'<span class="b">✗ Багш буруу гэсэн</span>':ok?'<span class="g">✓</span>':e>0?'<span class="m">◐ хэсэгчлэн</span>':'<span class="b">✗</span>';
       const orig=(s.answers||[])[i]||'';
       return`<tr class="${o!=null||fx?'fx-on':''}"><td><b>${esc(qN(i))}</b></td><td><small>${esc(topicOf(i))}</small></td>
         <td>${ansCell(q,i)}${fx?`<br><small style="color:var(--muted)">уншсан: ${esc(lab(q,orig))}</small>`:''}</td>
-        <td><b>${esc(key)}</b></td><td class="num">${r1(e)} / ${r1(full)} ${st}</td>
+        <td><b>${esc(key)}</b></td><td class="num">${r1(e)} / ${r1(full)} ${st}${mkw}</td>
         <td>${o!=null?`<button type="button" class="btn ghost fx-btn" data-fo="${i}" data-v="">Буцаах</button>`
           :ok?`<button type="button" class="btn ghost fx-btn" data-fo="${i}" data-v="0">Буруу болгох</button>`
           :`<button type="button" class="btn fx-btn" data-fo="${i}" data-v="1">Зөв болгох</button>`}${fx?` <button type="button" class="btn ghost fx-btn" data-ff="${i}" title="Уншсан хариулт руу буцаах">↺</button>`:''}</td></tr>`;}).join('')}
@@ -7952,6 +7992,7 @@ $('#fixDlg').addEventListener('change',e=>{
   if(s.src==='online'){const orig=(s.answers||[])[i]||'';s.fix=s.fix||{};if(v===orig)delete s.fix[i];else s.fix[i]=v;if(!Object.keys(s.fix).length)delete s.fix;}
   else{while(s.answers.length<=i)s.answers.push('');s.answers[i]=v;queueStudent(s.cls,s.name,s.answers);}   // цаасан / гараар: хариултыг шууд засна
   if(s.ovr&&s.ovr[i]!=null){delete s.ovr[i];if(!Object.keys(s.ovr).length)delete s.ovr;}
+  mkDrop(s,i);
   renderFix();fixRefresh();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fixs]');if(!b)return;e.preventDefault();openFix(b.dataset.fixs);});
 $('#slist').addEventListener('click',e=>{
@@ -8024,7 +8065,7 @@ function matrixHtml(list,qs,withCls){
     <tr>${pre('Дээд оноо')}${qs.map(q=>`<th>${r1(+q.points||0)}</th>`).join('')}<th>${r1(max)}</th><th></th><th></th></tr>
   </thead>
   <tbody>${list.map((r,k)=>`<tr><td class="s0">${k+1}</td><td class="s1"><b>${esc(dName(r.s.cls,r.s.name))}</b></td>${withCls?`<td>${esc(r.s.cls)}</td>`:''}<td>${codeOf(r.s.cls,r.s.name)||'–'}</td>${wv?`<td style="text-align:center"><b>${VNAMES[r.s.v||0]}</b></td>`:''}
-    ${r.earn.map((e,i)=>`<td class="num ${r.ok[i]?'mx-ok':e>0?'mx-pt':'mx-no'}">${r1(e)}</td>`).join('')}
+    ${r.earn.map((e,i)=>{const mk=!r.ok[i]&&r.s.mk&&r.s.mk[i];return`<td class="num ${r.ok[i]?'mx-ok':e>0?'mx-pt':'mx-no'}${mk?' mx-mk':''}"${mk?` title="Будалтын алдаа: ${MK_TXT[mk]}"`:''}>${r1(e)}</td>`;}).join('')}
     <td class="num tot">${r1(r.score)}</td><td class="num tot">${pc(r.pct)}</td><td class="num tot">${r.lv}</td></tr>`).join('')}</tbody>
   <tfoot>
     <tr>${fpre('Ангийн нийт авах оноо')}${qs.map(q=>`<td class="num">${r1((+q.points||0)*m)}</td>`).join('')}<td class="num">${r1(max*m)}</td><td></td><td></td></tr>
@@ -8368,6 +8409,9 @@ function renderAnalysis(){
     <p class="hint">Байр нь тухайн сурагчийн өөрийн ангид оноогоороо эзэлж буй байр. "Дунджаас зөрүү" нь сурагчийн хувь ${filterCls?'ангийн':'сонгосон бүх сурагчийн'} дунджаас хэдэн хувиар дээш, доош байгааг заана. Мөр дээр дарвал ямар агуулга дээр алдсан нь харагдана.</p>
     ${viewControls('a',viewShow,viewSort)}
     ${avgSummary(d.rows,r=>r.pct,d.avg,` (${r1(d.avg*d.total/100)} / ${r1(d.total)} оноо)`)}
+    ${(()=>{const mi=s=>Object.keys(s.mk||{}).map(Number).filter(i=>i<qs.length).sort((a,b)=>a-b),L=d.rows.filter(r=>mi(r.s).length);if(!L.length)return'';
+      return`<div class="hint mk-sum" style="margin:6px 0 10px"><b style="color:var(--stain)">⊗ Будалтын алдаа:</b> ${L.length} сурагчийн ${L.reduce((a,r)=>a+mi(r.s).length,0)} хариултыг хуудсан дээр хоёр дугуй будсан эсвэл тодгүй будсан тул буруу гэж тооцсон. Нэр дээр дарж хариултыг шалгаж, засаж болно.
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${L.map(r=>`<button type="button" class="btn ghost" style="padding:3px 10px;font-size:.84rem" data-fixs="${r.s.id}" title="${esc(mi(r.s).map(i=>qN(i)+': '+MK_TXT[r.s.mk[i]]).join('; '))}">✏️ ${esc(dName(r.s.cls,r.s.name))} — ${mi(r.s).map(i=>esc(qN(i))).join(', ')}</button>`).join('')}</div></div>`;})()}
     ${(()=>{VR=viewRows(d.rows,{pct:r=>r.pct,name:r=>r.s.name,cls:r=>r.s.cls,show:viewShow,sort:viewSort,avg:d.avg});return'';})()}
     <div class="scroll"><table>
       <thead><tr><th>№</th><th>Анги</th><th>Код</th><th>Нэр</th><th>Асуултууд</th><th class="num">Оноо</th><th class="num">Хувь</th><th class="num">Дунджаас зөрүү</th><th class="num">Түвшин</th><th class="num">Ангидаа эзлэх байр</th><th>Дүгнэлт, зөвлөмж</th></tr></thead>
@@ -8375,12 +8419,12 @@ function renderAnalysis(){
         const wt=[...new Set(qs.map((q,i)=>i).filter(i=>!r.ok[i]).map(topicOf))];
         return avgRowAt(VR,x=>x.pct,d.avg,viewSort,viewShow,k,11)+`<tr class="pick${r.s.id===selId?' sel':''}" data-id="${r.s.id}" tabindex="0">
           <td>${k+1}</td><td>${esc(r.s.cls)}</td><td>${codeOf(r.s.cls,r.s.name)||'–'}</td><td><b>${esc(dName(r.s.cls,r.s.name))}</b></td>
-          <td style="white-space:nowrap">${r.ok.map((o,i)=>`<span class="well ${o?'ok':r.part[i]?'pt':sAns(r.s,i)?'no':'na'}" title="${esc(qN(i))}-р асуулт">${esc(qN(i))}</span>`).join('')}</td>
+          <td style="white-space:nowrap">${r.ok.map((o,i)=>`<span class="well ${o?'ok':r.s.mk&&r.s.mk[i]?'mk':r.part[i]?'pt':sAns(r.s,i)?'no':'na'}" title="${esc(qN(i))}-р асуулт${!o&&r.s.mk&&r.s.mk[i]?' — будалтын алдаа ('+MK_TXT[r.s.mk[i]]+'), буруу гэж тооцсон':''}">${esc(qN(i))}</span>`).join('')}</td>
           <td class="num">${r1(r.score)}/${r1(d.total)}</td><td class="num"><b>${Math.round(r.pct)}%</b></td><td class="num">${diffHtml(r.pct,d.avg)}</td>
           <td class="num">${r.lv}</td><td class="num"><b>${r.rank}</b> / ${r.of}</td>
           <td style="min-width:230px">${adviceHtml(r.pct,wt)}${bloomTip(r,qs)}</td></tr>`;}).join('')}</tbody>
     </table></div>
-    <div class="legend">Дүүрэн дугуй: зөв. Шар: хэсэгчлэн зөв. Хүрээтэй дугуй: буруу. Тасархай хүрээ: хариулаагүй.</div>
+    <div class="legend">Дүүрэн дугуй: зөв. Шар: хэсэгчлэн зөв. Хүрээтэй дугуй: буруу. Тасархай хүрээ: хариулаагүй. Давхар улаан хүрээтэй, зураастай (⊗): хариултын хуудсанд хоёр дугуй будсан эсвэл тодгүй будсан тул буруу гэж тооцсон.</div>
     ${detail}
   </div>`;
 
@@ -10206,6 +10250,9 @@ function omrRead(im,qs,letters,opt){opt=opt||{};
     lt=HZ?pick1(HZ.letter.flatMap(readRow)):pick1(L.letter.flatMap(readCol)),
     cd=HZ?HZ.code.map(rw=>pick1(readRow(rw))):L.code.map(c=>pick1(readCol(c)));
   const answers=qs.map(()=>''),amb=qs.map(()=>false);
+  /* Эргэлзээтэй СУРАГЧИЙН хариултыг "буруу" гэж тооцвол юу болох вэ: wr[i] — тэр хариулт, why[i] — 'd' хоёр будсан, 'f' бүдэг/тодгүй.
+     Задгай даалгаврын (багшийн оноо) дугуйд хамаарахгүй — тэрийг үргэлж шалгуулна. */
+  const wr={},why={};
   const P3=sheet3Layout();
   let p3idx=null,tfidx=null,boxes=null;
   const readP3=pg=>{p3idx=p3idx||[];boxes=boxes||[];
@@ -10215,20 +10262,23 @@ function omrRead(im,qs,letters,opt){opt=opt||{};
   /* Үнэн/худал: мэдэгдэл бүрийн Ү–Х хосыг тусад нь уншина */
   const readTF=blk=>{tfidx=tfidx||[];
     blk.tf.forEach(row=>row.items.forEach(it=>{
-      let v='',bad=false;
+      let v='',w='',bad=false,dbl=false;
       for(let s=0;s<TF_N;s++){
         const pair=it.opts.filter(o=>o.s===s).map(o=>{const sc=score(o.x,o.y);marks.push({x:o.x,y:o.y,sc});return{v:o.v,sc};});
-        const rr=pick1(pair);v+=rr.v||'-';if(rr.amb)bad=true;}
-      answers[it.i]=v==='-'.repeat(TF_N)?'':v;amb[it.i]=bad;tfidx.push(it.i);}));};
+        const rr=pick1(pair);v+=rr.v||'-';w+=rr.amb?'-':(rr.v||'-');if(rr.amb){bad=true;if(rr.v)dbl=true;}}
+      answers[it.i]=v==='-'.repeat(TF_N)?'':v;amb[it.i]=bad;tfidx.push(it.i);
+      if(bad){wr[it.i]=/^-+$/.test(w)?'':w;why[it.i]=dbl?'d':'f';}}));};
   if(pno){const pg=P3.extra[pno-1]||{tf:[],p3:[]};readTF(pg);readP3(pg.p3);}
   else{
     [...L.q,...L.q2].forEach((q,i)=>{
       /* II хэсэг (хүснэгт): мөр бүрт нэг цифр → "31-524" */
-      if(q.rows){let v='',bad=false;q.rows.forEach(rw=>{const vals=rw.opts.map(o=>{const sc=score(o.x,o.y);marks.push({x:o.x,y:o.y,sc});return{v:o.v,sc};});
-          const rr=pick1(vals);v+=rr.v||'-';if(rr.amb)bad=true;});
-        answers[i]=/^-+$/.test(v)?'':v;amb[i]=bad;return;}
+      if(q.rows){let v='',w='',bad=false,dbl=false;q.rows.forEach(rw=>{const vals=rw.opts.map(o=>{const sc=score(o.x,o.y);marks.push({x:o.x,y:o.y,sc});return{v:o.v,sc};});
+          const rr=pick1(vals);v+=rr.v||'-';w+=rr.amb?'-':(rr.v||'-');if(rr.amb){bad=true;if(rr.v)dbl=true;}});
+        answers[i]=/^-+$/.test(v)?'':v;amb[i]=bad;
+        if(bad){wr[i]=/^-+$/.test(w)?'':w;why[i]=dbl?'d':'f';}return;}
       const vals=q.opts.map(o=>{const sc=score(o.x,o.y);marks.push({x:o.x,y:o.y,sc});return{v:o.v,sc};});
-      const r=isP2(qs[i])?pickMulti(vals):pick1(vals);answers[i]=r.v;amb[i]=r.amb;});
+      const r=isP2(qs[i])?pickMulti(vals):pick1(vals);answers[i]=r.v;amb[i]=r.amb;
+      if(r.amb){wr[i]='';why[i]=!isP2(qs[i])&&r.v?'d':'f';}});
     readTF(P3.page0);                        // 1-р хуудсанд багтсан үнэн/худал
     if(P3.page0.p3.length)readP3(P3.page0.p3);   // ба задгай даалгавар
   }
@@ -10236,7 +10286,7 @@ function omrRead(im,qs,letters,opt){opt=opt||{};
   /* Хувилбарын дугуй: vb = 0..3 (танигдсан), -1 (тэмдэгтэй хуудас боловч будаагүй/эргэлзээтэй), null (хувилбарын баганагүй хуудас) */
   let vb=null,vbAmb=false;
   if(!pno&&hasVB&&L.vb){const r=pick1(L.horiz?readRow(L.vb[0]):readCol(L.vb[0]));vb=r.v?VNAMES.indexOf(r.v):-1;vbAmb=!!r.amb||vb<0;}
-  const gd=digits(g),res={ok:true,grade:gd.length===1?'0'+gd:gd,letter:lt.v,code:digits(cd),idAmb:g.some(x=>x.amb)||lt.amb||cd.some(x=>x.amb),answers,amb,p3:pno,p3idx,tfidx,vb,vbAmb};
+  const gd=digits(g),res={ok:true,grade:gd.length===1?'0'+gd:gd,letter:lt.v,code:digits(cd),idAmb:g.some(x=>x.amb)||lt.amb||cd.some(x=>x.amb),answers,amb,wr,why,p3:pno,p3idx,tfidx,vb,vbAmb};
   if(opt.preview===false)return res;
   const S=3,cv=document.createElement('canvas');cv.width=210*S;cv.height=297*S;const cx=cv.getContext('2d'),out=cx.createImageData(cv.width,cv.height),od=out.data,src=im.data;
   for(let Y=0;Y<cv.height;Y++)for(let X=0;X<cv.width;X++){let[u,v]=map(X/S,Y/S);u=Math.round(u);v=Math.round(v);const o=4*(Y*cv.width+X);
@@ -10278,8 +10328,28 @@ const omrReady=it=>it.r.ok&&it.cls&&it.name&&!gradeBad(it.r.grade)&&!it.r.idAmb&
 /* Хуудасны хувилбар: хуудсан дээр будсан бол түүгээр, хувилбарын баганагүй хуучин хуудас бол дээрх цэснээс (scanVar) */
 const omrVar=r=>r.vb!=null&&r.vb>=0&&r.vb<vCount()?r.vb:scanVar;
 const omrVNeed=r=>vCount()>1&&!r.p3&&r.vb!=null&&(r.vb<0||r.vbAmb||r.vb>=vCount());
+/* Будалтын алдаа (2026-12-11): хоёр дугуй будсан эсвэл бүдэг/тодгүй будсан СУРАГЧИЙН хариултыг
+   сонголт асаалттай бол шалгуулахгүй — буруу гэж тооцоод хадгална, анализ дээр ⊗ тэмдэгтэй гарна.
+   s.mk[i] = 'd' (хоёр будсан) | 'f' (бүдэг, тодгүй) — үндсэн дарааллаар. Багш хариултыг засвал тэмдэг арилна. */
+const omrAmbW=()=>{try{return localStorage.getItem('shalgalt-omr-ambw')!=='0';}catch(x){return true;}};
+function omrAmbFix(r){
+  if(!r||!r.ok||!r.wr||!omrAmbW())return null;
+  const mk={};let n=0;
+  for(const k in r.wr){const i=+k;if(!r.amb[i])continue;r.answers[i]=r.wr[k];r.amb[i]=false;mk[i]=r.why[k]||'f';n++;}
+  return n?mk:null;}
+const mkList=mk=>mk?Object.keys(mk).map(Number).sort((a,b)=>a-b):[];
+function mkPut(s,r,v,mk){
+  const qs=state.exam.questions,ord=!r.p3&&v?vOrder(v):null,p34=new Set([].concat(r.p3idx||[],r.tfidx||[]));
+  const here=i=>r.p3?p34.has(i):(!isP3(qs[i])&&!isP4(qs[i]))||p34.has(i);
+  const m={};if(s.mk)for(const k in s.mk)if(!here(+k))m[k]=s.mk[k];
+  if(mk)for(const k in mk){const c=ord&&!p34.has(+k)?ord[+k]:+k;if(c!=null&&c>=0)m[c]=mk[k];}
+  if(Object.keys(m).length)s.mk=m;else delete s.mk;}
+const mkShift=(s,at,d)=>{if(!s.mk)return;const m={};
+  for(const k in s.mk){const i=+k;if(d<0&&i===at)continue;m[i>=at?i+d:i]=s.mk[k];}
+  if(Object.keys(m).length)s.mk=m;else delete s.mk;};
+const mkDrop=(s,i)=>{if(s&&s.mk&&s.mk[i]!=null){delete s.mk[i];if(!Object.keys(s.mk).length)delete s.mk;}};
 async function omrAdd(files){
-  const m=$('#omrMsg'),letters=sheetLetters(),auto=$('#omrAuto').checked;let k=0,autoN=0,sw=null,lastCls='';
+  const m=$('#omrMsg'),letters=sheetLetters(),auto=$('#omrAuto').checked;let k=0,autoN=0,mkN=0,sw=null,lastCls='';
   for(const f of files){k++;m.style.color='';m.textContent='Уншиж байна: '+k+' / '+files.length+'...'+(autoN?' ('+autoN+' хадгалагдсан)':'');await new Promise(r=>setTimeout(r,20));
     const it={id:uid(),file:f.name,saved:false};
     try{const im=await omrLoad(f);it.r=omrRead(im,state.exam.questions,letters);
@@ -10288,7 +10358,7 @@ async function omrAdd(files){
         if(ex2){openExam(ex2.id);sw=ex2;omrItems=omrItems.filter(x=>x.ex===state.id);it.r=omrRead(im,state.exam.questions,letters);}}
     }catch(e){it.r={ok:false,error:e.message};}
     it.ex=state.id;
-    if(it.r.ok){omrMatch(it);it.answers=it.r.answers.slice();it.v=omrVar(it.r);it.vNeed=omrVNeed(it.r);
+    if(it.r.ok){omrMatch(it);it.mk=omrAmbFix(it.r);if(it.mk)mkN++;it.answers=it.r.answers.slice();it.v=omrVar(it.r);it.vNeed=omrVNeed(it.r);
       const dup=omrItems.find(x=>x.saved&&x.cls===it.cls&&x.name===it.name&&x.answers.join()===it.answers.join());
       if(dup){it.dup=true;}
       else if(auto&&omrReady(it)){omrSave(it);it.auto=true;autoN++;}
@@ -10298,7 +10368,7 @@ async function omrAdd(files){
   if(lastCls&&db.classes.some(c=>c.name===lastCls)){entryCls=lastCls;if(!state.exam.cls)state.exam.cls=lastCls;}
   save();renderEntry();
   const need=omrItems.filter(i=>!i.saved).length;
-  m.style.color='';m.textContent=(sw?'«'+(sw.exam.title||'Шалгалт')+'» шалгалт автоматаар сонгогдлоо (хуудсан дээрх ангиар). ':'')+files.length+' зураг уншлаа.'+(autoN?' '+autoN+' хуудас шууд хадгалагдлаа.':'')+(need?' '+need+' хуудсыг доор шалгаж хадгална уу.':' Бүгд хадгалагдлаа.')+(need?'':gapMsg());
+  m.style.color='';m.textContent=(sw?'«'+(sw.exam.title||'Шалгалт')+'» шалгалт автоматаар сонгогдлоо (хуудсан дээрх ангиар). ':'')+files.length+' зураг уншлаа.'+(autoN?' '+autoN+' хуудас шууд хадгалагдлаа.':'')+(mkN?' ⊗ '+mkN+' хуудсанд хоёр будсан эсвэл тодгүй хариулт байсныг буруу гэж тооцлоо.':'')+(need?' '+need+' хуудсыг доор шалгаж хадгална уу.':' Бүгд хадгалагдлаа.')+(need?'':gapMsg());
   if(sw)toast('Шалгалт автоматаар сонгогдлоо: '+(sw.exam.title||'Шалгалт'));
   if(need){const f=document.querySelector('.omr-card:not(.saved)');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});}
 }
@@ -10315,7 +10385,7 @@ function renderOmr(){
     const vSel=vCount()>1&&!r.p3?`<div><label>Хувилбар</label><select data-f="v">${Array.from({length:vCount()},(_,v)=>`<option value="${v}"${v===(it.v||0)?' selected':''}>${esc(grpShow(VNAMES[v]))} хувилбар</option>`).join('')}</select></div>`:'';
     const vWarn=it.vNeed&&!it.saved?`<div class="omr-st b">Хувилбарын дугуй ${r.vb!=null&&r.vb>=0?'хоёр буюу эргэлзээтэй будсан':'будаагүй'} байна. Хуудсыг харж, хувилбарыг доороос сонгоно уу.</div>`:'';
     const amb=it.answers.filter((a,i)=>r.amb[i]&&!isP3(qs[i])).length,
-      empty=it.answers.filter((a,i)=>!a&&!isP3(qs[i])).length;
+      empty=it.answers.filter((a,i)=>!a&&!isP3(qs[i])&&!(it.mk&&it.mk[i])).length;
     const ex=it.cls&&it.name&&state.students.find(x=>x.cls===it.cls&&x.name===it.name);
     const warn=(gradeBad(r.grade)?`<div class="omr-st b">⚠ Энэ хуудас <b>${+r.grade}-р ангийнх</b>, харин сонгосон шалгалт <b>${examGrade(state)}-р ангийнх</b>. Буруу шалгалт сонгогдсон бол "Шалгалтын сан" хэсгээс зөв шалгалтаа сонгоод дахин уншуулна уу.</div>`:"")+(!c?`<div class="omr-st b">${r.grade&&r.letter?esc(r.grade+r.letter)+' анги жагсаалтад алга.':'Анги уншигдсангүй.'} Ангиа доороос сонгоно уу.</div>`
       :!it.name?`<div class="omr-st b">Ийм кодтой сурагч ${esc(c.name)} ангид алга. Сурагчаа доороос сонгоно уу.</div>`:'');
@@ -10324,7 +10394,7 @@ function renderOmr(){
     const btns=`<div class="btns">${it.saved?`<span class="g">✓ Хадгалсан</span><button class="btn ghost" data-act="resave">Засвараа хадгалах</button><button class="btn ghost" data-act="close">Хураах</button>`:`<button class="btn" data-act="save"${it.cls&&it.name?'':' disabled'}>Хадгалах</button>`}<button class="btn danger" data-act="del">Хасах</button></div>`;
     const idx3=r.p3idx||[],idxTF=r.tfidx||[];
     const tfBlock=()=>!idxTF.length?'':`<div style="margin-top:10px"><b style="font-size:.9rem">Үнэн/худал</b>
-      <div class="omr-ans">${idxTF.map(i=>`<label class="${r.amb[i]?'amb':''}">${i+1}
+      <div class="omr-ans">${idxTF.map(i=>`<label class="${r.amb[i]?'amb':it.mk&&it.mk[i]?'mk':''}"${it.mk&&it.mk[i]?` title="Будалтын алдаа: ${MK_TXT[it.mk[i]]} — тэр мэдэгдлийг буруу гэж тооцлоо"`:''}>${it.mk&&it.mk[i]?'⊗':''}${i+1}
         <input data-q="${i}" value="${esc(it.answers[i])}" style="width:72px;text-align:center" maxlength="4" placeholder="ҮХҮҮ"></label>`).join('')}</div>
       <p class="hint" style="margin:4px 0 0;font-size:.8rem">Ү = үнэн, Х = худал. Хариулаагүйг "-" гэж бичнэ.</p></div>`;
     const p3Block=()=>!idx3.length?'':idx3.map(i=>{const q=qs[i],sp=p3Steps(q);
@@ -10344,22 +10414,25 @@ function renderOmr(){
         <span style="color:var(--muted)">(1-р хуудастай нь нийлж нэг дүн болно)</span>
         <button class="btn ghost" data-act="zoom" style="padding:2px 8px;font-size:.8rem">Бүтэн хуудсыг харах</button></div>
         <div class="omr-st">${idTxt}${r.idAmb?' <span class="m">(эргэлзээтэй)</span>':''}</div>${warn}${pick}
+        ${mkList(it.mk).length?`<div class="omr-st"><span class="b">⊗ Будалтын алдаа:</span> ${mkList(it.mk).map(i=>(i+1)+' ('+MK_TXT[it.mk[i]]+')').join(', ')} — тэр мэдэгдлийг буруу гэж тооцлоо.</div>`:''}
         ${tfBlock()}${p3Block()}
         ${btns}</div>`;
     }
     const qs1=qs.map((q,i)=>i).filter(i=>!isP3(qs[i])&&!isP4(qs[i]));
+    const mkI=mkList(it.mk),isMk=i=>!!(it.mk&&it.mk[i]);
+    const mkWarn=mkI.length?`<div class="omr-st"><span class="b">⊗ ${mkI.length} асуулт будалтын алдаатай — буруу гэж тооцлоо:</span> ${mkI.map(i=>esc(qN(i))+' ('+MK_TXT[it.mk[i]]+')').join(', ')}. Буруу уншсан бол доороос хариултыг сольж ${it.saved?'«Засвараа хадгалах» дарна':'хадгална'} уу.</div>`:'';
     return`<div class="omr-card${it.saved?' saved':''}" data-id="${it.id}"><img src="${r.preview}" alt="Тэгшилсэн хуудас" data-act="zoom">
-      <div class="omr-body"><div class="omr-st">${idTxt}${r.idAmb?' <span class="m">(эргэлзээтэй)</span>':''}</div>${warn}${vWarn}
+      <div class="omr-body"><div class="omr-st">${idTxt}${r.idAmb?' <span class="m">(эргэлзээтэй)</span>':''}</div>${warn}${vWarn}${mkWarn}
       <div class="row" style="margin-top:6px"><div><label>Анги</label><select data-f="cls"><option value="">Сонгох</option>${db.classes.map(k=>`<option${k.name===it.cls?' selected':''}>${esc(k.name)}</option>`).join('')}</select></div>
         <div style="flex:2 1 200px"><label>Сурагч</label><select data-f="name"><option value="">Сонгох</option>${c?c.students.map(n=>`<option value="${esc(n)}"${n===it.name?' selected':''}>${pad2(c.codes[n])} ${esc(n)}</option>`).join(''):''}</select></div>${vSel}</div>
-      ${!it.saved&&(r.amb.some(Boolean)||!it.name||r.idAmb)?`<div class="omr-crops">
-        ${(!it.name||r.idAmb)&&r.idCrop?`<div class="omr-crop"><img class="id" src="${r.idCrop}" alt="Анги, бүлэг, код"><span>Хуудсан дээрх анги, бүлэг, код. Дээрх цэснээс сурагчаа сонгоно уу.</span></div>`:''}
-        ${qs1.map(i=>{const q=qs[i];return r.amb[i]&&r.crops&&r.crops[i]?`<div class="omr-crop"><b>${esc(qN(i))}.</b><img src="${r.crops[i]}" alt="${esc(qN(i))}-р асуулт">${isP2(q)
+      ${(!it.saved&&(r.amb.some(Boolean)||!it.name||r.idAmb))||mkI.length?`<div class="omr-crops">
+        ${!it.saved&&(!it.name||r.idAmb)&&r.idCrop?`<div class="omr-crop"><img class="id" src="${r.idCrop}" alt="Анги, бүлэг, код"><span>Хуудсан дээрх анги, бүлэг, код. Дээрх цэснээс сурагчаа сонгоно уу.</span></div>`:''}
+        ${qs1.map(i=>{const q=qs[i];return(r.amb[i]||isMk(i))&&r.crops&&r.crops[i]?`<div class="omr-crop${isMk(i)?' mk':''}"><b>${isMk(i)?'⊗ ':''}${esc(qN(i))}.</b><img src="${r.crops[i]}" alt="${esc(qN(i))}-р асуулт">${isP2(q)
           ?`<input data-q="${i}" value="${esc(it.answers[i])}" style="width:80px">`
           :`<select data-q="${i}" style="width:70px"><option value="">–</option>${opts1().map(o=>`<option${o===it.answers[i]?' selected':''}>${o}</option>`).join('')}</select>`}</div>`:'';}).join('')}
       </div>`:''}
       <details${it.saved||r.amb.some(Boolean)?'':' open'}><summary class="omr-st" style="cursor:pointer;color:var(--leaf)">Бүх хариулт (${qs1.filter(i=>it.answers[i]).length} / ${qs1.length})</summary>
-      <div class="omr-ans">${qs1.map(i=>{const q=qs[i];return`<label class="${r.amb[i]?'amb':''}">${esc(qN(i))}${isP2(q)
+      <div class="omr-ans">${qs1.map(i=>{const q=qs[i];return`<label class="${r.amb[i]?'amb':isMk(i)?'mk':''}"${isMk(i)?` title="Будалтын алдаа: ${MK_TXT[it.mk[i]]}"`:''}>${isMk(i)?'⊗':''}${esc(qN(i))}${isP2(q)
         ?`<input data-q="${i}" value="${esc(it.answers[i])}">`
         :`<select data-q="${i}"><option value="">–</option>${opts1().map(o=>`<option${o===it.answers[i]?' selected':''}>${o}</option>`).join('')}</select>`}</label>`;}).join('')}</div></details>
       ${tfBlock()}${p3Block()}
@@ -10370,7 +10443,7 @@ function renderOmr(){
     const idx=it.r.p3?[].concat(it.r.p3idx||[],it.r.tfidx||[]).sort((a,b)=>a-b):qs.map((q,i)=>i);
     const e=idx.reduce((s,i)=>s+qEarn(qv(qs[i],it.v),it.answers[i]),0),t=idx.reduce((s,i)=>s+(+qs[i].points||0),0),p=t?e/t*100:0;
     return`<div class="omr-mini" data-id="${it.id}"><span class="g">✓</span><span>${pad2(+(db.classes.find(c=>c.name===it.cls)||{codes:{}}).codes[it.name]||0)} <b>${esc(it.name)}</b> (${esc(it.cls)})</span>
-    <span>${it.r.p3?(it.r.p3+1)+'-р хуудас: ':''}${r1(e)} / ${r1(t)} оноо, <b class="${({good:'g',mid:'m',bad:'b'})[lvl(p)]}">${Math.round(p)}%</b></span><button data-act="open">Харах</button></div>`;};
+    <span>${it.r.p3?(it.r.p3+1)+'-р хуудас: ':''}${r1(e)} / ${r1(t)} оноо, <b class="${({good:'g',mid:'m',bad:'b'})[lvl(p)]}">${Math.round(p)}%</b>${mkList(it.mk).length?` <span class="b" title="Будалтын алдаатай асуулт — буруу гэж тооцсон">⊗ ${mkList(it.mk).length}</span>`:''}</span><button data-act="open">Харах</button></div>`;};
   box.innerHTML=(todo.length?`<div class="omr-head"><b class="m">Шалгах шаардлагатай: ${todo.length}</b></div>`+todo.map(card).join(''):'')
     +opened.map(card).join('')
     +(done.length?`<div class="omr-head"><b class="g">✓ Хадгалагдсан: ${done.length + opened.length}</b></div>`+done.map(mini).join(''):'');
@@ -10435,10 +10508,12 @@ function omrSave(it){
   const ans=mergeAns(it.r,it.r.p3?it.answers:toCanon(it.v||0,it.answers),ex,n);
   if(ex){ex.answers=ans;if(!it.r.p3)ex.v=it.v||0;if(!ex.src)ex.src='scan';}
   else state.students.push({id:uid(),cls:it.cls,name:it.name,answers:ans,v:it.r.p3?0:(it.v||0),src:'scan'});
+  mkPut(ex||state.students[state.students.length-1],it.r,it.r.p3?0:(it.v||0),it.mk);
   it.saved=true;
   if(vcfg().api&&vcfg().key){ccfg().queue.push({id:uid(),examId:state.id,cls:it.cls,name:it.name,answers:cloudAns(it.r,ans)});setTimeout(cloudPoll,300);}
   return true;
 }
+{const cb=$('#omrAmbW');if(cb){cb.checked=omrAmbW();cb.addEventListener('change',()=>{try{localStorage.setItem('shalgalt-omr-ambw',cb.checked?'1':'0');}catch(x){}});}}
 $('#omrFiles').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)omrAdd(f);});
 $('#omrCam').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)omrAdd(f);});
 $('#omrList').addEventListener('change',e=>{
@@ -10448,7 +10523,7 @@ $('#omrList').addEventListener('change',e=>{
   else if(e.target.dataset.f==='v'){it.v=+e.target.value||0;it.vNeed=false;}
   else if(e.target.dataset.q!=null){const i=+e.target.dataset.q,q=state.exam.questions[i];
     it.answers[i]=isP2(q)?p2Norm(q,e.target.value):isP4(q)?tfNorm(e.target.value).replace(/^-+$/,''):e.target.value;
-    it.r.amb[i]=false;}
+    it.r.amb[i]=false;if(it.mk){delete it.mk[i];if(!Object.keys(it.mk).length)it.mk=null;}}
   renderOmr();
 });
 $('#omrList').addEventListener('click',e=>{
@@ -10649,14 +10724,16 @@ function liveTick(){
     const id=identify(r),idTxt=`анги ${esc((r.grade||'?')+(r.letter||'?'))}, код ${esc(r.code||'?')}`,nAmb=r.amb.filter(Boolean).length;
     const flag=(why)=>{const fk=(id.cls+id.name||idTxt)+'|'+key;if(LS.flagged[fk])return;LS.flagged[fk]=1;
       const it={id:uid(),file:'Камер '+new Date().toLocaleTimeString(),saved:false,r:omrRead(im,qs,sheetLetters())};
-      if(it.r.ok){omrMatch(it);it.answers=it.r.answers.slice();it.v=omrVar(it.r);it.vNeed=omrVNeed(it.r);omrItems.push(it);}};
+      if(it.r.ok){omrMatch(it);it.mk=omrAmbFix(it.r);it.answers=it.r.answers.slice();it.v=omrVar(it.r);it.vNeed=omrVNeed(it.r);omrItems.push(it);}};
     if(gradeBad(r.grade)){const ex2=scanExamFor(r);
       if(ex2){openExam(ex2.id);if(id.cls)entryCls=id.cls;LS.key='';LS.stable=0;LS.saved={};
         const tb=LS.el.querySelector('.ls-top b');if(tb)tb.textContent=state.exam.title||'Шалгалт';
         liveBanner(`<big>Шалгалт сонгогдлоо</big>Хуудсан дээрх анги (${esc(r.grade+(r.letter||''))})-аар «${esc(state.exam.title||'Шалгалт')}» шалгалт руу шилжлээ. Хуудсаа хөдөлгөөнгүй барина уу.`,'ok');return;}
       liveBanner(`<big>⚠ Өөр ангийн хуудас</big>Энэ хуудас ${+r.grade}-р ангийнх, харин сонгосон шалгалт ${examGrade(state)}-р ангийнх. Хадгалсангүй. "Дуусгах" дараад зөв шалгалтаа сонгоно уу.`,"warn");return;}
     if(!id.name||r.idAmb){liveBanner(`<big>Сурагч танигдсангүй</big>Хуудсан дээр: ${idTxt}. Шалгах жагсаалтад нэмлээ, дараа нь гараар сонгоно.`,'warn');if(LS.stable>=3)flag();return;}
-    if(nAmb){liveBanner(`<big>${esc(id.name)}</big>${nAmb} асуулт эргэлзээтэй (${r.amb.map((a,i)=>a?i+1:0).filter(Boolean).join(', ')}). Гэрэлтэй газар тэгш барина уу.`+(LS.stable>=5?' Шалгах жагсаалтад нэмлээ.':''),'warn');if(LS.stable>=5)flag();return;}
+    /* Будалтын алдааг буруу гэж тооцох сонголт: хэдэн кадр тогтвортой уншсаны дараа (камерын бүдгийг алдаа гэж авахгүйн тулд) */
+    const mk=nAmb&&omrAmbW()&&LS.stable>=4?omrAmbFix(r):null,nAmb2=r.amb.filter(Boolean).length;
+    if(nAmb2){liveBanner(`<big>${esc(id.name)}</big>${nAmb2} асуулт эргэлзээтэй (${r.amb.map((a,i)=>a?i+1:0).filter(Boolean).join(', ')}). Гэрэлтэй газар тэгш барина уу.`+(LS.stable>=5?' Шалгах жагсаалтад нэмлээ.':''),'warn');if(LS.stable>=5)flag();return;}
     /* Хувилбар: хуудсан дээрх дугуйгаар (будаагүй/хоёр будсан бол шалгуулна), хуучин хуудсанд цэснээс */
     if(omrVNeed(r)){liveBanner(`<big>${esc(id.name)}</big>Хувилбарын дугуй ${r.vb>=0?'хоёр буюу эргэлзээтэй':'будаагүй'} байна. Шалгах жагсаалтад нэмлээ — дараа нь хувилбарыг сонгоно.`,'warn');if(LS.stable>=3)flag();return;}
     const vv=omrVar(r);
@@ -10672,11 +10749,13 @@ function liveTick(){
     const info=`<big>✓ ${pad2(+r.code)} ${esc(id.name)}</big>${pgN}${r1(earned)} / ${r1(total)} оноо, ${Math.round(pct)}%, ${levelOf(pct)} түвшин${vTxt}`;
     if(ex){ex.answers=ans.slice();if(!ex.src)ex.src='scan';}else state.students.push({id:uid(),cls:id.cls,name:id.name,answers:ans.slice(),v:r.p3?0:vv,src:'scan'});
     if(ex&&!r.p3)ex.v=vv;
+    mkPut(ex||state.students[state.students.length-1],r,r.p3?0:vv,mk);
     LS.saved[pk]=key;LS.count++;entryCls=id.cls;if(!state.exam.cls)state.exam.cls=id.cls;save();
     ccfg().queue.push({id:uid(),examId:state.id,cls:id.cls,name:id.name,answers:cloudAns(r,ans)});save();
     if(navigator.vibrate)navigator.vibrate(80);beep();
     $('#lsCount').textContent='Уншсан: '+LS.count;
-    liveBanner(info+'<br><small>'+(again?'Шинэчлэгдлээ.':'Хадгаллаа.')+' Дараагийн хуудсаа харуулна уу.</small>','ok');
+    const mkTxt=mk?'<br><small>⊗ '+mkList(mk).map(i=>(i+1)+' ('+MK_TXT[mk[i]]+')').join(', ')+' — будалтын алдаа, буруу гэж тооцлоо.</small>':'';
+    liveBanner(info+mkTxt+'<br><small>'+(again?'Шинэчлэгдлээ.':'Хадгаллаа.')+' Дараагийн хуудсаа харуулна уу.</small>','ok');
     cloudPoll();
   }catch(e){console.error(e);}finally{if(LS)LS.busy=false;}
 }
