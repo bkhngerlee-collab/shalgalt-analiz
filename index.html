@@ -6025,6 +6025,9 @@ function smartP2(blk,n,prev){
   if(lines.some(x=>/^\s*[A-EАБВГД]\s*[.)]\s+\S/.test(x)))return null;   // A–D сонголттой → энгийн тест (хослол)
   const before=prev.slice().reverse().find(x=>x.trim())||'';
   if(/үнэн|худал|true|false/i.test(before)||/үнэн\s*(?:\([^)]*\)\s*)?(?:\/|эсвэл)?\s*худал|true\s*(?:or|\/)\s*false/i.test(blk[0]))return null;
+  /* a)–d) мэдэгдэл бүрийн төгсгөлд «______» хариулах зай, үгсгүй → үнэн/худлын асуулт */
+  {const st=lines.filter(x=>/^\s*[a-h]\s*[.)]\s*\S/i.test(x));
+   if(st.length>=3&&st.every(x=>/_{3,}\s*$/.test(x))&&!lines.some(x=>/^\s*(?:үгс|words?)\s*:/i.test(x)))return null;}
   const rows=[],li=[],stem=[blk[0].replace(/^\s*\d{1,3}\s*[.)]\s+/,'')];let want=0;
   for(const x of lines){
     const pr=x.match(/^\s*([a-h])\s*[.)]\s*(.+?)\s+[—–|\t]+\s*(\d)\s*[.)]\s*(.+)$/i);
@@ -6067,7 +6070,7 @@ function smartBuild(it,ph){let q;
 function impNorm(src){
   const L=String(src||'').replace(/\r/g,'').split('\n'),T=L.map(s=>s.replace(/[  ]/g,' ').trim());
   const NQ=/^\d{1,3}\s*[.)]\s+\S/;
-  const KT=/^(?:.{0,100}?[\s—–\-.,:(])?(?:хариу(?:лт)?(?:ын\s+түлхүүр)?|answers?(?:\s+key)?|mark\s+scheme)\s*(?:\([^)]{0,30}\))?\s*[:.]?$/i;
+  const KT=/^(?:.{0,100}?[\s—–\-.,:(])?(?:хариу(?:лт)?(?:ын\s+түлхүүр)?|answers?(?:\s+key)?|mark\s+scheme)\s*(?:\([^)]{0,30}\))?\s*(?:[·—–\-:,]?\s*(?:[АБВГABCD]\s*хувилбар\w*|хувилбар\s*[АБВГABCD]))?\s*[:.]?$/i;
   const KX=/богино\s+хариулт|зөв\s+хариултыг|хариултаа|хариултыг|хариултын\s+хуудас/i;
   const keyish=s=>/^\d{1,3}\s*[.)\-–—:]?\s*(?:\(?[A-JА-Г]\)?(?=$|[\s,;.(])|[aа]\s*[.)]?\s*[ҮХTFТ](?=$|[\s,;]))/i.test(s)||/^\d{1,3}$/.test(s)||/^[A-JА-Г]$/.test(s);
   let k=-1,nq=0;
@@ -6076,9 +6079,27 @@ function impNorm(src){
     if(T.slice(i+1).filter(Boolean).slice(0,12).filter(keyish).length>=2){k=i;break;}}
   const out=[],fill={},q1=T.findIndex(s=>NQ.test(s));
   /* 1) асуултын хэсэг: «I. СОНГОХ ТЕСТ (15 оноо)» маягийн гарчиг */
+  /* «2-р зурагт … үзүүлэв.», зураг, «2-р зураг» гэсэн өгөгдөл асуултын ӨМНӨ байвал («1-р» = 1-р асуулт гэж андуурагдана)
+     дараагийн асуултын эхэнд нийлүүлж, зургийг тэр асуултад оруулна */
+  const ORD=/^\d{1,3}\s*-\s*р\s+(?:зураг|график|хүснэгт|схем|диаграм)/i,CAP=/^\d{1,3}\s*-\s*р\s+(?:зураг|график|хүснэгт|схем|диаграм)\S*\s*[.:]?$/i;
+  let stim=null;
+  const flush=()=>{if(stim){stim.forEach(x=>out.push(x));stim=null;}};
   for(let i=0;i<(k<0?L.length:k);i++){const s=T[i];
+    if(stim){
+      if(NQ.test(s)){const m=L[i].match(/^(\s*\d{1,3}\s*[.)]\s+)(.*)$/),tx=stim.filter(x=>!/^⟦/.test(x.trim())&&!CAP.test(x.trim())).map(x=>x.trim()).join(' ');
+        out.push(m[1]+(tx?tx+' ':'')+m[2]);stim.filter(x=>/^⟦/.test(x.trim())).forEach(x=>out.push(x));stim=null;continue;}
+      if(!s||ORD.test(s)||/^⟦(?:зураг|диаграм)#\d+⟧$/.test(s)){stim.push(L[i]);if(stim.length>8)flush();continue;}
+      flush();}
+    else if(ORD.test(s)&&!NQ.test(s)){stim=[L[i]];continue;}
     /* эхний асуултын өмнөх заавар «• II хэсэг: Харгалзуулах …» — хэсгийн гарчиг гэж андуурагдана */
     if(i<q1&&/(?:^|[\s•·\-–—:])(?:I{1,3}|IV|V|VI|[1-6])\s*[-.]?\s*(?:р\s*)?хэсэг(?![а-яөү])/i.test(s))continue;
+    /* «Б хэсэг. Үнэн эсвэл худал (16–18). …» маягийн кирилл үсэгтэй хэсгийн гарчиг */
+    const cs=!NQ.test(s)&&s.match(/^[А-Е]\s*хэсэг\s*[.:)\-–—]\s*(.+)$/i);
+    if(cs){const b=cs[1];
+      if(/үнэн\s*(?:\(\S+\)\s*)?[\/,]?\s*(?:эсвэл\s*)?худал|true\s*(?:or|\/)\s*false/i.test(b))out.push('Үнэн/худал');
+      else if(/^(?:задгай|нээлттэй)\s+(?:даалгавар|асуулт)/i.test(b))out.push('Задгай даалгавар');
+      else if(/^богино\s+хариулт/i.test(b))out.push('Богино хариулт');
+      continue;}
     const r=!NQ.test(s)&&s.match(/^(?:I{1,3}|IV|V|VI)\s*[.)]\s*([^\d]{2,70}?)\s*(?:\(\s*\d+(?:[.,]\d+)?\s*оноо\s*\))?$/i);
     if(r){const b=r[1];
       if(/үнэн\s*(?:\(\S+\)\s*)?[\/,]?\s*(?:эсвэл\s*)?худал|true\s*(?:or|\/)\s*false/i.test(b)){out.push('Үнэн/худал');continue;}
@@ -6086,6 +6107,7 @@ function impNorm(src){
       if(/^богино\s+хариулт/i.test(b)){out.push('Богино хариулт');continue;}
       if(/сонгох|тест|харгалзуул|нөхөх|дараал|matching|multiple/i.test(b)||/\(\s*\d+(?:[.,]\d+)?\s*оноо\s*\)$/i.test(s))continue;}
     out.push(L[i]);}
+  flush();
   /* үсэггүй үгстэй нөхөх даалгавар */
   for(let i=0;i<out.length;i++){const w=out[i].trim().match(/^(?:үгс|words?)\s*:\s*(.+)$/i);if(!w||/\d\s*\)|(?:^|\s)[a-hа-з]\s*\)/i.test(w[1]))continue;
     const words=w[1].split(/\s*[,;]\s*|\s{2,}/).map(x=>x.trim()).filter(Boolean);if(words.length<2||words.length>8)continue;
@@ -6095,6 +6117,12 @@ function impNorm(src){
     if(!hm||rows.length<2||rows.length>8||rows.some((r,x)=>r[1]!==x+1)||!/нөх|fill|үгс/i.test(out[j]))continue;
     rows.forEach((r,x)=>{out[r[0]]=M2LET[x]+') '+r[2];});
     out[i]='Үгс: '+words.map((x,y)=>(y+1)+') '+x).join(' ');fill[+hm[1]]=words;}
+  /* Задгай даалгаврын мөрөнд оноо бичээгүй бол a), b) … дэд хэсгийн «(3 оноо)»-г нэмж бичнэ */
+  {const zs=out.findIndex(x=>x.trim()==='Задгай даалгавар'),PT=/\(\s*(\d+(?:[.,]\d+)?)\s*оноо\s*\)/i;
+   if(zs>=0)for(let i=zs+1;i<out.length;i++){if(!NQ.test(out[i].trim())||PT.test(out[i]))continue;
+     let sum=0,cnt=0;for(let j=i+1;j<out.length&&!NQ.test(out[j].trim());j++){const t=out[j].trim();
+       if(/^[a-h]\s*[.)]/i.test(t)){const p=t.match(PT);if(p){sum+=+p[1].replace(',','.');cnt++;}}}
+     if(cnt>=2&&sum>0)out[i]=out[i].replace(/\s*$/,' ('+sum+' оноо)');}}
   if(k<0)return out.join('\n');
   /* 2) хариултын хэсэг */
   const LV=/^(санах|ойлгох|хэрэглэх|задлан\s+шинжлэх|задлах|үнэлэх|бүтээх|remember\w*|understand\w*|apply\w*|analy[sz]\w*|evaluat\w*|creat\w*)\s*[:\-–—]\s*([\d,\s\-–—]+?)\s*(?:\(\s*\d+\s*\))?\s*\.?$/i;
@@ -6113,11 +6141,11 @@ function impNorm(src){
     if(/^\d{1,3}$/.test(s)){const ns=[];let j=i;while(j<L.length&&/^\d{1,3}$/.test(T[j])&&+T[j]===+s+ns.length){ns.push(+T[j]);j++;}
       const ls=[];while(j<L.length&&ls.length<ns.length&&/^[A-JА-Г]$/i.test(T[j])){ls.push(T[j]);j++;}
       if(ns.length>=2&&ls.length===ns.length){ns.forEach((n,x)=>K.push(n+'. '+ls[x]));i=j-1;continue;}}
-    const op=s.match(/^(?:[IVX]+\s*[.)]\s*)?(?:задгай|нээлттэй)\s+(?:даалгавар|асуулт)\w*(.*)$/i);
+    const op=s.match(/^(?:(?:[IVX]+|[А-Е]\s*хэсэг)\s*[.)]?\s*)?(?:задгай|нээлттэй)\s+(?:даалгавар|асуулт)\w*(.*)$/i);
     if(op){const rest=op[1].replace(/\([^)]*\)/g,'').replace(/^[\s:.\-–—]+/,'').trim();
       K.push(/^(?:үнэлгээ|шалгуур|хариу|оноо|$)/i.test(rest)?'Задгай даалгавар':'Задгай даалгавар — '+rest);continue;}
-    if(/^(?:[IVX]+\s*[.)]\s*)?(?:сонгох|тест|харгалзуул|нөхөх|дараал|үнэн\s*\/?\s*худал|богино\s+хариулт)/i.test(s)
-      &&!/\d{1,3}\s*[.)\-–—]\s*[A-JА-Г](?=$|[\s,;(])/.test(s.replace(/^[IVX]+\s*[.)]/,'')))continue;
+    if(/^(?:(?:[IVX]+|[А-Е]\s*хэсэг)\s*[.)]?\s*)?(?:сонгох|тест|харгалзуул|нөхөх|дараал|үнэн\s*\/?\s*(?:эсвэл\s*)?худал|богино\s+хариулт)/i.test(s)
+      &&!/\d{1,3}\s*[.)\-–—]\s*[A-JА-Г](?=$|[\s,;(])/.test(s.replace(/^(?:[IVX]+|[А-Е]\s*хэсэг)\s*[.)]?/i,'')))continue;
     if(/^(?:I{1,3}|IV|V|VI)\s*[.)]\s*\D{2,60}$/.test(s))continue;
     if(/^блум(?:ын\s+түвшин)?\s*[:.]?$/i.test(s)){K.push('Блум');continue;}
     const lv=s.match(LV);if(lv){K.push(lv[2].replace(/[–—]/g,'-').replace(/\s*,\s*/g,', ').replace(/[,\s]+$/,'')+' '+lv[1]);continue;}
@@ -6454,11 +6482,27 @@ async function impFiles(list){
    Латин B = Б, кирилл В = В (3 дахь) гэдгийг анхаарна */
 const VLET={'А':0,'A':0,'Б':1,'B':1,'В':2,'C':2,'Г':3,'D':3};
 const VHEAD=/^\s*(?:([АБВГABCD])\s*[-–.]?\s*хувилбар(?:ын\s+(?:асуулт|даалгавар)\w*)?|хувилбар\s*[-–:№]?\s*([АБВГABCD])|variant\s*[-–:]?\s*([A-D]))\s*[:.]?\s*$/i;
+/* Толгойн мөрөнд бусад мэдээлэлтэй хамт: «хувилбар А, хугацаа: 40 мин», «Б хувилбар · 12-р анги» */
+const VINL=/(?:^|[\s(·—–\-|:,])(?:хувилбар\s*[-–:№]?\s*([АБВГABCD])|([АБВГABCD])\s*[-–.]?\s*хувилбар)(?![а-яөүёa-z])/i;
 function impSplitVariants(text){
   const L=String(text||'').split('\n'),out=[];let cur={v:null,lines:[]};
-  L.forEach(l=>{const m=l.match(VHEAD);if(m){const ch=(m[1]||m[2]||m[3]).toUpperCase();
-      if(cur.v!=null||cur.lines.some(x=>/^\s*\d{1,3}\s*[.)]/.test(x)))out.push(cur);
-      cur={v:VLET[ch]!=null?VLET[ch]:null,lines:cur.v==null&&!out.length?cur.lines.slice():[]};return;}
+  const hasQ=a=>a.some(x=>/^\s*\d{1,3}\s*[.)]/.test(x));
+  L.forEach(l=>{let m=l.match(VHEAD),inl=false;
+    /* мөр доторх хувилбарын нэр: асуулт, сонголт, хариултын гарчиг биш, богино толгойн мөр */
+    if(!m&&l.trim().length<=90&&!/^\s*(?:\d{1,3}\s*[.)]|[A-JА-Г]\s*[.)])/.test(l)&&!/хариу|түлхүүр|answer|сонго|аль\s+нь/i.test(l)){
+      const x=l.match(VINL);if(x){const ch=(x[1]||x[2]).toUpperCase();
+        /* шинэ хувилбар эхэлж байгаа үед л (өмнөх хэсэгт асуулт байгаа, эсвэл одоо хүртэл хувилбаргүй) */
+        if(VLET[ch]!=null&&VLET[ch]!==cur.v&&(cur.v==null||hasQ(cur.lines))){m=[null,ch];inl=true;}}}
+    if(m){const ch=(m[1]||m[2]||m[3]).toUpperCase();
+      let carry=[];
+      if(cur.v!=null||hasQ(cur.lines)){
+        /* өмнөх хувилбарын төгсгөлд үлдсэн дараагийн хуудасны толгой (БАТЛАВ, сургууль, шалгалтын нэр…) */
+        if(inl){let n=0;while(cur.lines.length&&n<10){const t=cur.lines[cur.lines.length-1].trim();
+            if(t&&(/^\d{1,3}[a-h]?\s*[(.)\-–—:]/i.test(t)||/^[•●▪◦·*\-–—]/.test(t)||t.length>120||/^(?:хариулт|блум|агуулга)/i.test(t)))break;
+            carry.unshift(cur.lines.pop());n++;}}
+        out.push(cur);}
+      cur={v:VLET[ch]!=null?VLET[ch]:null,lines:cur.v==null&&!out.length?cur.lines.slice():carry};
+      if(inl)cur.lines.push(l);return;}
     cur.lines.push(l);});
   out.push(cur);
   return out.filter(s=>s.lines.some(x=>x.trim())).map(s=>({v:s.v,text:s.lines.join('\n')}));
