@@ -1276,6 +1276,15 @@ body.student #studentApp{display:block}
   border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;box-shadow:var(--shadow);font-weight:700;font-variant-numeric:tabular-nums}
 .ox-q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;scroll-margin-top:70px}
 .ox-q.done{border-color:var(--leaf);box-shadow:inset 3px 0 0 var(--leaf)}
+.ex-fb{margin-top:8px;padding:7px 10px;border-radius:8px;font-size:.9rem;background:var(--bg)}.ex-fb.ok{color:var(--leaf)}.ex-fb.pt{color:#a06a00}.ex-fb.no{color:var(--stain)}
+.ox-q.ex-r{scroll-margin-top:10px}
+#studentApp .ox-q img{cursor:zoom-in}
+.ex-zoom{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column}
+.ex-zoom .ex-zs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center;justify-content:center}
+.ex-zoom img{width:100%;max-width:none;background:#fff;cursor:zoom-in}
+.ex-zoom.big .ex-zs{display:block}.ex-zoom.big img{width:250%;cursor:zoom-out}
+.ex-zoom p{color:#ddd;text-align:center;font-size:.85rem;margin:6px}
+.ex-zx{position:absolute;top:10px;right:10px;z-index:1;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:1.2rem}
 .ox-q h3{margin:0 0 6px;font-size:1rem;display:flex;gap:8px;align-items:baseline}
 .ox-q h3 small{color:var(--muted);font-weight:400;font-size:.8rem}
 .ox-text{white-space:pre-wrap;margin:0 0 8px;line-height:1.5}
@@ -12733,6 +12742,137 @@ function oxResend(body){
   $('#oxRe').onclick=async()=>{try{const r=await oxCall('oe_submit',body);oxShowResult(r,body.p_reason);}catch(e){oxResend(body);}};
 }
 
+/* ---------- 🎓 Элсэлтийн шалгалтын сорил: сурагч (index.html?esh=БАГШИЙН_КОД[&y=шалгалтын id]) — 22-р алхам ----------
+   Сурагч нэвтрэхгүй. Анги, нэрээ бичээд он сонгоно → асуултууд (түлхүүргүй) серверээс → илгээхэд сервер бодно,
+   дүн нь холбоосын багшид хадгалагдана. Шалгалт хөтчийн санах ойд хадгалагдахгүй — зөвхөн хариулт (жижиг). */
+const EX={t:'',list:null,me:{cls:'',name:''},ex:null,ans:[],t0:0,tick:null,done:false,res:null};
+const exKey=k=>'esh_'+EX.t+'_'+k;
+const exSave=(k,v)=>{try{localStorage.setItem(exKey(k),JSON.stringify(v));}catch(e){}};
+const exLoad=k=>{try{return JSON.parse(localStorage.getItem(exKey(k)));}catch(e){return null;}};
+const exDel=k=>{try{localStorage.removeItem(exKey(k));}catch(e){}};
+const exHead=sub=>`<div class="sq-head"><h1>🎓 ${esc(EX.ex?'Элсэлтийн шалгалт '+(EX.ex.year||'')+(EX.ex.variant?' · '+EX.ex.variant+' хувилбар':''):'Элсэлтийн шалгалтын сорил')}</h1>${sub?`<p>${sub}</p>`:''}</div>`;
+const exMsg=(t,b,c)=>{sqEl().innerHTML=exHead()+`<div class="panel" style="text-align:center"><h2 class="${c||''}">${t}</h2>${b||''}</div>`;};
+async function startEsh(){
+  document.body.classList.add('student');document.title='Элсэлтийн шалгалтын сорил';
+  const sp=new URLSearchParams(location.search);EX.t=String(sp.get('esh')||'').trim().toUpperCase();EX.want=sp.get('y')||'';
+  EX.me=Object.assign({cls:'',name:''},(()=>{try{return JSON.parse(localStorage.getItem('esh_me'))||{};}catch(e){return{};}})());
+  exMsg('Ачаалж байна...');
+  const pend=exLoad('pending');
+  if(pend){try{const r=await oxCall('esh_submit',pend);if(r&&r.ok){exDel('pending');}}catch(e){}}
+  try{const r=await oxCall('esh_home',{p_t:EX.t});if(!r||!r.ok)return exMsg(esc(r&&r.error||'Холбоос буруу байна.'),'','b');EX.list=r.list||[];}
+  catch(e){return exMsg('Ачаалж чадсангүй','<p>Интернэт холболтоо шалгаад хуудсаа дахин ачаална уу.</p>','b');}
+  exHome();
+}
+function exHome(){
+  EX.ex=null;clearInterval(EX.tick);const M=EX.me,ok=M.cls.trim()&&M.name.trim(),L=EX.list||[];
+  const byY={};L.forEach(x=>{(byY[x.year||0]=byY[x.year||0]||[]).push(x);});
+  const ys=Object.keys(byY).map(Number).sort((a,b)=>b-a);
+  sqEl().innerHTML=exHead('Он сонгоод сорилоо өгнө. Дуусмагц оноо, зөв хариулт шууд гарна.')+`<div class="panel">
+    <h2>Та хэн бэ?</h2>
+    <div class="bubgrp"><b>Анги</b><input class="ox-txt" id="exCls" maxlength="30" placeholder="Жишээ нь: 12а" value="${esc(M.cls)}" autocomplete="off"></div>
+    <div class="bubgrp"><b>Нэр</b><input class="ox-txt" id="exName" maxlength="60" placeholder="Овог нэр" value="${esc(M.name)}" autocomplete="off"></div>
+    <p class="ox-note" style="margin:8px 0 0">Таны дүн зөвхөн холбоос өгсөн багшид харагдана.</p></div>
+    <div class="panel"><h2>Он сонгох</h2>${ys.length?ys.map(y=>`<div class="bubgrp"><b>${y?y+' он':'Бусад'}</b><div class="clsbtns">${byY[y].map(x=>{const dn=exLoad('done_'+x.id);
+        return`<button type="button" class="clsbtn exY" data-id="${esc(x.id)}" ${ok?'':'disabled'}>${x.variant?esc(x.variant)+' хувилбар':'Сорил'} · ${+x.qn} асуулт${dn?` · <b>${Math.round(dn.got/dn.max*100)}%</b>`:''}${x.unoff?' ⚠':''}</button>`;}).join('')}</div></div>`).join('')
+      :'<p class="ox-note">Одоохондоо шалгалт байхгүй байна.</p>'}
+      ${L.some(x=>x.unoff)?'<p class="ox-note">⚠ — хариултын түлхүүр албан ёсны биш (бодож гаргасан).</p>':''}
+      <p class="ox-note">Эх сурвалж: Боловсролын үнэлгээний төв.</p>${ok?'':'<p class="ox-note" style="color:var(--stain)">Эхлээд анги, нэрээ бичнэ үү.</p>'}</div>`;
+  const upd=()=>{EX.me={cls:$('#exCls').value.trim(),name:$('#exName').value.trim()};try{localStorage.setItem('esh_me',JSON.stringify(EX.me));}catch(e){}
+    const on=!!(EX.me.cls&&EX.me.name);sqEl().querySelectorAll('.exY').forEach(b=>b.disabled=!on);};
+  $('#exCls').oninput=upd;$('#exName').oninput=upd;
+  sqEl().querySelectorAll('.exY').forEach(b=>b.onclick=()=>exOpen(b.dataset.id));
+  if(EX.want&&ok&&L.some(x=>x.id===EX.want)){const w=EX.want;EX.want='';exOpen(w);}
+}
+async function exOpen(id){
+  exMsg('Асуултуудыг ачаалж байна...','<p>Зурагтай тул хэдэн секунд болно.</p>');
+  let r;try{r=await oxCall('esh_paper',{p_t:EX.t,p_id:id});}catch(e){r=null;}
+  if(!r||!r.ok){exMsg(esc(r&&r.error||'Ачаалж чадсангүй. Интернэтээ шалгана уу.'),'<div class="btns" style="justify-content:center"><button class="btn" id="exBack">← Буцах</button></div>','b');$('#exBack').onclick=exHome;return;}
+  EX.ex=r.exam;EX.done=false;EX.res=null;const n=EX.ex.qs.length,s=exLoad('a_'+id);
+  EX.ans=Array.from({length:n},(_,i)=>String(s&&s.a&&s.a[i]||''));EX.t0=s&&s.t0||Date.now();
+  exRender();EX.tick=setInterval(exTick,1000);exTick();
+}
+const exQ=i=>EX.ex.qs[i];
+const exFilled=i=>{const a=String(EX.ans[i]||'');return a.replace(/-/g,'').length>0;};
+function exCard(i){
+  const q=exQ(i),a=String(EX.ans[i]||''),PL={1:'I',2:'II',3:'IV',4:'III',5:'II'},rev=EX.res&&EX.res[i];let body='';
+  if(q.p===1||q.p===2){const on=x=>q.p===2?a.includes(x):a===x;
+    if(q.ot&&q.ot.every((t,k)=>{t=String(t||"").trim().replace(/[.)]$/,"");return!t||t.toUpperCase()===q.o[k];}))q.ot=null;   /* «A»…«E» л бол — сонголтын текст биш */
+    body=q.ot?`<div class="ox-opts">${q.o.map((x,k)=>`<button type="button" class="ox-opt" data-i="${i}" data-o="${x}" aria-pressed="${on(x)}"><b>${x}.</b><span>${esc(q.ot[k]||'')}</span></button>`).join('')}</div>`
+      :`<div class="ox-bubs">${q.o.map(x=>`<button type="button" class="ox-b" data-i="${i}" data-o="${x}" aria-pressed="${on(x)}">${x}</button>`).join('')}</div>`;}
+  else if(q.p===5){const R=Math.max(1,Math.min(10,+q.r||1)),D=String(q.d||'0123456789'),t=(a+'-'.repeat(R)).slice(0,R);
+    body='<p class="ox-note" style="margin:0 0 8px">Мөр бүрт (a, b, c …) нэг цифр сонгоно.</p><div class="ox-m">'
+      +Array.from({length:R},(_,j)=>`<div class="ox-mr"><b>${M2LET[j]}</b>${q.s&&q.s[j]?`<span class="ox-ms">${esc(q.s[j])}</span>`:''}
+        <div class="ox-md" style="--n:${D.length}">${[...D].map(x=>`<button type="button" class="ox-b" data-i="${i}" data-j="${j}" data-o="${x}" aria-pressed="${t[j]===x}">${x}</button>`).join('')}</div></div>`).join('')+'</div>';}
+  else if(q.p===4){const t=(a+'----').slice(0,TF_N);
+    body=`<div class="ox-tf">${Array.from({length:TF_N},(_,j)=>`<span>${j+1}. ${esc(q.st&&q.st[j]||'')}</span>
+      <span class="ox-tfp"><button type="button" class="ox-b" data-i="${i}" data-j="${j}" data-o="Ү" aria-pressed="${t[j]==='Ү'}">Үнэн</button>
+      <button type="button" class="ox-b" data-i="${i}" data-j="${j}" data-o="Х" aria-pressed="${t[j]==='Х'}">Худал</button></span>`).join('')}</div>`;}
+  else body='<p class="ox-note" style="margin:0">Задгай даалгавар — цаасан дээр бодно, оноонд орохгүй.</p>';
+  const no=q.l?esc(String(q.l).slice(0,6)):i+1;
+  let fb='';
+  if(rev&&q.p!==3){const ok=+rev.g>=+rev.m&&+rev.m>0,part=+rev.g>0&&!ok,k=rev.k||'';
+    const kt=q.p===5?[...k].map((c,j)=>M2LET[j]+' → '+c).join(', '):q.p===4?[...k].map((c,j)=>(j+1)+'. '+(c==='Ү'?'Үнэн':'Худал')).join(', '):k;
+    fb=`<div class="ex-fb ${ok?'ok':part?'pt':'no'}">${ok?'✅ Зөв':part?'🟡 Хагас зөв':'❌ Буруу'} · ${+rev.g}/${+rev.m} оноо${k&&!ok?` · Зөв хариулт: <b>${esc(kt)}</b>`:''}</div>`;}
+  return`<h3>${no}. <small>${PL[q.p]} хэсэг</small></h3>${q.t?`<p class="ox-text">${esc(q.t)}</p>`:''}
+    ${q.img&&safeImg(q.img)?`<img src="${safeImg(q.img)}" alt="${no}-р асуултын зураг" loading="lazy">`:''}${body}${fb}`;
+}
+function exRender(){
+  const n=EX.ex.qs.length;
+  sqEl().innerHTML=exHead(esc(EX.me.name)+', '+esc(EX.me.cls))
+    +(EX.res?exSummary():`<div class="ox-top"><span id="exCnt"></span><span class="sq-timer" id="exTime">00:00</span></div>`)
+    +EX.ex.qs.map((q,i)=>`<div class="ox-q${!EX.res&&exFilled(i)?' done':''}${EX.res?' ex-r':''}" id="exq${i}">${exCard(i)}</div>`).join('')
+    +`<div class="panel"><div class="btns" style="margin:0">${EX.res
+      ?'<button class="btn" id="exAgain" style="flex:1">🔁 Дахин өгөх</button><button class="btn" id="exHomeB" style="flex:1">🎓 Өөр он</button>'
+      :'<button class="btn" id="exSubmit" style="width:100%;padding:14px;font-size:1.1rem">Дуусгаж илгээх</button>'}</div>
+      <div class="msg" id="exMsgB" style="color:var(--stain)"></div><p class="ox-note">Эх сурвалж: ${esc(EX.ex.source||'Боловсролын үнэлгээний төв')}</p></div>`;
+  if(EX.res){$('#exAgain').onclick=()=>{exDel('a_'+EX.ex.id);exOpen(EX.ex.id);};$('#exHomeB').onclick=exHome;sqEl().onclick=exImgTap;return;}
+  exCount();sqEl().onclick=exClick;$('#exSubmit').onclick=exAsk;
+}
+function exSummary(){
+  const g=+EX.sum.got,m=+EX.sum.max,pct=m>0?Math.round(g/m*100):0,n=EX.ex.qs.filter(q=>q.p!==3).length,
+    right=EX.res.filter((r,i)=>r&&exQ(i).p!==3&&+r.m>0&&+r.g>=+r.m).length;
+  return`<div class="panel" style="text-align:center"><h2>✅ Сорил дууслаа</h2><p style="margin:4px 0 0">Нийт <b>${m}</b> онооноос</p>
+    <div class="sq-big">${g} оноо</div><div class="ox-pct"><div class="ox-bar"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></div><b>${pct}%</b></div>
+    <p class="ox-note">${right} / ${n} асуулт бүрэн зөв · ${exClock(EX.sum.secs)}</p>
+    <p class="ox-wish">${pct>=90?'🌟 Гайхалтай!':pct>=70?'👏 Сайн байна!':pct>=50?'👍 Болж байна!':'💪 Бүү бууж өг!'}</p>
+    <p class="ox-note">Доор асуулт бүрийн зөв хариулт байна. Буруу хариулсан асуултаа сайн уншаарай.</p></div>`;
+}
+const exClock=s=>{s=Math.max(0,Math.round(+s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):String(m).padStart(2,'0'))+':'+String(x).padStart(2,'0');};
+function exTick(){const e=$('#exTime');if(!e||EX.res){clearInterval(EX.tick);return;}e.textContent='⏱ '+exClock((Date.now()-EX.t0)/1000);}
+function exCount(){const c=$('#exCnt'),need=EX.ex.qs.map((q,i)=>i).filter(i=>exQ(i).p!==3);if(c)c.textContent='Хариулсан: '+need.filter(exFilled).length+' / '+need.length;}
+/* Зураг дээр дарвал бүтэн дэлгэцээр томруулна: дахин дарвал 2.5 дахин, ✕ эсвэл гадна дарвал хаагдана */
+function exZoom(src){const o=document.createElement("div");o.className="ex-zoom";o.innerHTML=`<button type="button" class="ex-zx" aria-label="Хаах">✕</button><div class="ex-zs"><img src="${src}" alt="Томруулсан зураг"></div><p>Дахин дарвал илүү томорно</p>`;
+  document.body.appendChild(o);const im=o.querySelector("img");im.onclick=ev=>{ev.stopPropagation();o.classList.toggle("big");};o.onclick=()=>o.remove();}
+function exImgTap(e){const im=e.target.closest(".ox-q img");if(!im)return false;exZoom(im.src);return true;}
+function exClick(e){
+  if(exImgTap(e))return;
+  const b=e.target.closest('button[data-i]');if(!b||EX.res)return;
+  const i=+b.dataset.i,q=exQ(i),o=b.dataset.o;let a=String(EX.ans[i]||'');
+  if(q.p===4){const t=(a+'----').slice(0,TF_N).split(''),j=+b.dataset.j;t[j]=t[j]===o?'-':o;a=t.join('');if(/^-+$/.test(a))a='';}
+  else if(q.p===5){const R=Math.max(1,Math.min(10,+q.r||1)),t=(a+'-'.repeat(R)).slice(0,R).split(''),j=+b.dataset.j;t[j]=t[j]===o?'-':o;a=t.join('');if(/^-+$/.test(a))a='';}
+  else if(q.p===2){a=a.includes(o)?a.replace(o,''):a+o;a=[...a].sort().join('');}
+  else a=a===o?'':o;
+  EX.ans[i]=a;const card=$('#exq'+i);card.innerHTML=exCard(i);card.classList.toggle('done',exFilled(i));
+  exCount();exSave('a_'+EX.ex.id,{a:EX.ans,t0:EX.t0});
+}
+function exAsk(){
+  const need=EX.ex.qs.map((q,i)=>i).filter(i=>exQ(i).p!==3),left=need.filter(i=>!exFilled(i)).length,m=$('#exMsgB'),b=$('#exSubmit');
+  if(left&&!b.dataset.sure){b.dataset.sure='1';b.textContent='Тийм, илгээх';m.textContent=left+' асуултад хариулаагүй байна. Илгээх үү?';
+    const f=need.find(i=>!exFilled(i));const c=$('#exq'+f);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  exSend();
+}
+async function exSend(){
+  if(EX.done)return;EX.done=true;clearInterval(EX.tick);
+  const secs=Math.round((Date.now()-EX.t0)/1000),body={p_t:EX.t,p_id:EX.ex.id,p_cls:EX.me.cls,p_name:EX.me.name,p_ans:EX.ans,p_secs:secs};
+  exSave('pending',body);const b=$('#exSubmit');if(b){b.disabled=true;b.textContent='Илгээж байна...';}
+  let r;try{r=await oxCall('esh_submit',body,true);}catch(e){r=null;}
+  if(!r||!r.ok){EX.done=false;if(b){b.disabled=false;b.textContent='Дахин илгээх';}
+    $('#exMsgB').textContent=r&&r.error?r.error:'Илгээж чадсангүй — хариулт тань утсан дээр хадгалагдсан. Интернэтээ шалгаад дахин дарна уу.';
+    if(r&&r.error)exDel('pending');return;}
+  exDel('pending');exDel('a_'+EX.ex.id);exSave('done_'+EX.ex.id,{got:r.got,max:r.max});
+  EX.res=r.res||[];EX.sum={got:r.got,max:r.max,secs};exRender();window.scrollTo(0,0);
+}
+
 /* ---------- vocabulary quiz: student page ---------- */
 const SQ={api:'',quizId:'',quiz:null,sel:{cls:'',c1:'',c2:''},who:null,att:null,order:[],opt:{},i:0,answers:[],leaves:0,done:false,tick:null,offset:0,lastLeave:0,warnPending:false,inQuiz:false};
 const sqEl=()=>$('#studentApp');
@@ -14565,7 +14705,7 @@ var bgRet=false;
 })();
 
 {const sp=new URLSearchParams(location.search);
-  if(sp.get('quiz'))startStudent();else if(sp.get('exam'))startExam();else authBoot();}
+  if(sp.get('quiz'))startStudent();else if(sp.get('exam'))startExam();else if(sp.get('esh'))startEsh();else authBoot();}
 </script>
 </body>
 </html>

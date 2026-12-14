@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Багшийн цэс — Шалгалтын анализ</title>
+<meta name="theme-color" content="#047857">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#F8F4E6;--surface:#FFFDF7;--card:#fff;--ink:#101A16;--muted:#66736D;--line:#E8E2D0;--field:#FFFEFA;--field-line:#D8D1BE;--side:#FBF8EE;--chip:#EFEBDD;
+  --leaf:#047857;--leaf-soft:#E2F4EC;--stain:#B4314A;--stain-soft:#FBE9ED;--iodine:#A3620A;--iodine-soft:#FEF6E7;--blue:#3B5BDB;--blue-soft:#E7ECFE;--violet:#7048E8;--violet-soft:#F0EBFF;
+  --shadow:0 1px 2px rgba(16,26,22,.04),0 4px 14px rgba(16,26,22,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1512;--surface:#16211C;--card:#18241E;--ink:#E6EEEA;--muted:#9AAAA2;--line:#26352E;--field:#101915;--field-line:#33443C;--side:#121B17;--chip:#22302A;
+  --leaf:#4CC79A;--leaf-soft:#173A2C;--stain:#EF8098;--stain-soft:#43212A;--iodine:#E2B25C;--iodine-soft:#382C14;--blue:#8EA4F5;--blue-soft:#1E2742;--violet:#B39CF6;--violet-soft:#2A2342;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45}
+a{color:var(--leaf)}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.hdr{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 18px;background:linear-gradient(180deg,#F1F5E6 0%,var(--bg) 100%);border-bottom:1px solid var(--line)}
+@media (prefers-color-scheme:dark){.hdr{background:var(--bg)}}
+.hdr h1{margin:0;font-size:1.2rem;color:var(--leaf);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-weight:700;font-size:.78rem;white-space:nowrap}
+.p-leaf{background:var(--leaf);color:#fff}.p-soft{background:var(--leaf-soft);color:var(--leaf)}.p-io{background:var(--iodine-soft);color:var(--iodine)}
+.p-st{background:var(--stain-soft);color:var(--stain)}.p-bl{background:var(--blue-soft);color:var(--blue)}.p-vi{background:var(--violet-soft);color:var(--violet)}.p-gr{background:var(--chip);color:var(--muted)}
+@media (prefers-color-scheme:dark){.p-leaf{color:#0e1a15}}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem}
+.av{width:30px;height:30px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;font-weight:800}
+.layout{display:grid;grid-template-columns:236px minmax(0,1fr);max-width:1240px;margin:0 auto;min-height:calc(100vh - 54px)}
+.side{border-right:1px solid var(--line);padding:12px 9px;background:var(--side);display:flex;flex-direction:column;gap:2px;position:sticky;top:54px;align-self:start;height:calc(100vh - 54px);overflow:auto}
+.side a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.side a .i{width:28px;height:28px;border-radius:8px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.side a:hover{background:var(--leaf-soft)}
+.side a.on{background:var(--leaf);color:#fff}.side a.on .i{border-color:transparent}
+@media (prefers-color-scheme:dark){.side a.on{color:#0e1a15}}
+.side a.dim{color:var(--muted)}.side a small{margin-left:auto;font-size:.66rem;font-weight:700;padding:1px 7px;border-radius:999px}
+.side .sep{height:1px;background:var(--line);margin:8px 6px}
+.side .back{margin-top:auto;font-size:.86rem;color:var(--leaf);border:1.5px dashed #A7D7BF;justify-content:center}
+.main{padding:18px 22px 40px;min-width:0}
+h2{margin:0 0 4px;font-size:1.3rem}h3{margin:0 0 8px;font-size:1.02rem}
+.sub{color:var(--muted);font-size:.86rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.kpi{border-radius:14px;padding:12px;border:1px solid var(--line);background:var(--card);display:flex;gap:12px;align-items:center}
+.kpi .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;flex:none}
+.kpi b{display:block;font-size:1.3rem;line-height:1.1}.kpi span{font-size:.78rem;color:var(--muted)}
+.g2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:.95rem;overflow-wrap:anywhere}.row .t span{font-size:.8rem;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;width:120px}.bar i{display:block;height:100%;border-radius:99px;background:#2E9E68}
+.bar.y i{background:#E0A526}.bar.r i{background:var(--stain)}
+.avg{font-size:.8rem;font-weight:700;color:var(--leaf);width:120px}.avg.y{color:var(--iodine)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:7px 12px;font-weight:700;font-size:.86rem;border:1.5px solid var(--field-line);background:var(--card);color:var(--ink);white-space:nowrap;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--leaf)}
+.btn.pr{background:var(--leaf);border-color:var(--leaf);color:#fff}@media (prefers-color-scheme:dark){.btn.pr{color:#0e1a15}}
+.btn.sm{padding:4px 9px;font-size:.8rem;border-radius:8px}.btn.gh{border-color:#A7D7BF;color:var(--leaf);background:var(--leaf-soft)}
+.btn.big{padding:10px 18px;font-size:.98rem;border-radius:12px}.btn.danger{color:var(--stain);border-color:var(--stain-soft)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.stat div{background:var(--side);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.stat b{font-size:1.3rem;display:block;line-height:1.15}.stat span{font-size:.78rem;color:var(--muted)}
+.weak{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.weak div{display:flex;align-items:center;gap:8px;font-size:.86rem}.weak .bar{width:100px}.weak .bar i{background:var(--stain)}
+.note{font-size:.82rem;color:var(--muted);background:var(--side);border-radius:10px;padding:8px 10px;border:1px dashed var(--line)}
+.warn{font-size:.86rem;background:var(--iodine-soft);color:var(--iodine);border-radius:10px;padding:8px 12px;margin:8px 0}
+.err{font-size:.86rem;background:var(--stain-soft);color:var(--stain);border-radius:10px;padding:8px 12px;margin:8px 0}
+.lib3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lc{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);cursor:pointer}
+.lc b{display:block;font-size:.92rem}.lc span{font-size:.78rem;color:var(--muted)}
+.seg{display:inline-flex;background:var(--chip);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;padding:7px 16px;border-radius:9px;font-weight:700;font-size:.9rem;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--leaf);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.in,.srch{border:1.5px solid var(--field-line);background:var(--field);border-radius:10px;padding:7px 11px;font-size:.92rem;width:100%}
+.srch{flex:1;min-width:200px;width:auto}
+.chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.chips em{font-style:normal;font-size:.8rem;color:var(--muted);margin-right:2px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:3px 11px;font-size:.82rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--leaf);border-color:var(--leaf);color:#fff}@media (prefers-color-scheme:dark){.chip.on{color:#0e1a15}}
+.yr{background:var(--chip);color:var(--muted);font-weight:800;font-size:.85rem;padding:6px 14px}
+.list{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.it{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.yr+.it,.list>.it:first-child{border-top:0}
+.it .doc{width:40px;height:48px;border-radius:8px;background:var(--side);border:1px solid var(--line);display:grid;place-items:center;font-size:1.2rem;flex:none}
+.it .t{flex:1;min-width:220px}.it .t b{font-size:.98rem}.it .t .mt{font-size:.8rem;color:var(--muted);margin-top:2px}.it .t .tg{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.it.hid{opacity:.6}
+.tp-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;margin-top:12px;align-items:start}
+.topics{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px;font-size:.84rem;position:sticky;top:66px;max-height:calc(100vh - 80px);overflow:auto}
+.topics .gh{font-weight:800;font-size:.74rem;color:var(--muted);padding:8px 8px 3px;letter-spacing:.03em}
+.topics button{display:flex;width:100%;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;border:0;background:transparent;text-align:left;cursor:pointer}
+.topics button:hover{background:var(--leaf-soft)}
+.topics button i{font-style:normal;color:var(--muted);font-size:.74rem;width:22px;flex:none}
+.topics button span{margin-left:auto;font-size:.72rem;color:var(--muted);background:var(--chip);border-radius:99px;padding:0 7px}
+.topics button.on{background:var(--leaf-soft);color:var(--leaf);font-weight:700}.topics button.on span{background:var(--leaf);color:#fff}
+.topics button .dot{width:7px;height:7px;border-radius:50%;background:var(--leaf);flex:none}
+.topics button.zero{opacity:.45}
+.qc{display:flex;gap:12px;padding:11px 14px;border-top:1px solid var(--line);align-items:flex-start}
+.qc:first-child{border-top:0}.qc.sel{background:var(--leaf-soft)}
+.qc input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--leaf)}
+.qc .t{flex:1;min-width:0}.qc .src{font-size:.75rem;color:var(--muted);font-weight:600}
+.qc .q{font-size:.92rem;margin:2px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.qc .op{display:flex;gap:6px 16px;font-size:.84rem;flex-wrap:wrap;align-items:center}.qc .op .k{color:var(--leaf);font-weight:800}
+.qimg{max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--line);margin:4px 0;background:#fff}
+.bl{font-size:.72rem;font-weight:700;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.b1{background:#FDE7D3;color:#9A4A0B}.b2{background:#FCE3C8;color:#9A4A0B}.b3{background:#FBD5B2;color:#8C3B06}.b4{background:#F9C8A4;color:#7E2E0A}.b5{background:#F4B3A0;color:#7A1F1F}.b6{background:#E89A9A;color:#5E1111}
+.cart{position:sticky;bottom:12px;display:flex;align-items:center;gap:12px;margin-top:12px;background:#14211B;color:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);flex-wrap:wrap}
+.cart .c{white-space:nowrap;background:#2E9E68;border-radius:99px;padding:2px 10px;font-weight:800}.cart small{color:#B9C9C0}
+.cart .btn{background:transparent;color:#fff;border-color:#4B5B54}.cart .btn.pr{margin-left:auto;background:#34D399;border-color:#34D399;color:#06281B}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,24,17,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+.dlg{width:min(940px,100%);background:var(--card);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
+.dlg>.dh,.dlg>.df{flex:none}.dlg>.db{overflow:auto;min-height:0}
+.dlg .dh{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--leaf-soft),var(--card))}
+.dlg .dh h2{font-size:1.15rem;margin:0}.dlg .dh .x{margin-left:auto;border:0;background:transparent;font-size:1.3rem;color:var(--muted);cursor:pointer}
+.dlg .db{padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.dlg .db.one{display:block}
+.dlg .df{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--line);background:var(--side);flex-wrap:wrap}
+.fl{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.fl>label{font-size:.8rem;font-weight:700;color:var(--muted)}
+.radio{display:flex;gap:8px;flex-wrap:wrap}.radio label{border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;font-size:.86rem;font-weight:600;cursor:pointer;display:flex;gap:6px;align-items:center}
+.radio label.on{border-color:var(--leaf);background:var(--leaf-soft);color:var(--leaf)}.radio input{accent-color:var(--leaf)}
+.radio label.off{opacity:.5;cursor:not-allowed}
+.hb{display:flex;align-items:center;gap:8px;font-size:.84rem;margin:5px 0}.hb .lb{width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb .bar{flex:1;width:auto}.hb b{width:24px;text-align:right}
+.ok{display:flex;align-items:flex-start;gap:8px;font-size:.88rem;padding:4px 0}
+.ok .s{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:900;flex:none}
+.s.g{background:var(--leaf-soft);color:var(--leaf)}.s.w{background:var(--iodine-soft);color:var(--iodine)}.s.r{background:var(--stain-soft);color:var(--stain)}
+.ord{font-size:.84rem;max-height:260px;overflow:auto}.ord div{display:flex;gap:6px;align-items:center;padding:4px 8px;border:1px solid var(--line);border-radius:9px;margin-bottom:4px}
+.ord div i{font-style:normal;color:var(--muted);font-weight:700;width:22px}.ord div span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ord div button{border:0;background:transparent;cursor:pointer;color:var(--muted);padding:0 3px;font-size:.9rem}
+.blk{display:flex;gap:6px;align-items:flex-end;height:84px;padding:0 4px}
+.blk div{flex:1;text-align:center;font-size:.72rem}.blk div i{display:block;border-radius:6px 6px 0 0}
+table.tg{width:100%;border-collapse:collapse;font-size:.84rem}
+table.tg th{text-align:left;font-size:.74rem;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--side);position:sticky;top:0}
+table.tg td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tg select{border:1.5px solid var(--field-line);border-radius:8px;padding:3px 6px;background:var(--field);max-width:250px}
+table.tg tr.lo{background:var(--iodine-soft)}table.tg tr.lo select.tc{border-color:#E0A526}
+table.tg .qt{max-width:420px;overflow-wrap:anywhere}
+table.tg img{max-width:220px;max-height:90px;border-radius:6px;border:1px solid var(--line);background:#fff;display:block}
+.tgwrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.gate{max-width:520px;margin:12vh auto;text-align:center}
+.gate .card{padding:24px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:80;background:#14211B;color:#fff;border-radius:12px;padding:10px 14px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:420px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:12px}
+.soon{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted)}
+.cls{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.cls details{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
+.cls summary{cursor:pointer;font-weight:700}.cls ol{margin:8px 0 0;padding-left:22px;font-size:.86rem;columns:2}
+.take{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.take a{border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--card);text-decoration:none;color:var(--ink)}
+.take a:hover{border-color:var(--leaf)}.take a i{font-style:normal;font-size:1.8rem;display:block}.take a b{display:block;font-size:1.02rem;margin:4px 0 2px}.take a span{font-size:.82rem;color:var(--muted)}
+.menu-btn{display:none;border:1.5px solid var(--field-line);background:var(--card);border-radius:10px;padding:5px 10px;font-weight:700;cursor:pointer}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}.side{position:fixed;left:0;top:54px;bottom:0;height:auto;width:250px;z-index:30;transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.15)}
+  body.nav .side{transform:none}.menu-btn{display:inline-block}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.dlg .db,.tp-grid{grid-template-columns:1fr}.lib3,.take{grid-template-columns:1fr}
+  .topics{position:static;max-height:280px}.main{padding:14px 12px 40px}.who .nm{display:none}
+  .row{flex-wrap:wrap}.row .t{flex-basis:100%}
+}
+/* ---- 📖 Онол ---- */
+.th-grid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;margin-top:12px;align-items:start}
+.th-toc{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px;font-size:.84rem;position:sticky;top:66px;max-height:calc(100vh - 80px);overflow:auto}
+.th-toc .bk{font-weight:800;padding:6px 8px;color:var(--leaf)}
+.th-toc details{margin:0}.th-toc summary{cursor:pointer;font-weight:700;padding:5px 8px;border-radius:8px}.th-toc summary:hover{background:var(--leaf-soft)}
+.th-toc a{display:flex;gap:6px;align-items:flex-start;padding:4px 8px 4px 18px;border-radius:8px;color:var(--ink);text-decoration:none;line-height:1.3}
+.th-toc a:hover{background:var(--leaf-soft)}.th-toc a.on{background:var(--leaf);color:#fff}
+.th-toc a i{font-style:normal;font-size:.68rem;font-weight:800;color:var(--leaf);background:var(--leaf-soft);border-radius:6px;padding:0 5px;flex:none;margin-top:1px}
+.th-toc a.on i{background:#fff}.th-toc a.hid{opacity:.5}
+.th-read{min-width:0}
+.th-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.th-doc{background:#fff;color:#264653;border:1px solid var(--line);border-radius:14px;padding:22px 28px;font-family:Arial,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;box-shadow:var(--shadow);overflow-x:auto}
+.th-doc p{margin:0 0 8px}.th-doc h2,.th-doc h3,.th-doc h4{color:#1B7F79;margin:16px 0 8px;line-height:1.3}
+.th-doc h2{font-size:1.35rem}.th-doc h3{font-size:1.15rem}.th-doc h4{font-size:1.02rem}
+.th-doc table{border-collapse:collapse;margin:8px 0 12px;width:100%}.th-doc td{border:1px solid #9CCBC4;padding:5px 8px;vertical-align:top}
+.th-doc td p{margin:0 0 2px}
+.th-doc img{max-width:100%;height:auto;vertical-align:middle;border-radius:4px}
+.th-doc img.ld{min-height:60px;min-width:80px;background:#F4FAF9}
+.th-imp table.tg td{font-size:.8rem}
+.prog{height:10px;border-radius:99px;background:var(--chip);overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--leaf);transition:width .2s}
+@media (max-width:860px){.th-grid{grid-template-columns:1fr}.th-toc{position:static;max-height:320px}.th-doc{padding:14px}}
+/* ---- 🏦 Даалгаврын сан ---- */
+table.bk-m{width:100%;border-collapse:separate;border-spacing:0;font-size:.85rem;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bk-m th{background:var(--side);padding:8px 6px;font-size:.76rem;color:var(--muted);text-align:center;border-bottom:1px solid var(--line)}
+.bk-m th:first-child,.bk-m td:first-child{text-align:left;padding-left:12px}
+.bk-m td{padding:6px;border-bottom:1px solid var(--line);text-align:center}
+.bk-m tr.gh td{background:var(--side);font-weight:800;color:var(--leaf);font-size:.8rem}
+.bk-m tr.r{cursor:pointer}.bk-m tr.r:hover td{background:var(--leaf-soft)}
+.bk-m td.n b{font-size:.95rem}.bk-m td.n small{display:block;font-size:.68rem;color:var(--iodine)}
+.bk-m td.z{background:var(--stain-soft)}.bk-m td.y{background:var(--iodine-soft)}.bk-m td.g{background:var(--leaf-soft)}
+.bk-m td.t{min-width:200px}.bk-m td.t i{font-style:normal;font-weight:800;color:var(--leaf);margin-right:6px}
+.bk-lv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0}
+.bk-lv div{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:var(--card)}
+.bk-lv b{display:block;font-size:1.3rem}.bk-lv span{font-size:.75rem;color:var(--muted)}
+.bq{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.bq.dr{border-style:dashed;border-color:var(--iodine)}
+.bq input[type=checkbox]{width:18px;height:18px;accent-color:var(--leaf);margin-top:3px;flex:none}
+.bq .bd{flex:1;min-width:0}.bq .hd{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:5px}
+.bq .tx{white-space:pre-wrap;font-weight:600}
+.bq ol{margin:6px 0 0;padding-left:0;list-style:none;font-size:.9rem}.bq ol li{padding:2px 6px;border-radius:6px}
+.bq ol li.ok{background:var(--leaf-soft);color:var(--leaf);font-weight:700}
+.bq img{max-width:min(100%,420px);border-radius:8px;margin-top:6px;display:block}
+.bq .wr{font-size:.8rem;color:var(--iodine);margin-top:4px}
+.bk-plan{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.bk-plan label{font-size:.72rem;color:var(--muted);display:block;text-align:center}
+.bk-plan input{width:100%;text-align:center}
+@media (max-width:700px){.bk-lv,.bk-plan{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{.side,.hdr,.cart{display:none}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <button type="button" class="menu-btn" id="menuBtn" aria-label="Цэс">☰</button>
+  <h1>Шалгалтын анализ</h1><span class="pill p-leaf">Багшийн цэс</span><span class="pill p-soft" id="libPill" hidden>📚 Биологийн сан</span>
+  <div class="who"><span class="sub nm" id="whoName"></span><span class="av" id="whoAv">?</span></div>
+</header>
+<div id="gate" class="gate" hidden></div>
+<div class="layout" id="app" hidden>
+  <nav class="side" id="side">
+    <a href="#home" data-r="home"><span class="i">🏠</span>Нүүр</a>
+    <a href="#theory" data-r="theory"><span class="i">📖</span>Онол</a>
+    <a href="#bank" data-r="bank"><span class="i">🏦</span>Даалгаврын сан</a>
+    <a href="#esh" data-r="esh"><span class="i">🎓</span>Элсэлтийн шалгалт</a>
+    <a href="#lib" data-r="lib" id="navLib"><span class="i">📚</span>Материалын сан</a>
+    <a href="#exams" data-r="exams"><span class="i">📝</span>Миний шалгалтууд</a>
+    <a href="#take" data-r="take"><span class="i">🖨️</span>Шалгалт авах</a>
+    <a href="#cls" data-r="cls"><span class="i">👥</span>Ангиуд, сурагчид</a>
+    <a href="#ana" data-r="ana"><span class="i">📊</span>Анализ</a>
+    <a href="#prep" data-r="prep" class="dim"><span class="i">🎯</span>Элсэлтийн бэлтгэл<small class="p-gr">удахгүй</small></a>
+    <div class="sep" id="pubSep" hidden></div>
+    <a href="#pub" data-r="pub" id="navPub" hidden><span class="i">📤</span>Сан руу нийтлэх<small class="p-io">эзэн</small></a>
+    <a class="back" href="index.html" id="toAnaliz">↗ Анализ программ</a>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+<script>
+'use strict';
+/* ==========================================================================
+   Багшийн цэс — Шалгалтын анализ программын ХАЯЛГА. Шалгалт, хуудас, камер, бүрэн анализ нь index.html-д.
+   • Нэг данс, нэг өгөгдөл: index.html-ийн нэвтрэлт (shalgalt-session), өгөгдөл (shalgalt-analiz-v2)-ийг уншина.
+   • Энэ хуудас багшийн өгөгдлийг ӨӨРЧЛӨХГҮЙ. Шинэ шалгалтыг shalgalt-inbox-оор index.html руу дамжуулна.
+   • Товч анализыг index.html compute()-оор бодож shalgalt-bagsh-sum-д бичдэг — энд дахин тоолохгүй.
+   • Материалын сан: Supabase lib_* функцүүд (supabase-setup-19.sql).
+   ========================================================================== */
+const SB_URL='https://jmaqwtbyyfdgasgtspgl.supabase.co';
+const SB_KEY='sb_publishable_Lf_cFeqPJcEn_zf9O21tXA_SH79pU-m';   // нийтэд ил байх зориулалттай түлхүүр
+const K={db:'shalgalt-analiz-v2',sess:'shalgalt-session',sync:'shalgalt-sync',sum:'shalgalt-bagsh-sum',inbox:'shalgalt-inbox',door:'shalgalt-door',
+  pick:'bagsh-pick',pub:'bagsh-pub',tags:'bagsh-tags-'};
+
+/* ---------- Биологийн тогтмол сэдвийн жагсаалт (2026-12-11, эзэн баталсан). Код нь хэзээ ч өөрчлөгдөхгүй — нэрийг засаж болно. ---------- */
+const TOPIC_GROUPS=[
+  ['А','Эс ба молекул',[['А1','Биологийн судалгааны арга, микроскоп'],['А2','Эсийн химийн найрлага'],['А3','Фермент'],['А4','Эсийн бүтэц, органоид, мембран'],['А5','Эсийн хуваагдал (митоз, мейоз)']]],
+  ['Б','Бодисын солилцоо',[['Б1','Фотосинтез'],['Б2','Эсийн амьсгал, исгэлэн']]],
+  ['В','Амьд биеийн олон янз байдал',[['В1','Ангилал зүй, амьд биеийн шинж'],['В2','Вирус, бактери, мөөг, нэг эст'],['В3','Ургамлын бүтэц, ангилал'],['В4','Ургамлын амьдралын үйл'],['В5','Амьтны ангилал, бүтэц, зан төрх']]],
+  ['Г','Хүний бие',[['Г1','Хоол боловсруулалт, шим тэжээл'],['Г2','Цус, цусны эргэлт'],['Г3','Амьсгалын эрхтэн'],['Г4','Ялгаруулалт, гомеостаз'],['Г5','Мэдрэлийн систем, мэдрэхүй'],['Г6','Дотоод шүүрэл (гормон)'],['Г7','Тулгуур-хөдөлгөөний эрхтэн'],['Г8','Дархлаа, халдварт өвчин'],['Г9','Үржил, хөгжил']]],
+  ['Д','Удамшил ба хувьсал',[['Д1','ДНХ, РНХ, уураг нийлэгжил'],['Д2','Удамшлын хууль, бодлого'],['Д3','Хувьсамтгай чанар, мутаци'],['Д4','Биотехнологи, генийн инженерчлэл'],['Д5','Хувьсал, байгалийн шалгарал']]],
+  ['Е','Экологи',[['Е1','Экосистем, хүнсний хэлхээ, энергийн урсгал'],['Е2','Бодисын эргэлт (C, N, ус)'],['Е3','Популяци, бүлгэмдэл'],['Е4','Хүн ба байгаль орчин, хамгаалал']]]];
+/* AI-д илгээх дэлгэрэнгүй тайлбар (сэдэв ялгахад тусална) */
+const TOPIC_HINT={А2:'ус, эрдэс, нүүрс ус, липид, уураг',А4:'органоид, мембранаар зөөвөрлөх',В2:'вирус, бактери, мөөг, нэг эст эукариот',В4:'зөөвөрлөлт, ууршилт, үржил, ургамлын гормон',
+  Г4:'бөөр, арьс, биеийн температур',Д2:'Мендель, цусны бүлэг, хүйстэй холбоотой удамшил',Е2:'нүүрстөрөгч, азот, усны эргэлт'};
+const TOPICS=TOPIC_GROUPS.flatMap(g=>g[2]);const TNAME=Object.fromEntries(TOPICS);
+const BLOOM=[[1,'Санах'],[2,'Ойлгох'],[3,'Хэрэглэх'],[4,'Задлан шинжлэх'],[5,'Үнэлэх'],[6,'Бүтээх']];const BNAME=Object.fromEntries(BLOOM);
+const KINDS=[['soril','Сорил'],['yavts','Явцын'],['uliral','Улирлын'],['elselt','Элсэлтийн шалгалт']];const KNAME=Object.fromEntries(KINDS);
+
+/* ---------- жижиг туслахууд ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lsGet=k=>{try{return localStorage.getItem(k)||'';}catch(e){return'';}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true;}catch(e){return false;}};
+const lsJ=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||4500);}
+const h32=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);};
+/* index.html-ийн bgSig()-тэй ЯГ ижил байх ёстой — товч анализ хуучирсан эсэхийг мэднэ */
+const bgSig=e=>h32(JSON.stringify([e.students||[],(e.exam.questions||[]).map(q=>[q.key,q.points,q.part,q.topic,q.rows,q.scale,q.tfmode,(q.alt||[]).map(x=>x&&x.key)]),e.exam.p2mode||'',e.exam.variants||null]));
+const blCls=b=>b>=1&&b<=6?'bl b'+b:'bl';
+const blTag=b=>b>=1&&b<=6?`<span class="${blCls(b)}">${b} ${esc(BNAME[b])}</span>`:'';
+const L5='ABCDE';
+/* Асуултын хэсэг: 1 = I (тест), 2 = II (мөр), 4 = Ү/Х, 3 = задгай — дэлгэцэнд I, II, III, IV */
+const partOf=q=>q.part===2?2:q.part===4?4:q.part===3?3:1;
+const PART_LBL={1:'I',2:'II',4:'III',3:'IV'},PART_RANK={1:0,2:1,4:2,3:3};
+
+/* ---------- Supabase (index.html-тэй ижил нэвтрэлтийн хадгалалт) ---------- */
+let SESS=null;
+function sessRead(){try{return JSON.parse(lsGet(K.sess)||'null');}catch(e){return null;}}
+let tokP=null;
+async function token(){
+  const o=sessRead();if(o&&SESS&&o.user&&o.user.id===SESS.user.id&&o.expires_at>=SESS.expires_at)SESS=o;   // нөгөө цонх шинэчилсэн бол
+  if(!SESS)throw Object.assign(new Error('Нэвтрээгүй байна.'),{status:401});
+  if(SESS.expires_at-90>Date.now()/1000)return SESS.access_token;
+  if(!tokP)tokP=(async()=>{
+    const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SESS.refresh_token})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.access_token){const o2=sessRead();if(o2&&o2.refresh_token!==SESS.refresh_token){SESS=o2;return o2.access_token;}throw Object.assign(new Error('Нэвтрэлтийн хугацаа дууссан.'),{status:401});}
+    SESS={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:{id:j.user.id,email:j.user.email}};
+    lsSet(K.sess,JSON.stringify(SESS));return SESS.access_token;})().finally(()=>{tokP=null;});
+  return tokP;
+}
+async function sbReq(path,opt){
+  opt=opt||{};const tok=await token();let r;
+  try{r=await fetch(SB_URL+path,Object.assign({},opt,{headers:Object.assign({apikey:SB_KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json'},opt.headers||{})}));}
+  catch(e){throw Object.assign(new Error('Интернэт холболт алга.'),{net:true});}
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+  if(!r.ok){const e=new Error((j&&(j.message||j.msg||j.error))||('Серверийн алдаа ('+r.status+')'));e.status=r.status;e.code=j&&j.code;throw e;}
+  return j;
+}
+const rpc=(f,a)=>sbReq('/rest/v1/rpc/'+f,{method:'POST',body:JSON.stringify(a||{})});
+const missingFn=e=>e&&(e.status===404||e.code==='PGRST202'||/could not find|schema cache/i.test(e.message||''));
+
+/* ---------- төлөв ---------- */
+const S={me:null,owner:false,access:false,libSql:true,db:{exams:[],classes:[]},stale:false,lib:null,libErr:'',view:'year',
+  f:{grade:'all',kind:'all',q:''},topic:'Д2',tf:{yr:'all',bl:'all',img:false},sel:null};
+
+/* ---------- эхлэл ---------- */
+function gate(kind,msg){
+  $('#app').hidden=true;const g=$('#gate');g.hidden=false;
+  const T={
+    login:['🔐 Нэвтэрнэ үү','Багшийн цэс нь «Шалгалтын анализ» программын данстай нэг. Эхлээд нэвтэрнэ үү.','<a class="btn pr big" href="index.html?door=bagsh">Нэвтрэх →</a>'],
+    wait:['⏳ Эрх хүлээж байна','Программын эзэн таны эрхийг нээмэгц Багшийн цэс ажиллана.','<a class="btn big" href="index.html">Анализ программ руу</a>'],
+    closed:['📚 Одоохондоо нээгдээгүй','Багшийн цэс, материалын сан эхний шатанд зөвхөн программын эзний эрх өгсөн багш нарт нээлттэй. Шалгалт, анализ бүгд өмнөх шигээ үндсэн программд байна.','<a class="btn pr big" href="index.html">Анализ программ руу →</a>'],
+    err:['⚠ Ачаалж чадсангүй',msg||'','<button class="btn pr big" onclick="location.reload()">Дахин оролдох</button> <a class="btn big" href="index.html">Анализ программ</a>']}[kind];
+  g.innerHTML=`<div class="card"><h2>${T[0]}</h2><p class="sub" style="font-size:.95rem">${esc(T[1])}</p><div style="margin-top:14px">${T[2]}</div></div>`;
+}
+async function boot(){
+  SESS=sessRead();
+  if(!SESS||!SESS.user)return gate('login');
+  let st;
+  try{st=(await rpc('my_status'))[0];}
+  catch(e){if(e.status===401)return gate('login');return gate('err',e.message);}
+  if(!st)return gate('login');
+  if(st.mfa_needed)return gate('login');
+  if(!st.approved)return gate('wait');
+  S.me={id:SESS.user.id,name:st.name||'',email:st.email||''};S.owner=!!st.is_owner;
+  try{S.access=!!(await rpc('lib_access'));}
+  catch(e){if(missingFn(e)){S.libSql=false;S.access=S.owner;}else return gate('err',e.message);}
+  if(!S.access)return gate('closed');
+  lsSet(K.door,lsGet(K.door)||'bagsh');   // энэ төхөөрөмж дээр нэвтрэх хэсэгт 3 хаалга гарна
+  $('#whoName').textContent=(S.me.name||S.me.email)+(S.owner?' · эзэн':'');$('#whoAv').textContent=(S.me.name||S.me.email||'?').trim().charAt(0).toUpperCase();
+  $('#libPill').hidden=false;$('#navPub').hidden=$('#pubSep').hidden=!S.owner;
+  await loadData();
+  $('#gate').hidden=true;$('#app').hidden=false;
+  route();libLoad();
+}
+/* Өгөгдөл: энэ төхөөрөмж дээрх (index.html хадгалсан). Үүлэнд шинэ хувилбар байвал түүнийг ХАРУУЛНА (бичихгүй). */
+async function loadData(){
+  const local=lsJ(K.db,null),sync=lsJ(K.sync,null),mine=sync&&sync.uid===S.me.id;
+  S.db=local&&mine?local:{exams:[],classes:[]};S.stale=false;
+  try{const r=(await sbReq('/rest/v1/teachers?select=rev&id=eq.'+S.me.id))[0];
+    if(r&&(!mine||r.rev!==sync.rev)&&!(mine&&sync.dirty)){
+      const d=(await sbReq('/rest/v1/teachers?select=data&id=eq.'+S.me.id))[0];
+      if(d&&d.data&&Array.isArray(d.data.exams)){S.db=d.data;S.stale=true;}}}
+  catch(e){/* офлайн — энд байгааг харуулна */}
+  S.db.exams=(S.db.exams||[]).filter(e=>e&&e.exam);S.db.classes=S.db.classes||[];
+}
+addEventListener('storage',e=>{if(e.key===K.db||e.key===K.sum){if(e.key===K.db){const l=lsJ(K.db,null),s=lsJ(K.sync,null);if(l&&s&&S.me&&s.uid===S.me.id){S.db=l;S.stale=false;}}route();}});
+
+/* ---------- шалгалтын туслахууд ---------- */
+function examGrade(e){
+  if(+e.exam.grade>=1&&+e.exam.grade<=12)return+e.exam.grade;
+  const cnt={};(e.students||[]).forEach(s=>{const m=/^(\d{1,2})/.exec(String(s.cls||''));if(m)cnt[m[1]]=(cnt[m[1]]||0)+1;});
+  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(top&&+top<=12)return+top;
+  const m=String(e.exam.title||'').match(/(?:^|[\s,(])(\d{1,2})\s*-?\s*р\s+анги/i)||String(e.exam.title||'').match(/^\s*(\d{1,2})(?=[\s\-.,:]|$)/);
+  const g=m?+m[1]:0;return g>=1&&g<=12?g:0;
+}
+const exName=e=>String(e.exam.title||'').trim()||'Нэргүй шалгалт';
+const exCls=e=>[...new Set((e.students||[]).map(s=>s.cls).filter(Boolean))].sort();
+const sumOf=e=>{const m=lsJ(K.sum,{})||{},s=m[e.id];if(!s)return null;return Object.assign({fresh:s.sig===bgSig(e)},s);};
+const byDate=(a,b)=>(b.exam.date||'').localeCompare(a.exam.date||'')||((b.students||[]).length-(a.students||[]).length);
+/* index.html руу: тухайн шалгалт, таб; «← Багшийн цэс» товчтой */
+const toApp=(id,tab)=>'index.html?from=bagsh'+(id?'&open='+encodeURIComponent(id):'')+(tab?'&tab='+tab:'');
+const pctTone=p=>p>=80?'':p>=60?'':'y';
+
+/* ---------- цэс ---------- */
+function route(){
+  const r=(location.hash||'#home').slice(1).split('/')[0]||'home';
+  document.querySelectorAll('#side a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
+  document.body.classList.remove('nav');
+  const P={home:pHome,theory:pTheory,bank:pBank,esh:pEsh,lib:pLib,exams:pExams,take:pTake,cls:pCls,ana:pAna,prep:pPrep,pub:pPub}[r]||pHome;
+  if(r==='pub'&&!S.owner)return pHome();
+  P();
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0);});
+$('#menuBtn').onclick=()=>document.body.classList.toggle('nav');
+const staleNote=()=>S.stale?`<div class="warn">☁ Үүлэнд шинэ өгөгдөл байна — одоо түүнийг харуулж байна. Товч анализ шинэчлэгдэхийн тулд <a href="index.html?from=bagsh">Анализ программыг</a> нэг удаа нээнэ үү.</div>`:'';
+
+/* ===== Нүүр ===== */
+function sumCard(e,big){
+  const s=sumOf(e);
+  const head=`<h3>📊 Товч анализ · ${esc(exName(e))}</h3><div class="sub">${esc(exCls(e).join(', ')||'')}${exCls(e).length?' · ':''}${(e.students||[]).length} сурагч</div>`;
+  if(!s)return`${head}<div class="note" style="margin:10px 0">Товч дүн хараахан бодогдоогүй байна. «Бүрэн анализ» дарахад үндсэн программ бодож, энд ч гарна.</div>
+    <a class="btn pr big" style="width:100%" href="${toApp(e.id,'analysis')}">📊 Бүрэн анализ →</a>`;
+  return`${head}${s.fresh?'':'<div class="warn" style="margin:8px 0 0">Хариулт өөрчлөгдсөн — доорх тоо өмнөх. «Бүрэн анализ»-ыг нээхэд шинэчлэгдэнэ.</div>'}
+    <div class="stat"><div><b>${Math.round(s.avg)}%</b><span>Дундаж</span></div><div><b>${s.pass} / ${s.n}</b><span>60%-аас дээш авсан</span></div></div>
+    ${s.weak&&s.weak.length?`<div style="font-size:.8rem;font-weight:700;color:var(--muted)">Сул агуулга</div><div class="weak">${s.weak.map(w=>`<div><span style="flex:1">${esc(w.t)}</span><div class="bar"><i style="width:${Math.max(3,w.p)}%"></i></div><b>${w.p}%</b></div>`).join('')}</div>`
+      :'<div class="sub" style="margin:4px 0 10px">60%-аас доош агуулга алга (эсвэл асуултад агуулга тавиагүй).</div>'}
+    ${s.mkA?`<div class="ok" style="padding:0 0 10px"><span class="s r">⊗</span><span>${s.mkS} сурагчийн ${s.mkA} хариулт будалтын алдаатай — «Бүрэн анализ» → «Сурагч бүрээр»-оос засна уу.</span></div>`:''}
+    <a class="btn pr big" style="width:100%" href="${toApp(e.id,'analysis')}">📊 Бүрэн анализ →</a>
+    ${big?'':'<div class="sub" style="font-size:.76rem;margin-top:6px">Тоонууд нь үндсэн программын анализаас шууд уншигдана — энд дахин тоолохгүй.</div>'}`;
+}
+function exRow(e,btn){
+  const s=sumOf(e),n=(e.students||[]).length,qn=(e.exam.questions||[]).length,g=examGrade(e);
+  const res=s?`<div><div class="bar ${s.avg<60?'y':''}"><i style="width:${Math.max(2,s.avg)}%"></i></div><div class="avg ${s.avg<60?'y':''}">Дундаж ${Math.round(s.avg)}%</div></div>`
+    :`<div class="sub" style="width:120px;font-style:italic">${n?'анализ нээгээгүй':'хариулт ороогүй'}</div>`;
+  return`<div class="row"><div class="t"><b>${esc(exName(e))}</b><span>${g?g+'-р анги · ':''}${esc(exCls(e).join(', '))}${exCls(e).length?' · ':''}${qn} асуулт · ${n} сурагч${e.exam.date?' · '+esc(e.exam.date.slice(5)):''}</span></div>${res}${btn(e)}</div>`;
+}
+function pHome(){
+  const ex=S.db.exams.slice().sort(byDate),withS=ex.filter(e=>(e.students||[]).length);
+  const mon=today().slice(0,7),thisMon=ex.filter(e=>(e.exam.date||'').startsWith(mon)&&(e.students||[]).length).length;
+  const mk=withS.reduce((a,e)=>{const s=sumOf(e);return a+(s?s.mkA:0);},0);
+  if(!S.sel||!withS.some(e=>e.id===S.sel))S.sel=withS[0]&&withS[0].id;
+  const sel=withS.find(e=>e.id===S.sel);
+  const libN=S.lib?S.lib.length:null,libQ=S.lib?S.lib.reduce((a,x)=>a+(x.qn||0),0):0;
+  $('#main').innerHTML=`<h2>Сайн байна уу${S.me.name?', '+esc(S.me.name):''} 👋</h2>
+    <div class="sub">Шалгалт, анализ нь үндсэн программтай нэг данс, нэг өгөгдөл — энэ бол хялбар хаалга.</div>${staleNote()}
+    <div class="kpis">
+      <div class="kpi"><span class="ic" style="background:var(--leaf-soft)">📝</span><div><b>${ex.length}</b><span>Миний шалгалт</span></div></div>
+      <div class="kpi"><span class="ic" style="background:var(--blue-soft)">📚</span><div><b>${libN==null?'…':libN}</b><span>Сан дахь шалгалт${libN?' · '+libQ+' асуулт':''}</span></div></div>
+      <div class="kpi"><span class="ic" style="background:var(--iodine-soft)">🖨️</span><div><b>${thisMon}</b><span>Энэ сард авсан</span></div></div>
+      <div class="kpi"><span class="ic" style="background:var(--stain-soft)">⊗</span><div><b>${mk}</b><span>Будалтын алдаа засах</span></div></div>
+    </div>
+    <div class="g2">
+      <div class="card"><h3>Сүүлийн шалгалтууд</h3>
+        ${ex.length?`<div>${ex.slice(0,6).map(e=>exRow(e,x=>(x.students||[]).length
+          ?`<button class="btn sm ${x.id===S.sel?'gh':''}" data-sel="${esc(x.id)}">📊 Товч</button>`
+          :`<a class="btn sm" href="#take/${encodeURIComponent(x.id)}">🖨️ Авах</a>`)).join('')}</div>
+          <div class="note" style="margin-top:8px">Материал засах, хуудас хэвлэх, QR, камер — бүгд <a href="#exams">«Миний шалгалтууд»</a>-аас үндсэн программ дээр нээгдэнэ.</div>`
+          :'<p class="sub">Шалгалт алга. <a href="#lib">Материалын сангаас</a> татах эсвэл <a href="index.html?from=bagsh&tab=exams">үндсэн программд</a> шинээр үүсгэнэ үү.</p>'}
+      </div>
+      <div class="card" style="border:2px solid #A7D7BF">${sel?sumCard(sel):'<h3>📊 Товч анализ</h3><p class="sub">Хариулт орсон шалгалт алга.</p>'}</div>
+    </div>
+    <h3 style="margin-top:18px">📚 Сан дахь шинэ материал</h3>
+    <div class="lib3" id="homeLib">${homeLib()}</div>`;
+}
+function homeLib(){
+  if(!S.libSql)return'<div class="note">Сан хараахан идэвхжээгүй байна (supabase-setup-19.sql).</div>';
+  if(S.lib==null)return'<div class="sub"><span class="spin"></span> Ачаалж байна…</div>';
+  const L=S.lib.slice().sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at))).slice(0,3);
+  return L.length?L.map(x=>`<a class="lc" href="#lib" style="text-decoration:none;color:inherit"><b>${esc(x.title)}</b><span>${x.grade?x.grade+'-р анги · ':''}${esc(KNAME[x.kind]||'')} · ${x.qn} асуулт</span></a>`).join('')
+    :'<div class="note">Санд материал алга.</div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sel]');if(b){S.sel=b.dataset.sel;pHome();}});
+
+/* ===== Миний шалгалтууд ===== */
+let exF={g:'all',q:''};
+function pExams(){
+  const all=S.db.exams.slice().sort(byDate),gs=[...new Set(all.map(examGrade))].sort((a,b)=>a-b);
+  const nz=s=>String(s||'').toLowerCase();
+  const L=all.filter(e=>(exF.g==='all'||examGrade(e)===+exF.g)&&(!exF.q||nz(exName(e)+' '+(e.exam.date||'')).includes(nz(exF.q))));
+  $('#main').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>📝 Миний шалгалтууд</h2>
+      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="btn gh" href="#lib">📚 Сангаас авах</a><a class="btn pr" href="index.html?from=bagsh&tab=exams">＋ Шинэ шалгалт</a></span></div>${staleNote()}
+    <div class="tools"><input class="srch" id="exQ" placeholder="🔍 Шалгалт хайх…" value="${esc(exF.q)}">
+      <div class="chips">${[['all','Бүгд ('+all.length+')'],...gs.map(g=>[String(g),(g?g+'-р анги':'Ангигүй')])].map(([v,l])=>`<button class="chip ${exF.g===v?'on':''}" data-exg="${v}">${esc(l)}</button>`).join('')}</div></div>
+    <div class="card">${L.length?L.map(e=>exRow(e,x=>`<span style="display:flex;gap:6px;flex-wrap:wrap">
+        <a class="btn sm" href="${toApp(x.id,'mat')}">✏️ Материал</a>
+        ${(x.students||[]).length?`<a class="btn sm gh" href="${toApp(x.id,'analysis')}">📊 Анализ</a>`:`<a class="btn sm" href="#take/${encodeURIComponent(x.id)}">🖨️ Авах</a>`}</span>`)).join('')
+      :'<p class="sub">Шалгалт олдсонгүй.</p>'}</div>
+    <p class="sub" style="margin-top:10px">Засах, устгах, хуулбарлах нь үндсэн программд. Энд ямар ч зүйл устахгүй, өөрчлөгдөхгүй.</p>`;
+  const q=$('#exQ');q.oninput=()=>{exF.q=q.value;const p=q.selectionStart;pExams();const q2=$('#exQ');q2.focus();q2.setSelectionRange(p,p);};
+  document.querySelectorAll('[data-exg]').forEach(b=>b.onclick=()=>{exF.g=b.dataset.exg;pExams();});
+}
+
+/* ===== Шалгалт авах ===== */
+function pTake(){
+  const id=decodeURIComponent((location.hash.split('/')[1]||''));
+  const all=S.db.exams.slice().sort(byDate);
+  const e=all.find(x=>x.id===id)||all[0];
+  $('#main').innerHTML=`<h2>🖨️ Шалгалт авах</h2><div class="sub">Шалгалтаа сонгоод хэрхэн авахаа сонгоно. Бүгд үндсэн программд нээгдэнэ.</div>
+    ${all.length?`<div class="fl" style="max-width:520px;margin-top:12px"><label for="tkSel">Шалгалт</label><select class="in" id="tkSel">${all.map(x=>`<option value="${esc(x.id)}"${x===e?' selected':''}>${esc(exName(x))}${examGrade(x)?' · '+examGrade(x)+'-р анги':''} · ${(x.exam.questions||[]).length} асуулт</option>`).join('')}</select></div>
+    <div class="take">
+      <a href="${toApp(e.id,'sheet')}"><i>🖨️</i><b>Цаасан хуудас хэвлэх</b><span>Хариултын хуудас хэвлээд, дараа нь утасны камераар уншуулна.</span></a>
+      <a href="${toApp(e.id,'online')}"><i>📱</i><b>QR-ээр цахимаар</b><span>Сурагчид утсаараа QR уншуулж шалгалт өгнө. Оноо шууд анализд орно.</span></a>
+      <a href="${toApp(e.id,'entry')}"><i>📷</i><b>Хариулт оруулах, уншуулах</b><span>Бөглөсөн хуудсыг камераар, эсвэл гараар оруулна.</span></a>
+    </div>`:'<p class="sub" style="margin-top:12px">Шалгалт алга. <a href="#lib">Сангаас</a> авна уу.</p>'}`;
+  const s=$('#tkSel');if(s)s.onchange=()=>{location.hash='#take/'+encodeURIComponent(s.value);};
+}
+
+/* ===== Ангиуд, сурагчид ===== */
+function pCls(){
+  const C=(S.db.classes||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'mn',{numeric:true}));
+  $('#main').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>👥 Ангиуд, сурагчид</h2><a class="btn pr" style="margin-left:auto" href="index.html?from=bagsh&tab=cls">✏️ Засах (үндсэн программд)</a></div>
+    <div class="sub">${C.length} анги · ${C.reduce((a,c)=>a+(c.students||[]).length,0)} сурагч. Сурагчийн PIN, өөрийн дүнгээ харах нь дараагийн шатанд нэмэгдэнэ.</div>${staleNote()}
+    <div class="cls" style="margin-top:12px">${C.length?C.map(c=>`<details><summary>${esc(c.name)} <span class="sub">· ${(c.students||[]).length} сурагч</span></summary>
+      <ol>${(c.students||[]).map(n=>`<li>${esc(n)}</li>`).join('')}</ol></details>`).join(''):'<p class="sub">Анги алга.</p>'}</div>`;
+}
+
+/* ===== Анализ ===== */
+function pAna(){
+  const L=S.db.exams.filter(e=>(e.students||[]).length).sort(byDate);
+  $('#main').innerHTML=`<h2>📊 Анализ</h2><div class="sub">Шалгалт бүрийн товч дүн. Бүх тоо нь үндсэн программын анализаас — «Бүрэн анализ»-аар дэлгэрэнгүйг харна.</div>${staleNote()}
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:12px">${L.length?L.map(e=>`<div class="card">${sumCard(e,true)}</div>`).join('')
+      :'<p class="sub">Хариулт орсон шалгалт алга.</p>'}</div>`;
+}
+
+/* ===== Элсэлтийн бэлтгэл ===== */
+function pPrep(){
+  $('#main').innerHTML=`<h2>🎯 Элсэлтийн бэлтгэл</h2><div class="soon" style="margin-top:12px"><div style="font-size:2rem">🎯</div><b>Удахгүй</b>
+    <p>Хэд хэдэн давтлагын сорилын дүнг харьцуулж, сурагч бүрийн ахиц, сэдэв тус бүрийн сул талыг харуулна.<br>Одоохондоо үндсэн программын «Нэгдсэн анализ»-ыг ашиглана уу.</p>
+    <a class="btn" href="index.html?from=bagsh">Анализ программ руу</a></div>`;
+}
+
+/* ==========================================================================
+   🎓 ЭЛСЭЛТИЙН ШАЛГАЛТ — сангийн kind='elselt' материал, оноор · хувилбараар.
+   Эрх нь санхүүгийн бус: санг харах эрх (teachers.biolib) л хангалттай. Сервер: lib_list / lib_get (supabase-setup-19.sql).
+   «Шалгалт болгох» = libTake → shalgalt-inbox → index.html bgInbox (бүтэн шалгалт).
+   ========================================================================== */
+function pEsh(){
+  const H='<h2>🎓 Элсэлтийн шалгалт</h2>';
+  if(!S.libSql){$('#main').innerHTML=H+`<div class="err">Сан хараахан идэвхжээгүй байна${S.owner?' — Supabase дээр supabase-setup-19.sql ажиллуулна уу':''}.</div>`;return;}
+  if(S.lib==null){$('#main').innerHTML=H+'<p class="sub"><span class="spin"></span> Ачаалж байна…</p>';libLoad();return;}
+  const L=S.lib.filter(x=>x.kind==='elselt'),byY={};
+  L.forEach(x=>{(byY[x.year||0]=byY[x.year||0]||[]).push(x);});
+  const top=Math.max(new Date().getFullYear(),2026,...L.map(x=>+x.year||0));
+  let years=[];for(let y=top;y>=2006;y--)years.push(y);
+  Object.keys(byY).map(Number).filter(y=>!years.includes(y)).sort((a,b)=>b-a).forEach(y=>years.push(y));
+  const missY=years.filter(y=>!byY[y]&&y);years=years.filter(y=>byY[y]);   /* хоосон онуудыг нэг мөрөнд (эзэнд) */
+  const vOrd=v=>{const i='АБВГ'.indexOf(String(v||'').trim().toUpperCase());return i<0?9:i;};
+  const unoff=x=>/албан бус/i.test(x.source||'');
+  const nY=Object.keys(byY).filter(y=>+y).length;
+  $('#main').innerHTML=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${H}
+      ${S.owner?'<span style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="eshFile">📥 Файлаас нийтлэх</button><button class="btn" id="eshAdd">📤 Миний шалгалтаас</button></span>':''}</div>
+    <div class="sub">Боловсролын үнэлгээний төвийн өмнөх оны <b>биологийн элсэлтийн шалгалтууд</b> — <b>үнэгүй</b>. Сурагч холбоосоор орж он сонгоод сорилоо өгнө,
+      оноо болон зөв хариулт шууд гарна. Хэн, хэдэн оноо авсныг та доор харна.</div>
+    ${eshLinkCard()}
+    ${eshActivity()}
+    <div class="chips" style="margin:14px 0 4px"><span class="pill p-soft">${nY} он</span><span class="pill p-soft">${L.length} хувилбар</span>${S.owner&&missY.length?`<span class="pill p-gr" title="${esc(missY.join(', '))}">Оруулаагүй: ${missY.length} он (${missY[missY.length-1]}–${missY[0]})</span>`:''}
+      ${L.some(unoff)?'<span class="pill p-io">⚠ = хариулт албан бус, ашиглахаасаа өмнө шалгана уу</span>':''}</div>
+    ${years.length?`<div class="list">${years.map(y=>{const X=(byY[y]||[]).slice().sort((a,b)=>vOrd(a.variant)-vOrd(b.variant)||String(a.title).localeCompare(String(b.title)));
+      return`<div class="yr">${y?y+' он':'Огноогүй'}</div>${X.length?X.map(x=>{const img=(x.idx||[]).filter(q=>q.im).length,pts=libParts(x.idx),st=eshStat(x.id);
+        return`<div class="it${x.hidden?' hid':''}"><span class="doc">🎓</span><div class="t"><b>${x.variant?esc(x.variant)+' хувилбар':esc(x.title)}</b>${x.hidden?' <span class="pill p-gr">нуусан</span>':''}${unoff(x)?' <span class="pill p-io" title="Хариултын түлхүүр албан ёсны биш">⚠ хариулт албан бус</span>':''}
+          <div class="mt">${x.qn} асуулт${pts?' ('+pts+')':''}${img?' · зураг '+img:''}${st?` · <b>${st.n} удаа өгсөн, дундаж ${st.avg}%</b>`:''}</div>
+          <div class="tg"><span class="pill p-gr">Эх сурвалж: ${esc(x.source)}</span></div></div>
+          <button class="btn" data-view-it="${esc(x.id)}">👁 Үзэх</button>${S.esh&&S.esh.code&&!x.hidden?`<a class="btn pr" href="${esc(eshUrl(x.id))}" target="_blank" rel="noopener">📱 Сорил өгөх</a>`:''}<button class="btn" data-take="${esc(x.id)}" title="Миний шалгалтууд руу хуулж, хариултын хуудас хэвлэх, камераар шалгах">🖨 Ангид өгөх</button>
+          ${S.owner?`<button class="btn sm" data-hide="${esc(x.id)}">${x.hidden?'👁 Харуулах':'🙈 Нуух'}</button><button class="btn sm danger" data-del="${esc(x.id)}">🗑</button>`:''}</div>`;}).join('')
+        :''}`;}).join('')}</div>`
+      :`<div class="card"><p class="sub">Элсэлтийн шалгалтын материал хараахан нийтлэгдээгүй байна.</p></div>`}
+    <div class="legend"><span>📱 <b>Сорил өгөх</b> — таны холбоосоор (дүн танд ирнэ)</span><span>🖨 <b>Ангид өгөх</b> — «Миний шалгалтууд»-д хуулж цаасаар/QR-ээр</span></div>`;
+  const a=$('#eshAdd');if(a)a.onclick=()=>{P.pre='elselt';P.eid='';P.v=0;P.meta=null;P.tags=null;P.ai='';location.hash='#pub';};
+  const f=$('#eshFile');if(f)f.onclick=eshFiles;
+  eshWire();if(!S.esh)eshLoad();
+}
+/* ---------- 📱 Сурагчийн сорил: холбоос, идэвх (22-р алхам) ---------- */
+const eshUrl=id=>new URL('index.html?esh='+encodeURIComponent(S.esh.code)+(id?'&y='+encodeURIComponent(id):''),location.href).href;
+async function eshLoad(){
+  S.esh={code:'',runs:null,err:'',cls:'all',busy:true};
+  try{S.esh.code=await rpc('esh_my_code');}
+  catch(e){S.esh.err=missingFn(e)?(S.owner?'Сурагчийн сорил идэвхжээгүй — Supabase дээр supabase-setup-22.sql ажиллуулна уу.':'Сурагчийн сорил удахгүй нээгдэнэ.'):e.message;}
+  if(S.esh.code){try{S.esh.runs=await rpc('esh_runs_my',{p_days:365})||[];}catch(e){S.esh.runs=[];S.esh.err=e.message;}}
+  S.esh.busy=false;if((location.hash||'').replace('#','')==='esh')pEsh();
+}
+function eshLinkCard(){
+  const E=S.esh;
+  if(!E||E.busy)return'<div class="card" style="margin-top:12px"><span class="spin"></span> Сурагчийн холбоосыг бэлдэж байна…</div>';
+  if(!E.code)return`<div class="card" style="margin-top:12px"><p class="sub" style="margin:0">📱 ${esc(E.err||'Холбоос үүсгэж чадсангүй.')}</p></div>`;
+  return`<div class="card" style="margin-top:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <div id="eshQr" style="width:132px;height:132px;flex:none;display:grid;place-items:center;background:#fff;border-radius:10px;border:1px solid var(--line)"><span class="spin"></span></div>
+    <div style="flex:1;min-width:240px"><b style="font-size:1.05rem">📱 Сурагчдад өгөх холбоос</b>
+      <p class="sub" style="margin:4px 0 8px">Сурагч QR уншуулж (эсвэл холбоосоор) орно → анги, нэрээ бичнэ → он сонгоод сорилоо өгнө. Нэвтрэх шаардлагагүй, утсан дээр ажиллана.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="eshLink" readonly value="${esc(eshUrl(''))}" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.85rem">
+        <button class="btn pr" id="eshCopy">📋 Хуулах</button><a class="btn" href="${esc(eshUrl(''))}" target="_blank" rel="noopener">👁 Сурагчаар харах</a></div>
+      <p class="sub" style="margin:6px 0 0">Таны код: <b>${esc(E.code)}</b> · Сурагчийн нэр, дүн зөвхөн танд харагдана.</p></div></div>`;
+}
+/* Нэг шалгалтын товч статистик (жагсаалтад) */
+function eshStat(id){const R=(S.esh&&S.esh.runs||[]).filter(r=>r.lib===id&&+r.max>0);if(!R.length)return null;
+  return{n:R.length,avg:Math.round(R.reduce((s,r)=>s+r.got/r.max,0)/R.length*100)};}
+function eshActivity(){
+  const E=S.esh;if(!E||!E.code||!E.runs)return'';
+  const all=E.runs.filter(r=>+r.max>0);
+  if(!all.length)return`<div class="card" style="margin-top:12px"><b>📊 Сурагчдын идэвх</b><p class="sub" style="margin:6px 0 0">Одоохондоо сорил өгсөн сурагч алга. Дээрх холбоосыг ангийнхаа группт илгээгээрэй.</p></div>`;
+  const cls=[...new Set(all.map(r=>r.cls))].sort((a,b)=>a.localeCompare(b,'mn',{numeric:true}));
+  if(E.cls!=='all'&&!cls.includes(E.cls))E.cls='all';
+  const R=E.cls==='all'?all:all.filter(r=>r.cls===E.cls);
+  const pct=r=>Math.round(r.got/r.max*100),avg=R.length?Math.round(R.reduce((s,r)=>s+r.got/r.max,0)/R.length*100):0;
+  const who=new Set(R.map(r=>r.cls+'|'+r.name)).size,wk=R.filter(r=>Date.now()-new Date(r.at)<7*864e5).length;
+  /* Оноор: өгсөн тоо, дундаж, хамгийн их алдсан асуултууд */
+  const byL={};R.forEach(r=>{(byL[r.lib||'?']=byL[r.lib||'?']||[]).push(r);});
+  const libOf=id=>(S.lib||[]).find(x=>x.id===id);
+  const yrs=Object.keys(byL).map(id=>{const X=byL[id],it=libOf(id),r0=X[0],n=(r0.res||[]).length,acc=[];
+    for(let i=0;i<n;i++){let g=0,m=0;X.forEach(r=>{const v=r.res&&r.res[i];if(v){g+=+v[0];m+=+v[1];}});if(m>0)acc.push({i,p:g/m});}
+    acc.sort((a,b)=>a.p-b.p);
+    const lb=i=>{const q=it&&it.idx&&it.idx[i];return q&&q.l?q.l:String(i+1);};
+    return{id,y:r0.year,v:r0.variant,n:X.length,avg:Math.round(X.reduce((s,r)=>s+r.got/r.max,0)/X.length*100),
+      weak:acc.slice(0,5).filter(a=>a.p<.6).map(a=>lb(a.i)+' ('+Math.round(a.p*100)+'%)')};}).sort((a,b)=>(b.y||0)-(a.y||0));
+  const dt=s=>{const d=new Date(s);return d.toLocaleDateString('mn-MN',{month:'2-digit',day:'2-digit'})+' '+d.toTimeString().slice(0,5);};
+  const mm=s=>s==null?'—':Math.floor(s/60)+' мин';
+  return`<div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:1.05rem">📊 Сурагчдын идэвх</b>
+      <span class="chips" style="margin-left:auto"><button class="chip${E.cls==='all'?' on':''}" data-ecls="all">Бүх анги</button>${cls.map(c=>`<button class="chip${E.cls===c?' on':''}" data-ecls="${esc(c)}">${esc(c)}</button>`).join('')}</span>
+      <button class="btn sm" id="eshRe" title="Шинэчлэх">🔄</button></div>
+    <div class="kpis"><div class="kpi"><span class="ic" style="background:var(--leaf-soft)">📝</span><div><b>${R.length}</b><span>Өгсөн сорил</span></div></div>
+      <div class="kpi"><span class="ic" style="background:var(--blue-soft)">🧑‍🎓</span><div><b>${who}</b><span>Сурагч</span></div></div>
+      <div class="kpi"><span class="ic" style="background:var(--iodine-soft)">🎯</span><div><b>${avg}%</b><span>Дундаж гүйцэтгэл</span></div></div>
+      <div class="kpi"><span class="ic" style="background:var(--side)">📅</span><div><b>${wk}</b><span>Сүүлийн 7 хоногт</span></div></div></div>
+    <div class="tgwrap"><table class="tg"><thead><tr><th>Он</th><th>Өгсөн</th><th>Дундаж</th><th>Хамгийн их алдсан асуулт</th></tr></thead><tbody>
+      ${yrs.map(y=>`<tr><td><b>${y.y||'—'}</b>${y.v?' '+esc(y.v):''}</td><td>${y.n}</td><td>${y.avg}%</td><td>${y.weak.length?esc(y.weak.join(', ')):'<span class="sub">—</span>'}</td></tr>`).join('')}</tbody></table></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Сүүлийн сорилууд (${R.length})</summary>
+      <div class="tgwrap" style="max-height:360px;overflow:auto;margin-top:6px"><table class="tg"><thead><tr><th>Огноо</th><th>Анги</th><th>Нэр</th><th>Он</th><th>Оноо</th><th>%</th><th>Хугацаа</th><th></th></tr></thead><tbody>
+      ${R.slice(0,300).map(r=>`<tr><td>${dt(r.at)}</td><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${r.year||'—'}${r.variant?' '+esc(r.variant):''}</td><td>${+r.got} / ${+r.max}</td><td><b>${pct(r)}%</b></td><td>${mm(r.secs)}</td>
+        <td><button class="btn sm danger" data-edel="${esc(r.id)}" title="Устгах">🗑</button></td></tr>`).join('')}</tbody></table></div></details></div>`;
+}
+function eshWire(){
+  const E=S.esh;if(!E)return;
+  const c=$('#eshCopy');if(c)c.onclick=async()=>{const v=$('#eshLink').value;try{await navigator.clipboard.writeText(v);}catch(e){$('#eshLink').select();document.execCommand('copy');}toast('📋 Холбоос хуулагдлаа.');};
+  const q=$('#eshQr');if(q&&E.code)qrInto(q,eshUrl(''));
+  document.querySelectorAll('[data-ecls]').forEach(b=>b.onclick=()=>{E.cls=b.dataset.ecls;pEsh();});
+  const re=$('#eshRe');if(re)re.onclick=()=>{S.esh=null;pEsh();};
+  document.querySelectorAll('[data-edel]').forEach(b=>b.onclick=async()=>{if(!confirm('Энэ сорилын дүнг устгах уу? Буцаах боломжгүй.'))return;
+    try{await rpc('esh_run_delete',{p_id:b.dataset.edel});E.runs=E.runs.filter(r=>r.id!==b.dataset.edel);pEsh();}catch(e){toast('⚠ '+e.message);}});
+}
+/* QR (index.html-тэй ижил qrcode-generator, хэрэгтэй үед л ачаална) */
+let qrLib=null;
+function qrInto(el,text){
+  qrLib=qrLib||new Promise((res,rej)=>{if(window.qrcode)return res(window.qrcode);const sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';sc.onload=()=>window.qrcode?res(window.qrcode):rej();sc.onerror=()=>{qrLib=null;rej();};document.head.appendChild(sc);});
+  qrLib.then(Q=>{const qr=Q(0,'M');qr.addData(text);qr.make();el.innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true});const s=el.querySelector('svg');if(s){s.style.width='120px';s.style.height='120px';}})
+    .catch(()=>{el.innerHTML='<span class="sub" style="font-size:.75rem;text-align:center">QR ачаалсангүй — холбоосыг хуулна уу</span>';});
+}
+/* Сан руу нийтлэх биеийг шалгалтын объектоос бүтээнэ (pubGo-той ижил дүрэм: сурагчийн мэдээлэл, alt байхгүй) */
+function libBodyOf(ex,M){
+  const Q=(ex.questions||[]).map(q=>{const c={};Object.keys(q).forEach(k=>{if(k==='alt'||k[0]==='_')return;const v=q[k];if(v!=null&&v!=='')c[k]=JSON.parse(JSON.stringify(v));});return c;});
+  const data={questions:Q};['optN','p2N','p2mode'].forEach(k=>{if(ex[k]!=null)data[k]=ex[k];});
+  const idx=Q.map((q,i)=>({i,p:partOf(q),l:q.lbl||'',t:String(q.text||'').slice(0,300),o:partOf(q)===1?(q.opts||[]).map(o=>String(o||'').slice(0,90)).filter(Boolean):[],
+    k:partOf(q)===1?q.key||'':'',tc:q.tc||'',b:q.bloom||0,im:q.img?1:0}));
+  return{title:M.title.trim(),grade:M.grade||'',kind:M.kind,year:M.year||'',variant:String(M.variant||'').trim(),source:M.source.trim(),idx,data};
+}
+/* 📥 Экспортолсон шалгалтын JSON файлуудаас (он бүр нэг файл) шууд нийтлэх — «Миний шалгалтууд»-ын санах ойг ачаалахгүй */
+const ESH_UNOFF=[2015,2022,2026];   /* БҮТ-ийн түлхүүргүй, бодож гаргасан хариулттай онууд */
+function eshFiles(){
+  const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);
+  let R=[],rights=false,busy=false;
+  const draw=()=>{const ok=R.filter(r=>!r.err);
+    ov.innerHTML=`<div class="dlg" style="max-width:860px"><div class="dh"><span style="font-size:1.3rem">📥</span><h2>Файлаас нийтлэх — элсэлтийн шалгалт</h2><button class="x" data-x>✕</button></div>
+      <div class="db one"><p class="sub" style="margin-top:0">Он бүрийн шалгалтын <b>.json</b> файлуудыг (нэг дор олныг) сонгоно. Сурагчийн мэдээлэл, хувилбарын нэмэлт явахгүй. Ижил он, хувилбар санд байвал шинэчлэгдэнэ.</p>
+        <label class="btn pr" style="cursor:pointer">📁 Файл сонгох<input type="file" id="eshF" accept=".json,application/json" multiple hidden></label>
+        ${R.length?`<div class="tgwrap" style="margin-top:10px"><table class="tg"><thead><tr><th>Он</th><th>Хувилбар</th><th>Асуулт</th><th>Хариулт</th><th>Зураг</th><th>Хэмжээ</th><th>Хариулт албан бус</th><th></th></tr></thead><tbody>
+          ${R.map((r,i)=>r.err?`<tr><td colspan="8" style="color:var(--stain)">⚠ ${esc(r.name)}: ${esc(r.err)}</td></tr>`:`<tr><td><b>${r.M.year}</b></td><td>${esc(r.M.variant||'—')}</td><td>${r.qn} (${esc(r.parts)})</td>
+            <td>${r.keys===r.qn?'✓ '+r.keys:'<b style="color:var(--stain)">'+r.keys+' / '+r.qn+'</b>'}</td><td>${r.img}</td><td>${(r.size/1e6).toFixed(1)} МБ</td>
+            <td><input type="checkbox" data-ak="${i}"${r.M.aiKey?' checked':''}></td><td>${r.st?esc(r.st):r.old?'<span class="pill p-io">шинэчлэх</span>':''}</td></tr>`).join('')}</tbody></table></div>
+          <label class="ok" style="margin-top:10px;background:var(--iodine-soft);border-radius:10px;padding:8px 10px;cursor:pointer"><input type="checkbox" id="eshR"${rights?' checked':''} style="width:18px;height:18px;accent-color:var(--leaf)">
+            <span>Эх сурвалжийн <b>тараах нөхцөлийг шалгасан</b> — Боловсролын үнэлгээний төвийн өмнөх оны материалыг бусад багшид тараах зөвшөөрөл байгаа.</span></label>`:''}
+      </div>
+      <div class="df"><span class="sub">${ok.length?ok.length+' он бэлэн. Эх сурвалж: «'+esc(ESH_SRC)+', ОН он»':'Файлаа сонгоно уу.'}</span><button class="btn" data-x style="margin-left:auto">Хаах</button>
+        <button class="btn pr big" id="eshGo"${ok.length&&rights&&!busy?'':' disabled'}>${busy?'<span class="spin"></span> Нийтэлж байна…':'📚 '+ok.length+' оныг санд нийтлэх'}</button></div></div>`;
+    $('#eshF').onchange=async ev=>{R=[];for(const file of ev.target.files){try{
+        const j=JSON.parse(await file.text()),ex=j.exam||j,t=String(ex.title||file.name),ym=(t.match(/(19|20)\d\d/)||file.name.match(/(19|20)\d\d/)||[])[0];
+        if(!Array.isArray(ex.questions)||!ex.questions.length)throw new Error('асуулт алга');if(!ym)throw new Error('он олдсонгүй');
+        const year=+ym,variant=(t.match(/(^|[^А-Яа-я])([АБВГ])\s*хувилбар/i)||[])[2]||'А';
+        const M={title:'Биологийн элсэлтийн шалгалт '+year+(variant?' · '+variant+' хувилбар':''),grade:12,kind:'elselt',year,variant,aiKey:ESH_UNOFF.includes(year)};M.source=eshSrc(M);
+        const qs=ex.questions,c={};qs.forEach(q=>{const p=partOf(q);c[p]=(c[p]||0)+1;});
+        const old=(S.lib||[]).find(x=>x.kind==='elselt'&&+x.year===year&&String(x.variant||'')===variant);
+        R.push({name:file.name,ex,M,qn:qs.length,parts:[1,2,4,3].filter(p=>c[p]).map(p=>PART_LBL[p]+' '+c[p]).join(' · '),
+          keys:qs.filter(q=>String(q.key||'').trim()||(q.rub&&q.rub.length)).length,img:qs.filter(q=>q.img).length,size:file.size,old:old&&old.id});
+      }catch(x){R.push({name:file.name,err:x.message});}}
+      R.sort((a,b)=>(b.M?b.M.year:0)-(a.M?a.M.year:0));draw();};
+    ov.querySelectorAll('[data-ak]').forEach(c=>c.onchange=()=>{const r=R[+c.dataset.ak];r.M.aiKey=c.checked;r.M.source=eshSrc(r.M);});
+    const rr=$('#eshR');if(rr)rr.onchange=()=>{rights=rr.checked;draw();};
+    $('#eshGo').onclick=async()=>{busy=true;draw();let n=0;
+      for(const r of R){if(r.err||r.done)continue;r.st='…';draw();
+        try{const body=libBodyOf(r.ex,r.M);if(r.old)body.id=r.old;
+          if(JSON.stringify(body).length>5800000)throw new Error('6 МБ-аас том');
+          r.old=await rpc('lib_publish',{p:body});r.done=true;r.st='✓ нийтэлсэн';n++;}
+        catch(x){r.st='⚠ '+x.message;}
+        draw();}
+      busy=false;await libLoad(true);draw();toast('📚 '+n+' он санд '+(n?'нийтлэгдлээ.':'нийтлэгдсэнгүй.'),6000);};
+  };
+  draw();
+  ov.addEventListener('click',e=>{if(!busy&&(e.target===ov||e.target.closest('[data-x]'))){ov.remove();if((location.hash||'')==='#esh')pEsh();}});
+}
+
+/* ==========================================================================
+   МАТЕРИАЛЫН САН
+   ========================================================================== */
+async function libLoad(force){
+  if(!S.libSql){S.lib=[];return;}
+  if(S.lib&&!force)return;
+  try{S.lib=(await rpc('lib_list'))||[];S.libErr='';}
+  catch(e){S.lib=[];S.libErr=missingFn(e)?'sql':e.message;if(missingFn(e))S.libSql=false;}
+  const r=(location.hash||'#home').slice(1);if(r==='lib'||r==='esh'||r==='home'||r==='')route();
+}
+const ITEM={};   // lib_get-ийн бүтэн материал (зурагтай) — нэг удаа татна
+async function libGet(id){if(ITEM[id])return ITEM[id];const r=await rpc('lib_get',{p_id:id});if(!r)throw new Error('Материал олдсонгүй (устгагдсан эсвэл нуугдсан).');ITEM[id]=r;return r;}
+const pickGet=()=>lsJ(K.pick,[]).filter(p=>p&&p.id&&p.i!=null);
+const pickSet=L=>lsSet(K.pick,JSON.stringify(L));
+const pickHas=(id,i)=>pickGet().some(p=>p.id===id&&p.i===i);
+
+function pLib(){
+  if(!S.libSql){$('#main').innerHTML=`<h2>📚 Биологийн материалын сан</h2><div class="err">Сан хараахан идэвхжээгүй байна. Программын эзэн Supabase дээр <b>supabase-setup-19.sql</b>-ийг ажиллуулна уу.</div>`;return;}
+  if(S.lib==null){$('#main').innerHTML=`<h2>📚 Биологийн материалын сан</h2><p class="sub"><span class="spin"></span> Ачаалж байна…</p>`;return;}
+  $('#main').innerHTML=`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><h2>📚 Биологийн материалын сан</h2>
+      <div class="seg" style="margin-left:auto"><button data-view="year" class="${S.view==='year'?'on':''}">📅 Оноор</button><button data-view="topic" class="${S.view==='topic'?'on':''}">🧩 Сэдвээр</button></div></div>
+    ${S.libErr?`<div class="err">${esc(S.libErr)}</div>`:''}<div id="libBody"></div>`;
+  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{S.view=b.dataset.view;pLib();});
+  S.view==='topic'?libTopic():libYear();
+}
+/* --- Оноор --- */
+function libYear(){
+  const f=S.f,nz=s=>String(s||'').toLowerCase();
+  const L=S.lib.filter(x=>(f.grade==='all'||String(x.grade)===f.grade)&&(f.kind==='all'||x.kind===f.kind)
+    &&(!f.q||nz(x.title+' '+x.year+' '+x.source+' '+x.variant).includes(nz(f.q))));
+  const cnt=k=>S.lib.filter(x=>x.kind===k).length;
+  const byY={};L.forEach(x=>{(byY[x.year||'Огноогүй']=byY[x.year||'Огноогүй']||[]).push(x);});
+  const ys=Object.keys(byY).sort((a,b)=>String(b).localeCompare(String(a)));
+  const pub=lsJ(K.pub,{});
+  $('#libBody').innerHTML=`<div class="tools"><input class="srch" id="libQ" placeholder="🔍 Хайх: он, нэр, эх сурвалж…" value="${esc(f.q)}">
+      <div class="chips"><em>Анги</em>${['all','8','9','10','11','12'].map(g=>`<button class="chip ${f.grade===g?'on':''}" data-fg="${g}">${g==='all'?'Бүгд':g}</button>`).join('')}</div></div>
+    <div class="chips" style="margin:-2px 0 12px"><em>Төрөл</em><button class="chip ${f.kind==='all'?'on':''}" data-fk="all">Бүгд (${S.lib.length})</button>${KINDS.map(([k,n])=>`<button class="chip ${f.kind===k?'on':''}" data-fk="${k}">${n} (${cnt(k)})</button>`).join('')}</div>
+    ${L.length?`<div class="list">${ys.map(y=>`<div class="yr">${esc(y)}${/^\d+$/.test(y)?' он':''}</div>${byY[y].map(x=>{
+      const tagged=(x.idx||[]).filter(q=>q.tc).length,bl=(x.idx||[]).filter(q=>q.b).length,img=(x.idx||[]).filter(q=>q.im).length,pts=libParts(x.idx);
+      return`<div class="it${x.hidden?' hid':''}"><span class="doc">📄</span><div class="t"><b>${esc(x.title)}</b>${x.hidden?' <span class="pill p-gr">нуусан</span>':''}
+        <div class="mt">${x.grade?x.grade+'-р анги · ':''}${esc(KNAME[x.kind]||'')} · ${x.qn} асуулт${pts?' ('+pts+')':''}${img?' · зураг '+img:''}${x.variant?' · '+esc(x.variant)+' хувилбар':''}</div>
+        <div class="tg"><span class="pill ${tagged===x.qn?'p-soft':'p-io'}">${tagged===x.qn?'✓ сэдэв':'сэдэв '+tagged+'/'+x.qn}</span><span class="pill ${bl===x.qn?'p-vi':'p-io'}">${bl===x.qn?'✓ Блум':'Блум '+bl+'/'+x.qn}</span><span class="pill p-gr">Эх сурвалж: ${esc(x.source)}</span></div></div>
+        <button class="btn" data-view-it="${esc(x.id)}">👁 Үзэх</button><button class="btn pr" data-take="${esc(x.id)}">⬇ Татах</button>
+        ${S.owner?`<button class="btn sm" data-hide="${esc(x.id)}">${x.hidden?'👁 Харуулах':'🙈 Нуух'}</button><button class="btn sm danger" data-del="${esc(x.id)}">🗑</button>`:''}</div>`;}).join('')}`).join('')}</div>`
+      :`<div class="card"><p class="sub">${S.lib.length?'Шүүлтүүрт тохирох материал алга.':'Санд одоогоор материал алга.'+(S.owner?' «Сан руу нийтлэх»-ээр эхнийхийг нэмнэ үү.':'')}</p></div>`}
+    <div class="legend"><span>⬇ <b>Татах</b> — «Миний шалгалтууд»-д шинэ шалгалт болж хуулагдана, дараа нь засаж болно (сангийн эх хувь өөрчлөгдөхгүй)</span><span>🔒 Санд сурагчийн нэр, дүн хэзээ ч байхгүй</span></div>`;
+  const q=$('#libQ');q.oninput=()=>{f.q=q.value;const p=q.selectionStart;libYear();const q2=$('#libQ');q2.focus();q2.setSelectionRange(p,p);};
+  document.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{f.grade=b.dataset.fg;libYear();});
+  document.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{f.kind=b.dataset.fk;libYear();});
+}
+function libParts(idx){const c={};(idx||[]).forEach(q=>{c[q.p||1]=(c[q.p||1]||0)+1;});
+  return[1,2,4,3].filter(p=>c[p]).map(p=>PART_LBL[p]+' хэсэг '+c[p]).join(' · ');}
+document.addEventListener('click',async e=>{
+  const v=e.target.closest('[data-view-it]'),t=e.target.closest('[data-take]'),h=e.target.closest('[data-hide]'),d=e.target.closest('[data-del]');
+  try{
+    if(v){await libView(v.dataset.viewIt);}
+    else if(t){t.disabled=true;await libTake(t.dataset.take);t.disabled=false;}
+    else if(h&&S.owner){const x=S.lib.find(y=>y.id===h.dataset.hide);await rpc('lib_hide',{p_id:x.id,p_hidden:!x.hidden});await libLoad(true);toast(x.hidden?'Багш нарт дахин харагдана.':'Нуулаа — зөвхөн та харна.');}
+    else if(d&&S.owner){const x=S.lib.find(y=>y.id===d.dataset.del);
+      if(!confirm('«'+x.title+'»-ийг сангаас бүр мөсөн устгах уу?\n\nБагш нарын өмнө нь татсан хуулбар хэвээр үлдэнэ. Энэ үйлдлийг буцаах боломжгүй.'))return;
+      await rpc('lib_delete',{p_id:x.id});delete ITEM[x.id];const pub=lsJ(K.pub,{});Object.keys(pub).forEach(k=>{if(pub[k]===x.id)delete pub[k];});lsSet(K.pub,JSON.stringify(pub));
+      await libLoad(true);toast('Устгалаа.');}
+  }catch(x){if(t)t.disabled=false;toast('⚠ '+x.message);}
+});
+/* Нэг асуултыг харуулах (Үзэх, Сэдвээр) */
+function qHtml(q,showKey){
+  const p=partOf(q);let b='';
+  if(q.text)b+=`<div class="q">${esc(q.text)}</div>`;
+  if(q.img)b+=`<img class="qimg" src="${esc(q.img)}" alt="асуултын зураг" loading="lazy">`;
+  if(p===1){const o=(q.opts||[]).map((x,j)=>[L5[j],x]).filter(x=>String(x[1]||'').trim());
+    if(o.length)b+=`<div class="op">${o.map(([l,x])=>`<span class="${showKey&&l===q.key?'k':''}">${l}. ${esc(x)}${showKey&&l===q.key?' ✓':''}</span>`).join('')}</div>`;
+    else if(showKey&&q.key)b+=`<div class="op"><span class="k">Хариулт: ${esc(q.key)}</span></div>`;}
+  if(p===4){b+=`<ol style="margin:4px 0;padding-left:20px;font-size:.86rem">${(q.stmts||[]).map((s,j)=>`<li>${esc(s)}${showKey?` <b style="color:var(--leaf)">${esc((q.key||'')[j]||'')}</b>`:''}</li>`).join('')}</ol>`;}
+  if(p===2){b+=`<ol type="a" style="margin:4px 0;padding-left:20px;font-size:.86rem">${(q.subs||[]).slice(0,+q.rows||0).map((s,j)=>`<li>${esc(s)}${showKey?` <b style="color:var(--leaf)">${esc((q.key||'')[j]||'')}</b>`:''}</li>`).join('')}</ol>`;}
+  if(p===3&&showKey&&q.key)b+=`<div class="note" style="margin-top:4px">Жишиг хариулт: ${esc(q.key)}</div>`;
+  return b||'<div class="sub">(текстгүй асуулт)</div>';
+}
+async function libView(id){
+  const x=await libGet(id),qs=(x.data&&x.data.questions)||[];
+  const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<div class="dlg"><div class="dh"><span style="font-size:1.3rem">📄</span><h2>${esc(x.title)}</h2><button class="x" data-x>✕</button></div>
+    <div class="db one"><div class="sub" style="margin-bottom:8px">${x.grade?x.grade+'-р анги · ':''}${esc(KNAME[x.kind]||'')} · ${qs.length} асуулт · Эх сурвалж: ${esc(x.source)}</div>
+    <div class="list">${qs.map((q,i)=>`<div class="qc"><div class="t"><div class="src">${esc(q.lbl||String(i+1))}. ${PART_LBL[partOf(q)]} хэсэг${q.tc?' · '+esc(q.tc)+' '+esc(TNAME[q.tc]||''):''} ${blTag(q.bloom)}</div>${qHtml(q,true)}</div></div>`).join('')}</div></div>
+    <div class="df"><span class="sub">Хариулт зөвхөн танд харагдана — сурагчид хэвлэсэн материалд гарахгүй.</span><button class="btn" data-x style="margin-left:auto">Хаах</button><button class="btn pr" data-take="${esc(x.id)}">⬇ Татах</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]')||e.target.closest('[data-take]'))setTimeout(()=>ov.remove(),0);});
+}
+/* Сангийн асуултыг багшийн шалгалтын асуулт болгоно: сэдэвгүй бол стандарт сэдвийн нэр, эх сурвалжийг q.src-д */
+function qForExam(q,x){
+  const c=JSON.parse(JSON.stringify(q));
+  if(!String(c.topic||'').trim()&&c.tc&&TNAME[c.tc])c.topic=TNAME[c.tc];
+  c.src=[x.year,x.variant,q.lbl].filter(Boolean).join(' · ');
+  delete c.alt;return c;
+}
+/* index.html руу дамжуулна (тэнд save() → үүлэнд синк) */
+function sendToApp(exams){
+  const box=lsJ(K.inbox,null);const list=(box&&box.uid===S.me.id&&Array.isArray(box.exams)?box.exams:[]).concat(exams);
+  if(!lsSet(K.inbox,JSON.stringify({uid:S.me.id,exams:list}))){toast('⚠ Энэ төхөөрөмжийн санах ой хүрэлцэхгүй байна. Хуучин шалгалтын материалыг цэвэрлээд дахин оролдоно уу.',8000);return false;}
+  location.href='index.html?from=bagsh';return true;
+}
+async function libTake(id){
+  const x=await libGet(id),d=x.data||{};
+  const qs=(d.questions||[]).map(q=>qForExam(q,x));
+  const ex={id:uid(),exam:Object.assign({},d,{questions:qs,title:x.title,date:today(),grade:x.grade||undefined,src:'lib',
+    lib:{id:x.id,year:x.year,variant:x.variant,source:x.source}}),students:[]};
+  delete ex.exam.ok;
+  sendToApp([ex]);
+}
+
+/* --- Сэдвээр --- */
+function allQ(){const out=[];(S.lib||[]).forEach(x=>(x.idx||[]).forEach(q=>out.push(Object.assign({id:x.id,x},q))));return out;}
+function libTopic(){
+  const all=allQ(),tf=S.tf,picks=pickGet();
+  const cnt={};all.forEach(q=>{cnt[q.tc||'']=(cnt[q.tc||'']||0)+1;});
+  const pickT=new Set(picks.map(p=>{const q=all.find(a=>a.id===p.id&&a.i===p.i);return q&&q.tc;}));
+  const yrOk=q=>tf.yr==='all'||(tf.yr==='new'?(q.x.year||0)>=2020:(q.x.year||0)<2020);
+  const blOk=q=>tf.bl==='all'||(tf.bl==='12'?q.b>=1&&q.b<=2:tf.bl==='34'?q.b>=3&&q.b<=4:q.b>=5);
+  const L=all.filter(q=>(q.tc||'')===S.topic&&yrOk(q)&&blOk(q)&&(!tf.img||q.im)).sort((a,b)=>(b.x.year||0)-(a.x.year||0)||String(a.x.variant).localeCompare(String(b.x.variant))||a.i-b.i);
+  $('#libBody').innerHTML=`<div class="tp-grid"><div class="topics">${TOPIC_GROUPS.map(([g,n,T])=>`<div class="gh">${g}. ${esc(n.toUpperCase())}</div>${T.map(([c,nm])=>
+      `<button data-tc="${c}" class="${S.topic===c?'on':''} ${cnt[c]?'':'zero'}"><i>${c}</i>${esc(nm)}${pickT.has(c)?'<b class="dot"></b>':''}<span>${cnt[c]||0}</span></button>`).join('')}`).join('')}
+      ${cnt['']?`<div class="gh">БУСАД</div><button data-tc="" class="${S.topic===''?'on':''}"><i>—</i>Сэдэвгүй<span>${cnt['']}</span></button>`:''}
+      <div class="sub" style="font-size:.74rem;padding:8px">● = сонгосон асуулттай</div></div>
+    <div><div class="chips" style="margin-bottom:10px"><em>Он</em>${[['all','Бүгд'],['new','2020 ба хойш'],['old','2020-оос өмнө']].map(([v,l])=>`<button class="chip ${tf.yr===v?'on':''}" data-ty="${v}">${l}</button>`).join('')}
+        <em style="margin-left:8px">Блум</em>${[['all','Бүгд'],['12','1–2'],['34','3–4'],['56','5–6']].map(([v,l])=>`<button class="chip ${tf.bl===v?'on':''}" data-tb="${v}">${l}</button>`).join('')}
+        <button class="chip ${tf.img?'on':''}" data-ti style="margin-left:8px">🖼 зөвхөн зурагтай</button></div>
+      <h3>${S.topic?esc(S.topic)+' '+esc(TNAME[S.topic]||''):'Сэдэвгүй асуултууд'} <span class="sub">· ${L.length} асуулт</span></h3>
+      <div class="list" id="tqList">${L.length?L.map(q=>{const on=pickHas(q.id,q.i);return`<div class="qc${on?' sel':''}"><input type="checkbox" data-pk="${esc(q.id)}" data-pi="${q.i}"${on?' checked':''} aria-label="Сонгох">
+        <div class="t"><div class="src">${esc([q.x.year,q.x.variant&&q.x.variant+' хувилбар','№'+(q.l||q.i+1),KNAME[q.x.kind]].filter(Boolean).join(' · '))}${q.p&&q.p!==1?' · '+PART_LBL[q.p]+' хэсэг':''}</div>
+        ${q.t?`<div class="q">${esc(q.t)}</div>`:''}${q.o&&q.o.length?`<div class="op">${q.o.map((o,j)=>`<span class="${L5[j]===q.k?'k':''}">${L5[j]}. ${esc(o)}${L5[j]===q.k?' ✓':''}</span>`).join('')}</div>`:''}
+        <div class="op" style="margin-top:3px">${blTag(q.b)}${q.im?`<button class="btn sm" data-img="${esc(q.id)}" data-ii="${q.i}">🖼 Зураг харах</button>`:''}</div><div class="qimgbox"></div></div></div>`;}).join('')
+        :'<p class="sub" style="padding:12px">Энэ сэдэвт (шүүлтүүрт) асуулт алга.</p>'}</div>
+      ${cartHtml(picks)}</div></div>`;
+  document.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{S.topic=b.dataset.tc;libTopic();});
+  document.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{tf.yr=b.dataset.ty;libTopic();});
+  document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{tf.bl=b.dataset.tb;libTopic();});
+  const ti=document.querySelector('[data-ti]');if(ti)ti.onclick=()=>{tf.img=!tf.img;libTopic();};
+  document.querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{const id=c.dataset.pk,i=+c.dataset.pi;let P=pickGet().filter(p=>!(p.id===id&&p.i===i));
+    if(c.checked)P.push({id,i});pickSet(P);libTopic();});
+  document.querySelectorAll('[data-img]').forEach(b=>b.onclick=async()=>{b.disabled=true;
+    try{const x=await libGet(b.dataset.img),q=x.data.questions[+b.dataset.ii];const box=b.closest('.t').querySelector('.qimgbox');
+      box.innerHTML=q&&q.img?`<img class="qimg" src="${esc(q.img)}" alt="асуултын зураг">`:'<span class="sub">Зураг алга.</span>';b.remove();}
+    catch(x){b.disabled=false;toast('⚠ '+x.message);}});
+  const cc=$('#cartClr');if(cc)cc.onclick=()=>{if(confirm('Сонгосон бүх асуултыг цэвэрлэх үү?')){pickSet([]);libTopic();}};
+  const cg=$('#cartGo');if(cg)cg.onclick=()=>soril();
+}
+function cartHtml(picks){
+  if(!picks.length)return'<div class="note" style="margin-top:12px">Асуултын өмнөх нүдийг чагтлахад энд хуримтлагдана. Сэдэв солиход сонголт хадгалагдана. 10–20 асуулт сонгоод «Сорил болгох» дарна.</div>';
+  const all=allQ(),c={};picks.forEach(p=>{const q=all.find(a=>a.id===p.id&&a.i===p.i);const k=q?(q.tc||'—'):'?';c[k]=(c[k]||0)+1;});
+  return`<div class="cart"><span class="c">✓ ${picks.length}</span><div>асуулт сонгосон<br><small>${Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(k)+': '+n).join(' · ')}</small></div>
+    <button class="btn sm" id="cartClr">Цэвэрлэх</button><button class="btn pr big" id="cartGo">✨ Сорил болгох</button></div>`;
+}
+
+/* --- «Сорил болгох» --- */
+async function soril(){
+  const picks=pickGet();if(!picks.length)return;
+  const ids=[...new Set(picks.map(p=>p.id))];
+  toast('Асуултуудыг татаж байна…',2000);
+  let items;try{items=await Promise.all(ids.map(libGet));}catch(e){return toast('⚠ '+e.message);}
+  const byId=Object.fromEntries(items.map(x=>[x.id,x]));
+  let L=picks.map(p=>{const x=byId[p.id],q=x&&x.data&&x.data.questions[p.i];return q?{p,x,q}:null;}).filter(Boolean);
+  const lost=picks.length-L.length;
+  const grades=L.map(o=>o.x.grade).filter(Boolean),g0=grades.length?Math.max(...grades):'';
+  const D={title:(L[0]&&L[0].q.tc?TNAME[L[0].q.tc]+' — ':'')+'давтлагын сорил',grade:g0||'',kind:'soril',order:'topic'};
+  const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);
+  const sortL=()=>{const rk=q=>PART_RANK[partOf(q)];
+    if(D.order==='topic'){const ti=c=>{const k=TOPICS.findIndex(t=>t[0]===c);return k<0?999:k;};L.sort((a,b)=>rk(a.q)-rk(b.q)||ti(a.q.tc)-ti(b.q.tc));}
+    else L.sort((a,b)=>rk(a.q)-rk(b.q));};
+  if(D.order==='topic')sortL();
+  const draw=()=>{
+    const n=L.length,tc={},bl=[0,0,0,0,0,0,0];L.forEach(o=>{tc[o.q.tc||'—']=(tc[o.q.tc||'—']||0)+1;bl[o.q.bloom||0]++;});
+    const p2=L.filter(o=>partOf(o.q)===2).length,noKey=L.filter(o=>!String(o.q.key||'').trim()&&partOf(o.q)!==3).length,img=L.filter(o=>o.q.img).length;
+    const pts=L.reduce((a,o)=>a+(+o.q.points||0),0),mx=Math.max(1,...bl.slice(1));
+    const parts={};L.forEach(o=>{const k=PART_LBL[partOf(o.q)];parts[k]=(parts[k]||0)+1;});
+    ov.innerHTML=`<div class="dlg"><div class="dh"><span style="font-size:1.3rem">✨</span><h2>Сорил болгох — ${n} асуулт</h2><button class="x" data-x>✕</button></div>
+      <div class="db"><div>
+        <div class="fl"><label for="sTitle">Шалгалтын нэр</label><input class="in" id="sTitle" value="${esc(D.title)}"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="fl"><label for="sGrade">Анги</label><select class="in" id="sGrade"><option value="">—</option>${[6,7,8,9,10,11,12].map(g=>`<option${+D.grade===g?' selected':''} value="${g}">${g}-р анги</option>`).join('')}</select></div>
+          <div class="fl"><label for="sKind">Төрөл</label><select class="in" id="sKind">${KINDS.map(([k,nm])=>`<option value="${k}"${D.kind===k?' selected':''}>${nm}</option>`).join('')}</select></div></div>
+        <div class="fl"><label>Асуултын дараалал</label><div class="radio">
+          <label class="${D.order==='topic'?'on':''}"><input type="radio" name="sOrd" value="topic"${D.order==='topic'?' checked':''}>Сэдвээр бүлэглэх</label>
+          <label class="${D.order==='mix'?'on':''}"><input type="radio" name="sOrd" value="mix"${D.order==='mix'?' checked':''}>Холих</label>
+          <label class="${D.order==='pick'?'on':''}"><input type="radio" name="sOrd" value="pick"${D.order==='pick'?' checked':''}>Миний дарааллаар</label></div></div>
+        <div class="fl"><label>Хувилбар</label><div class="radio"><label class="on"><input type="radio" checked>Нэг хувилбар</label>
+          <label class="off" title="Үндсэн программын «Шалгалтын хувилбар» тохиргоогоор нэмнэ"><input type="radio" disabled>А + Б</label></div>
+          <span class="sub" style="font-size:.76rem">А + Б хувилбарыг үүсгэсний дараа үндсэн программд нэмнэ.</span></div>
+        <div class="fl"><label>Сонгосон асуултууд <span style="font-weight:400">(↑↓ зөөх, ✕ хасах)</span></label>
+          <div class="ord">${L.map((o,k)=>`<div><i>${k+1}</i><span title="${esc(o.q.text||'')}">${esc((o.q.text||'(зурагтай асуулт)').slice(0,70))} — ${esc([o.x.year,o.x.variant,'№'+(o.q.lbl||o.p.i+1)].filter(Boolean).join(' '))}${o.q.img?' 🖼':''}</span>
+            <button data-up="${k}" title="Дээш">↑</button><button data-dn="${k}" title="Доош">↓</button><button data-rm="${k}" title="Хасах">✕</button></div>`).join('')}</div></div>
+      </div><div>
+        <h3>Сэдвийн хуваарилалт</h3>${Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([c,m])=>`<div class="hb"><span class="lb">${esc(c)} ${esc(TNAME[c]||'')}</span><div class="bar"><i style="width:${m/n*100}%"></i></div><b>${m}</b></div>`).join('')}
+        <h3 style="margin-top:14px">Блумын түвшин</h3>
+        <div class="blk">${[1,2,3,4,5,6].map(b=>`<div><i style="height:${bl[b]/mx*60}px;background:${['#F7C59F','#F2A56E','#E8833A','#C75A22','#A23E1A','#7A1F1F'][b-1]}"></i>${b} · ${bl[b]}</div>`).join('')}</div>
+        <h3 style="margin-top:14px">Шалгалт</h3>
+        <div class="ok"><span class="s ${n>=10&&n<=20?'g':'w'}">${n>=10&&n<=20?'✓':'!'}</span>${n} асуулт${n>=10&&n<=20?' — тохиромжтой':n<10?' — 10-аас цөөн байна':' — 20-оос олон байна'}</div>
+        <div class="ok"><span class="s ${noKey?'w':'g'}">${noKey?'!':'✓'}</span>Хариулт ${n-noKey}/${n}${img?', зураг '+img:''}</div>
+        <div class="ok"><span class="s g">✓</span>Нийт ${Math.round(pts*10)/10} оноо · ${Object.entries(parts).map(([k,m])=>k+' хэсэг '+m).join(', ')}</div>
+        ${p2>4?`<div class="ok"><span class="s r">✕</span>II хэсгийн даалгавар ${p2} байна — 4-өөс ихгүй байх ёстой</div>`:''}
+        ${bl[5]+bl[6]?'':'<div class="ok"><span class="s w">!</span>Дээд түвшний (5–6) асуулт алга</div>'}
+        ${lost?`<div class="ok"><span class="s w">!</span>${lost} асуулт сангаас олдсонгүй (устгагдсан?) — хасагдлаа</div>`:''}
+        <div class="note" style="margin-top:10px">Үүсгэсний дараа энэ нь <b>«Миний шалгалтууд»</b>-д энгийн шалгалт болно: хариултын хуудас хэвлэх, QR-ээр авах, камераар уншуулах — бүгд үндсэн программд.</div>
+      </div></div>
+      <div class="df"><span class="sub">Асуулт бүрийн эх сурвалж (он · хувилбар · №) хадгалагдана.</span><button class="btn" data-x style="margin-left:auto">Болих</button>
+        <button class="btn pr big" id="sGo"${!n||p2>4?' disabled':''}>📝 Сорил үүсгэж нээх →</button></div></div>`;
+  };
+  draw();
+  ov.addEventListener('input',e=>{if(e.target.id==='sTitle')D.title=e.target.value;});
+  ov.addEventListener('change',e=>{const t=e.target;
+    if(t.id==='sGrade')D.grade=t.value;else if(t.id==='sKind')D.kind=t.value;
+    else if(t.name==='sOrd'){D.order=t.value;if(D.order==='topic')sortL();else if(D.order==='mix'){for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]];}sortL();}draw();}});
+  ov.addEventListener('click',e=>{
+    if(e.target===ov||e.target.closest('[data-x]')){ov.remove();return;}
+    const u=e.target.closest('[data-up]'),d=e.target.closest('[data-dn]'),r=e.target.closest('[data-rm]');
+    if(u){const k=+u.dataset.up;if(k>0){[L[k-1],L[k]]=[L[k],L[k-1]];D.order='pick';draw();}return;}
+    if(d){const k=+d.dataset.dn;if(k<L.length-1){[L[k+1],L[k]]=[L[k],L[k+1]];D.order='pick';draw();}return;}
+    if(r){const o=L.splice(+r.dataset.rm,1)[0];pickSet(pickGet().filter(p=>!(p.id===o.p.id&&p.i===o.p.i)));draw();return;}
+    if(e.target.closest('#sGo')){
+      /* I → II → III (Ү/Х) → IV дарааллыг үргэлж хадгална (хариултын хуудас, анализ үүнээс хамаарна) */
+      const rk=q=>PART_RANK[partOf(q)];const LL=L.slice().sort((a,b)=>rk(a.q)-rk(b.q));
+      const qs=LL.map(o=>{const c=qForExam(o.q,o.x);delete c.lbl;return c;});
+      const base=(LL[0]&&LL[0].x.data)||{};
+      const ex={id:uid(),exam:{title:(D.title||'Сорил').trim(),date:today(),grade:+D.grade||undefined,questions:qs,src:'lib',
+        p2N:Math.max(...LL.map(o=>+(o.x.data&&o.x.data.p2N)||10),10),optN:Math.max(...LL.map(o=>+(o.x.data&&o.x.data.optN)||4)),
+        p2mode:base.p2mode||undefined,lib:{soril:1,kind:D.kind,from:[...new Set(LL.map(o=>o.x.id))]}},students:[]};
+      if(sendToApp([ex]))pickSet([]);
+    }
+  });
+}
+
+/* ==========================================================================
+   САН РУУ НИЙТЛЭХ (зөвхөн эзэн)
+   ========================================================================== */
+const P={eid:'',v:0,meta:null,tags:null,ai:'',busy:false};
+function pubExams(){return S.db.exams.filter(e=>(e.exam.questions||[]).some(q=>String(q.text||'').trim()||q.img||(q.opts||[]).some(o=>String(o||'').trim())||(q.stmts||[]).some(Boolean))).sort(byDate);}
+const vOwn=e=>e.exam.vmode==='own'&&(e.exam.variants||[]).length>1;
+const VL='АБВГ';
+/* Хувилбар v-ийн асуултууд (Б, В… бол q.alt[v]-аас), сурагчийн мэдээлэлгүй */
+function pubQs(e,v){
+  return(e.exam.questions||[]).map(q=>{const c=JSON.parse(JSON.stringify(q));const a=v&&q.alt&&q.alt[v];
+    if(a)['text','opts','key','img','stmts','subs'].forEach(k=>{if(a[k]!=null)c[k]=a[k];});
+    delete c.alt;return c;});
+}
+function pubMetaDefault(e){
+  const t=exName(e),ym=t.match(/(20\d\d|19\d\d)/),g=examGrade(e);
+  const el=P.pre==='elselt'||/элсэлт|ЭЕШ|(^|[^А-Яа-я])ЭШ([^А-Яа-я]|$)/i.test(t),year=ym?+ym[1]:'';
+  const M={title:t,grade:g>=8&&g<=12?g:(el?12:''),kind:el?'elselt':'soril',year,variant:P.v?VL[P.v]:(t.match(/(^|[^А-Яа-я])([АБВГ])\s*хувилбар/i)||[])[2]||'',source:'',rights:false,aiKey:false};
+  if(el)M.source=eshSrc(M);return M;
+}
+/* Элсэлтийн шалгалтын эх сурвалжийн стандарт бичиглэл */
+const ESH_SRC='Боловсролын үнэлгээний төв';
+function eshSrc(M){return ESH_SRC+(M.year?', '+M.year+' он':'')+(M.aiKey?' · хариулт албан бус (бодож гаргасан)':'');}
+function pPub(){
+  if(!S.owner)return pHome();
+  const L=pubExams();
+  if(!P.eid||!L.some(e=>e.id===P.eid)){P.eid='';}
+  const e=L.find(x=>x.id===P.eid);
+  if(e&&!P.meta){P.meta=pubMetaDefault(e);P.tags=lsJ(K.tags+e.id+'-'+P.v,null)||pubQs(e,P.v).map(q=>({tc:q.tc||'',b:+q.bloom||0,lo:false,alt:''}));}
+  $('#main').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>📤 Сан руу нийтлэх</h2><span class="pill p-io">зөвхөн эзэн</span></div>
+    <div class="sub">Өөрийн шалгалтаас санд <b>хуулбар</b> гаргана. Сурагчийн нэр, код, хариулт, оноо хэзээ ч явахгүй. Таны шалгалт өөрөө өөрчлөгдөхгүй.</div>
+    ${S.libSql?'':'<div class="err">supabase-setup-19.sql ажиллуулаагүй байна — нийтлэх боломжгүй.</div>'}
+    <div class="card" style="margin-top:12px"><div class="fl" style="max-width:640px"><label for="pEx">Аль шалгалтаа нийтлэх вэ</label>
+      <select class="in" id="pEx"><option value="">— Сонгоно уу —</option>${L.map(x=>`<option value="${esc(x.id)}"${x.id===P.eid?' selected':''}>${esc(exName(x))} · ${(x.exam.questions||[]).length} асуулт${x.exam.date?' · '+esc(x.exam.date):''}</option>`).join('')}</select></div>
+      ${e&&vOwn(e)?`<div class="fl" style="max-width:300px"><label for="pVar">Аль хувилбарыг</label><select class="in" id="pVar">${(e.exam.variants||[]).map((_,v)=>`<option value="${v}"${v===P.v?' selected':''}>${VL[v]} хувилбар</option>`).join('')}</select></div>`:''}
+    </div>
+    <div id="pubBody">${e?'':'<p class="sub" style="margin-top:10px">Шалгалтаа сонгоно уу. Элсэлтийн шалгалтын материал бол нэг он, нэг хувилбар тус бүрийг тусад нь (Word эсвэл «Асуултын PDF»-ээр оруулсан) шалгалт болгон нийтэлнэ.</div>'}</div>`;
+  $('#pEx').onchange=ev=>{P.eid=ev.target.value;P.v=0;P.meta=null;P.tags=null;P.ai='';pPub();};
+  const pv=$('#pVar');if(pv)pv.onchange=ev=>{P.v=+ev.target.value;P.meta=null;P.tags=null;P.ai='';pPub();};
+  if(e)pubBody(e);
+}
+function pubSaveTags(){const e=S.db.exams.find(x=>x.id===P.eid);if(e)lsSet(K.tags+e.id+'-'+P.v,JSON.stringify(P.tags));}
+function pubBody(e){
+  const M=P.meta,qs=pubQs(e,P.v),T=P.tags,n=qs.length;
+  const img=qs.filter(q=>q.img).length,keys=qs.filter(q=>String(q.key||'').trim()).length,tcN=T.filter(t=>t.tc).length,bN=T.filter(t=>t.b).length,lo=T.filter(t=>t.lo).length;
+  const old=lsJ(K.pub,{})[e.id+'-'+P.v],oldIt=old&&S.lib&&S.lib.find(x=>x.id===old);
+  const ready=M.source.trim().length>=3&&M.rights&&M.title.trim()&&M.kind&&S.libSql;
+  $('#pubBody').innerHTML=`<div class="g2" style="margin-top:12px"><div class="card">
+      <div class="fl"><label for="pT">Сан дахь нэр</label><input class="in" id="pT" value="${esc(M.title)}"></div>
+      <div class="fl"><label>Анги</label><div class="chips">${[8,9,10,11,12].map(g=>`<button class="chip ${+M.grade===g?'on':''}" data-mg="${g}">${g}</button>`).join('')}</div></div>
+      <div class="fl"><label>Төрөл</label><div class="chips">${KINDS.map(([k,nm])=>`<button class="chip ${M.kind===k?'on':''}" data-mk="${k}">${nm}</button>`).join('')}</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="fl"><label for="pY">Он</label><input class="in" id="pY" inputmode="numeric" value="${esc(M.year)}" placeholder="2024"></div>
+        <div class="fl"><label for="pV">Хувилбар</label><input class="in" id="pV" value="${esc(M.variant)}" maxlength="10" placeholder="А"></div></div>
+      <div class="fl"><label for="pS">Эх сурвалж <span style="color:var(--stain)">*</span></label><input class="in" id="pS" value="${esc(M.source)}" placeholder="Жишээ: Боловсролын үнэлгээний төв, 2024 оны элсэлтийн шалгалт" style="${M.source.trim()?'':'border-color:#E0A526'}"></div>
+      ${M.kind==='elselt'?`<label class="ok" style="cursor:pointer;margin-bottom:6px"><input type="checkbox" id="pAk"${M.aiKey?' checked':''} style="width:18px;height:18px;accent-color:var(--leaf)">
+        <span>Хариултын түлхүүр <b>албан ёсны биш</b> (БҮТ-ийн түлхүүргүй он — бодож гаргасан). Сан дээр ⚠ тэмдэгтэй харагдана.</span></label>`:''}
+      <label class="ok" style="background:var(--iodine-soft);border-radius:10px;padding:8px 10px;cursor:pointer"><input type="checkbox" id="pR"${M.rights?' checked':''} style="width:18px;height:18px;accent-color:var(--leaf)">
+        <span>Эх сурвалжийн <b>тараах нөхцөлийг шалгасан</b>. Өмнөх оны элсэлтийн шалгалтын материалыг бусад багшид тараах зөвшөөрөл байгаа эсэхийг заавал шалгана уу.</span></label>
+    </div><div class="card">
+      <h3>Юу илгээгдэх вэ</h3>
+      <div class="ok"><span class="s g">✓</span>Асуулт, сонголт — ${n}</div>
+      <div class="ok"><span class="s g">✓</span>Зураг — ${img}</div>
+      <div class="ok"><span class="s ${keys===n?'g':'w'}">${keys===n?'✓':'!'}</span>Зөв хариулт — ${keys} / ${n}</div>
+      <div class="ok"><span class="s ${tcN===n&&!lo?'g':'w'}">${tcN===n&&!lo?'✓':'!'}</span>Сэдэв — ${tcN} / ${n}${lo?' ('+lo+' нь шалгах шаардлагатай ↓)':''}</div>
+      <div class="ok"><span class="s ${bN===n?'g':'w'}">${bN===n?'✓':'!'}</span>Блумын түвшин — ${bN} / ${n}</div>
+      <div class="ok" style="margin-top:6px;background:var(--stain-soft);border-radius:10px;padding:8px 10px"><span class="s r">🔒</span><span><b>Илгээгдэхгүй:</b> сурагчийн нэр, код, хариулт, оноо, анализ, цахим шалгалтын тохиргоо.</span></div>
+      <div class="note" style="margin-top:10px">📄 Скан (зөвхөн зураг) PDF-ээс текст уншигдахгүй. Тийм бол үндсэн программын «Асуултын PDF» нь асуулт бүрийг зураг болгон тасдана — AI энд тэр зургийг харж сэдэв, Блумыг санал болгоно.</div>
+      ${oldIt?`<div class="warn">Энэ шалгалтыг өмнө нь «${esc(oldIt.title)}» нэрээр нийтэлсэн. Нийтлэхэд тэр материал шинэчлэгдэнэ.</div>`:''}
+    </div></div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">Сэдэв, Блумын шалгалт</h3>
+        <button class="btn gh" id="pAi"${P.busy?' disabled':''}>${P.busy?'<span class="spin"></span> AI ажиллаж байна…':'🤖 Сэдэв, Блумыг AI-аар санал болгох'}</button>
+        <span class="sub" style="font-size:.8rem">${esc(P.ai)||'AI нэг удаа ажиллахад сарын хязгаараас 1 тоологдоно. <b style="color:var(--iodine)">Шар</b> мөр = AI эргэлзсэн, заавал харна.'}</span>
+        <span class="chips" style="margin-left:auto"><button class="chip ${P.only?'':'on'}" data-only="0">Бүгд</button><button class="chip ${P.only?'on':''}" data-only="1">Шалгах (${lo+T.filter(t=>!t.tc).length})</button></span></div>
+      <div class="tgwrap"><table class="tg"><thead><tr><th style="width:44px">№</th><th>Асуулт</th><th style="width:270px">Сэдэв (${TOPICS.length}-аас нэг)</th><th style="width:170px">Блум</th><th style="width:70px">Зөв үү</th></tr></thead><tbody>
+      ${qs.map((q,i)=>{const t=T[i]||{};if(P.only&&!t.lo&&t.tc)return'';return`<tr class="${t.lo?'lo':''}"><td>${esc(q.lbl||i+1)}<div class="sub" style="font-size:.7rem">${PART_LBL[partOf(q)]}</div></td>
+        <td class="qt">${q.text?esc(String(q.text).slice(0,240)):''}${q.img?`<img src="${esc(q.img)}" alt="" loading="lazy">`:''}${!q.text&&!q.img?'<span class="sub">(текстгүй)</span>':''}</td>
+        <td><select class="tc" data-tci="${i}"><option value="">— сэдэв сонгох —</option>${TOPIC_GROUPS.map(([g,nm,L])=>`<optgroup label="${g}. ${esc(nm)}">${L.map(([c,x])=>`<option value="${c}"${t.tc===c?' selected':''}>${c} ${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select>
+          ${t.lo&&t.alt?`<div class="sub" style="font-size:.74rem;margin-top:3px">эсвэл <a href="#" data-alt="${i}">${esc(t.alt)} ${esc(TNAME[t.alt]||'')}</a>?</div>`:''}</td>
+        <td><select data-bi="${i}"><option value="0">—</option>${BLOOM.map(([b,nm])=>`<option value="${b}"${t.b===b?' selected':''}>${b} ${nm}</option>`).join('')}</select></td>
+        <td>${t.lo?`<button class="btn sm" data-okr="${i}">✓ Зөв</button>`:t.tc&&t.b?'✅':''}</td></tr>`;}).join('')}
+      </tbody></table></div></div>
+    <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="sub">${ready?'Бэлэн. ':'Эх сурвалж бичиж, тараах нөхцөлийг тэмдэглэнэ үү. '}Нийтэлсэн материалыг дараа нь нуух, устгах боломжтой. Татсан багш нарын хуулбарт нөлөөлөхгүй.</span>
+      <button class="btn pr big" id="pGo" style="margin-left:auto"${ready&&!P.busy?'':' disabled'}>📚 ${oldIt?'Санд шинэчлэх':'Санд нийтлэх'}</button></div>`;
+  const re=()=>pubBody(e);
+  $('#pT').oninput=ev=>{M.title=ev.target.value;};$('#pY').oninput=ev=>{M.year=ev.target.value.replace(/\D/g,'').slice(0,4);if(M.kind==='elselt'&&(!M.source.trim()||M.source.startsWith(ESH_SRC))){M.source=eshSrc(M);$('#pS').value=M.source;}};
+  $('#pV').oninput=ev=>{M.variant=ev.target.value;};
+  $('#pS').onchange=ev=>{M.source=ev.target.value;re();};$('#pS').oninput=ev=>{M.source=ev.target.value;const g=$('#pGo');g.disabled=!(M.source.trim().length>=3&&M.rights&&S.libSql);};
+  $('#pR').onchange=ev=>{M.rights=ev.target.checked;re();};
+  const ak=$('#pAk');if(ak)ak.onchange=ev=>{M.aiKey=ev.target.checked;if(!M.source.trim()||M.source.startsWith(ESH_SRC))M.source=eshSrc(M);re();};
+  document.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{M.grade=+b.dataset.mg;re();});
+  document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{M.kind=b.dataset.mk;if(M.kind==='elselt'&&!M.source.trim()){M.source=eshSrc(M);if(!M.grade)M.grade=12;}re();});
+  document.querySelectorAll('[data-only]').forEach(b=>b.onclick=()=>{P.only=b.dataset.only==='1';re();});
+  document.querySelectorAll('[data-tci]').forEach(s=>s.onchange=()=>{const t=T[+s.dataset.tci];t.tc=s.value;t.lo=false;pubSaveTags();re();});
+  document.querySelectorAll('[data-bi]').forEach(s=>s.onchange=()=>{T[+s.dataset.bi].b=+s.value;pubSaveTags();re();});
+  document.querySelectorAll('[data-okr]').forEach(b=>b.onclick=()=>{T[+b.dataset.okr].lo=false;pubSaveTags();re();});
+  document.querySelectorAll('[data-alt]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const t=T[+a.dataset.alt];t.tc=t.alt;t.lo=false;pubSaveTags();re();});
+  $('#pAi').onclick=()=>pubAi(e);
+  $('#pGo').onclick=()=>pubGo(e);
+}
+/* AI: асуулт бүрд 30 сэдвээс нэг + Блум (ai-gen «tag» горим). Зөвхөн текстгүй асуултын зургийг илгээнэ. */
+async function pubAi(e){
+  const qs=pubQs(e,P.v);if(!qs.length)return;
+  if(P.tags.some(t=>t.tc)&&!confirm('Одоо байгаа сэдэв, Блумыг AI-ийн саналаар солих уу?\n(Таны гараар сонгосныг ч солино.)'))return;
+  P.busy=true;P.ai='';pubBody(e);
+  try{
+    const items=qs.map((q,i)=>{const o={i,part:PART_LBL[partOf(q)],text:String(q.text||''),opts:(q.opts||[]).filter(x=>String(x||'').trim()),stmts:q.stmts||[],rows:partOf(q)===2?(q.subs||[]).slice(0,+q.rows||0):[]};
+      const m=/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(q.img||'');
+      if(m&&(!o.text.trim()||o.text.trim().length<25)){o.img=m[2];o.mt=m[1];}
+      return o;});
+    const codes=TOPICS.map(([c,n])=>({c,n:n+(TOPIC_HINT[c]?' ('+TOPIC_HINT[c]+')':'')}));
+    const res=[];
+    for(let k=0;k<items.length;k+=60){
+      const r=await fetch(SB_URL+'/functions/v1/ai-gen',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},
+        body:JSON.stringify({mode:'tag',lang:'mn',codes,items:items.slice(k,k+60)})});
+      const j=await r.json().catch(()=>null);
+      if(!j)throw new Error('AI сервер хариу өгсөнгүй ('+r.status+').');
+      if(!j.ok)throw new Error(/Тодорхойгүй горим/.test(j.error||'')?'AI серверт «tag» горим алга — ai-gen функцийг шинэ кодоор дахин байршуулна уу.':(j.error||'AI алдаа.'));
+      res.push(...(j.items||[]));P.ai='AI '+(j.used!=null?'(энэ сард '+j.used+'/'+j.limit+')':'')+' санал болголоо.';
+    }
+    let lo=0;res.forEach(it=>{const t=P.tags[it.i];if(!t)return;t.tc=it.tc||'';t.b=it.bloom||0;t.lo=!it.sure||!it.tc;t.alt=it.alt||'';if(t.lo)lo++;});
+    P.ai+=lo?' '+lo+' асуултыг шалгана уу (шар).':' Бүгдийг нь харж батлаарай.';pubSaveTags();
+  }catch(x){P.ai='⚠ '+x.message;}
+  P.busy=false;pubBody(e);
+}
+/* Нийтлэх: хуулбар үүсгэж, сурагчийн мэдээлэлгүй байгааг давхар шалгана */
+async function pubGo(e){
+  const M=P.meta,qs=pubQs(e,P.v),T=P.tags;
+  const miss=T.filter(t=>!t.tc).length,lo=T.filter(t=>t.lo).length;
+  if((miss||lo)&&!confirm((miss?miss+' асуулт сэдэвгүй. ':'')+(lo?lo+' асуултын сэдвийг AI эргэлзсэн хэвээр. ':'')+'\n\nТэгсэн ч нийтлэх үү? (Сэдэвгүй асуулт «Сэдвээр» харагдацад «Сэдэвгүй» хэсэгт орно.)'))return;
+  const Q=qs.map((q,i)=>{const c={};
+    Object.keys(q).forEach(k=>{if(k==='alt'||k[0]==='_')return;const v=q[k];if(v!=null&&v!=='')c[k]=JSON.parse(JSON.stringify(v));});   /* бүх талбар (II хэсгийн матриц, зураг, шалгуур…) — хувилбарын alt-аас бусад */
+    if(T[i].tc)c.tc=T[i].tc;if(T[i].b)c.bloom=T[i].b;else if(q.bloom)c.bloom=q.bloom;return c;});
+  const ex=e.exam,data={questions:Q};['optN','p2N','p2mode'].forEach(k=>{if(ex[k]!=null)data[k]=ex[k];});
+  const idx=Q.map((q,i)=>({i,p:partOf(q),l:q.lbl||'',t:String(q.text||'').slice(0,300),o:partOf(q)===1?(q.opts||[]).map(o=>String(o||'').slice(0,90)).filter(Boolean):[],
+    k:partOf(q)===1?q.key||'':'',tc:q.tc||'',b:q.bloom||0,im:q.img?1:0}));
+  const body={title:M.title.trim(),grade:M.grade||'',kind:M.kind,year:M.year||'',variant:M.variant.trim(),source:M.source.trim(),idx,data};
+  const pub=lsJ(K.pub,{}),key=e.id+'-'+P.v;if(pub[key]&&S.lib&&S.lib.some(x=>x.id===pub[key]))body.id=pub[key];
+  /* 3 МБ-аас том бол том зургуудыг (≥120 КБ) 1000 цэг, JPEG 0.8 болгож багасгана — багш нарын төхөөрөмжийн санах ойд багтаана */
+  let size=JSON.stringify(body).length;
+  if(size>3000000){let n=0;for(const q of Q){if(typeof q.img==='string'&&q.img.length>160000){const s=await imgShrink(q.img,1000,.8);if(s&&s.length<q.img.length){q.img=s;n++;}}}
+    if(n){size=JSON.stringify(body).length;toast('🖼 '+n+' том зургийг багасгалаа ('+(size/1e6).toFixed(1)+' МБ).',5000);}}
+  if(size>5800000)return toast('⚠ Материал хэт том ('+(size/1e6).toFixed(1)+' МБ). Зургийн тоог багасгана уу.',7000);
+  const g=$('#pGo');g.disabled=true;g.innerHTML='<span class="spin"></span> Нийтэлж байна…';
+  try{const id=await rpc('lib_publish',{p:body});pub[key]=id;lsSet(K.pub,JSON.stringify(pub));delete ITEM[id];
+    await libLoad(true);toast('📚 «'+body.title+'» санд '+(body.id?'шинэчлэгдлээ.':'нийтлэгдлээ.'));P.pre='';location.hash=body.kind==='elselt'?'#esh':'#lib';}
+  catch(x){g.disabled=false;g.textContent='📚 Санд нийтлэх';toast('⚠ '+x.message,7000);}
+}
+
+/* ==========================================================================
+   📖 ОНОЛ — номын агуулга (Word .docx-оос), өнгө үзэмж, зурагтай нь.
+   Сервер: supabase-setup-20.sql (lib_theory, lib_theory_img). Оруулах, засах нь зөвхөн эзэн.
+   ========================================================================== */
+const TH={list:null,err:'',sql:true,sec:'',doc:{},tf:'',q:''};
+async function thLoad(force){
+  if(TH.list&&!force)return;
+  try{TH.list=(await rpc('theory_list'))||[];TH.err='';TH.sql=true;}
+  catch(e){TH.list=[];if(missingFn(e))TH.sql=false;else TH.err=e.message;}
+}
+/* ZIP (.docx) — гадны сангүй, хөтчийн DecompressionStream (index.html-ийн zipOpen-той ижил) */
+async function zipOpen(file){
+  const buf=await file.arrayBuffer(),u8=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder();
+  let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('"'+file.name+'" файлыг нээж чадсангүй (Word .docx биш байна).');
+  const cnt=dv.getUint16(e+10,true),files={};let p=dv.getUint32(e+16,true);
+  for(let i=0;i<cnt;i++){
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    const start=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true);
+    files[name]={method,data:u8.subarray(start,start+csize)};}
+  const bytes=async n=>{const f=files[n];if(!f)return null;if(f.method===0)return f.data;
+    if(f.method!==8)throw new Error('Файлын шахалтын төрөл танигдсангүй.');
+    if(typeof DecompressionStream==='undefined')throw new Error('Энэ хөтөч Word файл уншиж чадахгүй. Chrome, Edge-ийн шинэ хувилбар ашиглана уу.');
+    return new Uint8Array(await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());};
+  return{names:Object.keys(files),bytes,text:async n=>{const b=await bytes(n);return b?dec.decode(b):null;}};
+}
+const ROMAN={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10,XI:11,XII:12,XIII:13,XIV:14,XV:15};
+const HL={yellow:'#FFF59D',green:'#C8E6C9',cyan:'#B2EBF2',magenta:'#F8BBD0',blue:'#BBDEFB',red:'#FFCDD2',darkYellow:'#FFE082',lightGray:'#EEEEEE',darkGray:'#BDBDBD',
+  darkBlue:'#90CAF9',darkRed:'#EF9A9A',darkGreen:'#A5D6A7',darkCyan:'#80DEEA',darkMagenta:'#CE93D8',black:'#444'};
+const hex=v=>/^[0-9A-Fa-f]{6}$/.test(v||'')?'#'+v:'';
+/* Word → хэсгүүд. Гарчиг 1, 2 (Heading1/2) бүр шинэ хэсэг; өнгө, дэвсгэр, хүснэгт, зургийг хадгална */
+async function docxToBook(file,onp){
+  const z=await zipOpen(file);onp&&onp('Word файлыг задалж байна…');
+  const xml=await z.text('word/document.xml');if(!xml)throw new Error('Файлд Word-ын баримт олдсонгүй.');
+  const P=new DOMParser(),doc=P.parseFromString(xml,'application/xml');
+  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const rels={};[...P.parseFromString((await z.text('word/_rels/document.xml.rels'))||'<x/>','application/xml').getElementsByTagName('Relationship')].forEach(r=>{rels[r.getAttribute('Id')]=r.getAttribute('Target');});
+  const kids=n=>[...n.childNodes].filter(c=>c.nodeType===1);
+  const ch=(n,name)=>kids(n).find(c=>c.localName===name);
+  const at=(n,a)=>n?(n.getAttributeNS(W,a)||n.getAttribute('w:'+a)):null;
+  const relOf=n=>{for(const a of n.attributes)if(/^(embed|id)$/.test(a.localName)&&/relationships/.test(a.namespaceURI||''))return a.value;return n.getAttribute('r:embed')||n.getAttribute('r:id');};
+  const tw=v=>Math.round((+v||0)/15);   // twip → px
+  const media=new Map();               // нэр → zip доторх зам
+  const imgOf=(rid,cx)=>{const t=rels[rid];if(!t)return'';const path=('word/'+t).replace('word/../','');const name=path.split('/').pop();
+    media.set(name,path);const w=cx?Math.round(cx/9525):0;cur&&cur.imgs.add(name);
+    return`<img data-img="${esc(name)}"${w?` width="${w}"`:''} alt="">`;};
+  const rStyle=rp=>{if(!rp)return'';const s=[];let x;
+    if(ch(rp,'b')&&at(ch(rp,'b'),'val')!=='0')s.push('font-weight:700');
+    if(ch(rp,'i')&&at(ch(rp,'i'),'val')!=='0')s.push('font-style:italic');
+    if((x=ch(rp,'u'))&&at(x,'val')!=='none')s.push('text-decoration:underline');
+    if(ch(rp,'strike'))s.push('text-decoration:line-through');
+    if((x=ch(rp,'color'))&&hex(at(x,'val')))s.push('color:'+hex(at(x,'val')));
+    if((x=ch(rp,'sz'))&&+at(x,'val'))s.push('font-size:'+(Math.round(+at(x,'val')/22*100)/100)+'em');
+    if((x=ch(rp,'shd'))&&hex(at(x,'fill'))&&at(x,'fill')!=='FFFFFF')s.push('background:'+hex(at(x,'fill')));
+    if((x=ch(rp,'highlight'))&&HL[at(x,'val')])s.push('background:'+HL[at(x,'val')]);
+    return s.join(';');};
+  const vAl=rp=>{const v=rp&&ch(rp,'vertAlign');return v?at(v,'val'):'';};
+  /* мөрийн доторх хэсэг (run) → HTML; ижил загвартай залгаа хэсгийг нэгтгэнэ */
+  const inl=(p,acc)=>{for(const n of kids(p)){const L=n.localName;
+      if(L==='r'){const rp=ch(n,'rPr'),st=rStyle(rp),va=vAl(rp);let t='';
+        for(const c of kids(n)){const l=c.localName;
+          if(l==='t')t+=esc(c.textContent);else if(l==='tab')t+=' &nbsp; ';else if(l==='br'||l==='cr')t+='<br>';
+          else if(l==='sym'){const cc=parseInt(at(c,'char')||'',16);if(cc&&cc<0xF000)t+=esc(String.fromCharCode(cc));}
+          else if(l==='drawing'){const b=c.getElementsByTagNameNS('*','blip')[0],ex=c.getElementsByTagNameNS('*','extent')[0];if(b)t+=imgOf(relOf(b),ex?+ex.getAttribute('cx'):0);}
+          else if(l==='pict'||l==='object'){const im=c.getElementsByTagNameNS('*','imagedata')[0];if(im)t+=imgOf(relOf(im),0);}
+          else if(l==='AlternateContent'){const f=[...c.getElementsByTagNameNS('*','blip')][0];if(f)t+=imgOf(relOf(f),0);}}
+        if(!t)continue;
+        if(va==='superscript')t='<sup>'+t+'</sup>';else if(va==='subscript')t='<sub>'+t+'</sub>';
+        const last=acc[acc.length-1];if(last&&last.st===st)last.t+=t;else acc.push({st,t});}
+      else if(['hyperlink','smartTag','ins','fldSimple','sdt','sdtContent','customXml'].includes(L))inl(n,acc);}
+    return acc;};
+  const pStyleOf=p=>{const pp=ch(p,'pPr'),s=pp&&ch(pp,'pStyle');return s?at(s,'val')||'':'';};
+  const ptext=p=>[...p.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join('');
+  const para=(p,inCell)=>{
+    const pp=ch(p,'pPr'),css=[];let x;
+    if(pp){if((x=ch(pp,'jc'))){const v=at(x,'val');if(v==='both'||v==='distribute')css.push('text-align:justify');else if(v==='center'||v==='right')css.push('text-align:'+v);}
+      if((x=ch(pp,'ind'))){const l=tw(at(x,'left')||at(x,'start')),f=tw(at(x,'firstLine')),h=tw(at(x,'hanging'));if(l)css.push('margin-left:'+Math.min(l,120)+'px');if(f)css.push('text-indent:'+Math.min(f,60)+'px');if(h)css.push('text-indent:-'+Math.min(h,60)+'px');}
+      if(!inCell&&(x=ch(pp,'spacing'))){const b=tw(at(x,'before')),a=tw(at(x,'after'));if(b)css.push('margin-top:'+Math.min(b,28)+'px');if(at(x,'after')!=null)css.push('margin-bottom:'+Math.min(a,28)+'px');}
+      if((x=ch(pp,'shd'))&&hex(at(x,'fill'))&&at(x,'fill')!=='FFFFFF')css.push('background:'+hex(at(x,'fill')),'padding:6px 10px','border-radius:6px');
+      if((x=ch(pp,'pBdr'))){for(const sd of ['top','left','bottom','right']){const b=ch(x,sd);if(b&&at(b,'val')&&at(b,'val')!=='none'&&at(b,'val')!=='nil')
+        css.push('border-'+sd+':'+Math.max(1,Math.min(6,Math.round((+at(b,'sz')||4)/6)))+'px solid '+(hex(at(b,'color'))||'#9CCBC4'));}
+        if(!css.some(c=>c.startsWith('padding')))css.push('padding:6px 10px');}}
+    const runs=inl(p,[]),inner=runs.map(r=>r.st?`<span style="${r.st}">${r.t}</span>`:r.t).join('');
+    return{inner,css:css.join(';')};};
+  const tbl=t=>{
+    const tp=ch(t,'tblPr'),bd=tp&&ch(tp,'tblBorders');let bc='#9CCBC4';if(bd){const b=kids(bd).find(b=>hex(at(b,'color')));if(b)bc=hex(at(b,'color'));}
+    const rows=kids(t).filter(r=>r.localName==='tr'),grid=[];   // vMerge → rowspan
+    rows.forEach((r,ri)=>{let col=0;grid[ri]=[];kids(r).filter(c=>c.localName==='tc'||c.localName==='sdt').forEach(c0=>{
+      const c=c0.localName==='sdt'?(c0.getElementsByTagNameNS(W,'tc')[0]||c0):c0,pr=ch(c,'tcPr');let span=1,vm=null,fill='';
+      if(pr){const g=ch(pr,'gridSpan');if(g)span=+at(g,'val')||1;const v=ch(pr,'vMerge');if(v)vm=at(v,'val')||'continue';const s=ch(pr,'shd');if(s&&hex(at(s,'fill'))&&at(s,'fill')!=='FFFFFF')fill=hex(at(s,'fill'));}
+      const cell={c,span,fill,rs:1,skip:false,col};
+      if(vm==='continue'){for(let k=ri-1;k>=0;k--){const o=grid[k].find(x=>x.col===col&&!x.skip);if(o){o.rs++;break;}}cell.skip=true;}
+      grid[ri].push(cell);col+=span;});});
+    return`<table style="border-color:${bc}">`+grid.map(r=>'<tr>'+r.filter(x=>!x.skip).map(x=>
+      `<td${x.span>1?` colspan="${x.span}"`:''}${x.rs>1?` rowspan="${x.rs}"`:''} style="border-color:${bc}${x.fill?';background:'+x.fill:''}">${blocks(kids(x.c),true)}</td>`).join('')+'</tr>').join('')+'</table>';};
+  const isPageNo=s=>/^\s*[✿❀]?\s*\d{1,3}\s*[✿❀]?\s*$/.test(s)&&/[✿❀]/.test(s);
+  const blocks=(list,inCell)=>{let h='';for(const n of list){const L=n.localName;
+      if(L==='p'){const s=pStyleOf(n);if(!inCell&&/^Heading[123]$/.test(s))continue;
+        const tx=ptext(n);if(isPageNo(tx))continue;const r=para(n,inCell);if(!r.inner.replace(/<br>|&nbsp;|\s/g,''))continue;
+        h+=`<p${r.css?` style="${r.css}"`:''}>${r.inner}</p>`;}
+      else if(L==='tbl')h+=tbl(n);else if(L==='sdt'){const c=ch(n,'sdtContent');if(c)h+=blocks(kids(c),inCell);}}
+    return h;};
+  /* хэсгүүдэд хуваах */
+  const body=doc.getElementsByTagNameNS(W,'body')[0];if(!body)throw new Error('Баримт хоосон байна.');
+  const secs=[];let cur=null,chap=0;
+  const clean=s=>s.replace(/[❀✿]/g,'').replace(/\s+/g,' ').replace(/\s+\d{1,3}$/,'').trim();
+  const top=kids(body).flatMap(n=>n.localName==='sdt'&&ch(n,'sdtContent')?kids(ch(n,'sdtContent')):[n]);
+  let k=0;
+  for(const n of top){
+    if((++k)%400===0){onp&&onp('Хэсгүүдийг ялгаж байна… '+Math.round(k/top.length*100)+'%');await new Promise(r=>setTimeout(r,0));}
+    if(n.localName==='p'&&/^Heading[123]$/.test(pStyleOf(n))){
+      const s=pStyleOf(n),t=clean(ptext(n));if(!t)continue;
+      const rm=/^(\d{1,2})[.\s]/.exec(t),ro=/^([IVX]{1,5})\s*БҮЛЭГ/i.exec(t);if(rm)chap=+rm[1];else if(ro&&ROMAN[ro[1].toUpperCase()])chap=ROMAN[ro[1].toUpperCase()];
+      if(s==='Heading3'&&cur){const r=para(n,false);cur.html+=`<h4>${r.inner}</h4>`;cur.txt+=t+'\n';continue;}
+      cur={title:t.slice(0,300),chap:chap||null,html:'',txt:'',imgs:new Set()};secs.push(cur);continue;}
+    if(!cur)continue;   // эхний гарчгаас өмнөх (нүүр, гарчиг) хэсгийг алгасна
+    const h=blocks([n],false);if(!h)continue;cur.html+=h;
+    if(n.localName==='p')cur.txt+=ptext(n)+'\n';else cur.txt+=[...n.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join(' ')+'\n';
+  }
+  const out=secs.filter(s=>s.txt.replace(/\s/g,'').length>=20||s.imgs.size).map((s,i)=>({ord:i+1,chap:s.chap,title:s.title,html:s.html,txt:s.txt.replace(/\n{3,}/g,'\n\n').trim(),imgs:[...s.imgs],tc:''}));
+  return{secs:out,media,z};
+}
+/* Хадгалсан HTML-ийг аюулгүй болгоно (зөвхөн зөвшөөрсөн шошго, загвар) */
+const TH_TAGS=new Set(['P','H2','H3','H4','SPAN','B','I','U','SUB','SUP','BR','TABLE','TBODY','TR','TD','IMG','DIV']);
+function thSafe(html,img){
+  const t=document.createElement('template');t.innerHTML=html;
+  const walk=el=>{[...el.children].forEach(c=>{
+    if(!TH_TAGS.has(c.tagName)){c.replaceWith(...c.childNodes);return;}
+    [...c.attributes].forEach(a=>{const n=a.name;
+      if(n==='style'){if(/url\s*\(|expression|javascript|@import/i.test(a.value))c.removeAttribute(n);}
+      else if(!['colspan','rowspan','width','alt','data-img'].includes(n))c.removeAttribute(n);});
+    if(c.tagName==='IMG'){const k=c.getAttribute('data-img');const s=img&&img[k];if(s&&/^data:image\/(jpeg|png|gif|webp);base64,/.test(s))c.setAttribute('src',s);else c.className='ld';}
+    walk(c);});};
+  walk(t.content);return t.innerHTML;
+}
+
+function pTheory(){
+  if(TH.list==null){$('#main').innerHTML='<h2>📖 Онол</h2><p class="sub"><span class="spin"></span> Ачаалж байна…</p>';thLoad().then(()=>{if((location.hash||'').startsWith('#theory'))pTheory();});return;}
+  if(!TH.sql){$('#main').innerHTML=`<h2>📖 Онол</h2><div class="err">Онолын хэсэг хараахан идэвхжээгүй байна. Программын эзэн Supabase дээр <b>supabase-setup-20.sql</b>-ийг ажиллуулна уу.</div>`;return;}
+  const nz=s=>String(s||'').toLowerCase();
+  const L=TH.list.filter(s=>(!TH.tf||s.tc===TH.tf)&&(!TH.q||nz(s.title).includes(nz(TH.q))));
+  const books={};L.forEach(s=>{(books[s.book]=books[s.book]||{t:s.book_title,src:s.source,list:[]}).list.push(s);});
+  if(!TH.sec||!TH.list.some(s=>s.id===TH.sec))TH.sec=(L[0]||{}).id||'';
+  const cnt={};TH.list.forEach(s=>{if(s.tc)cnt[s.tc]=(cnt[s.tc]||0)+1;});
+  $('#main').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>📖 Онол</h2>
+      <span class="sub">${TH.list.length} хэсэг</span>
+      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">${S.owner?'<button class="btn pr" id="thImp">📥 Ном оруулах (Word)</button>':''}</span></div>
+    ${TH.err?`<div class="err">${esc(TH.err)}</div>`:''}
+    ${TH.list.length?`<div class="tools"><input class="srch" id="thQ" placeholder="🔍 Гарчгаар хайх…" value="${esc(TH.q)}">
+      <select class="in" id="thTf" style="width:auto;max-width:320px"><option value="">Бүх сэдэв</option>${TOPIC_GROUPS.map(([g,nm,T])=>`<optgroup label="${g}. ${esc(nm)}">${T.map(([c,x])=>`<option value="${c}"${TH.tf===c?' selected':''}>${c} ${esc(x)}${cnt[c]?' ('+cnt[c]+')':''}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <div class="th-grid"><nav class="th-toc">${Object.entries(books).map(([b,B])=>{const byC={};B.list.forEach(s=>{(byC[s.chap||0]=byC[s.chap||0]||[]).push(s);});
+        return`<div class="bk">📘 ${esc(B.t)}</div>`+Object.keys(byC).sort((a,b)=>a-b).map(c=>{const open=byC[c].some(s=>s.id===TH.sec)||TH.tf||TH.q;
+          return`<details${open?' open':''}><summary>${+c?c+'-р бүлэг':'Бусад'} <span class="sub">· ${byC[c].length}</span></summary>${byC[c].map(s=>
+          `<a href="#theory" data-sec="${esc(s.id)}" class="${s.id===TH.sec?'on':''}${s.hidden?' hid':''}">${s.tc?`<i>${esc(s.tc)}</i>`:''}<span>${esc(s.title)}</span></a>`).join('')}</details>`;}).join('')
+        +(S.owner?`<div style="padding:6px 8px"><button class="btn sm danger" data-thdel="${esc(b)}">🗑 Номыг устгах</button></div>`:'');}).join('')||'<p class="sub" style="padding:8px">Тохирох хэсэг алга.</p>'}</nav>
+      <div class="th-read" id="thRead"></div></div>`
+    :`<div class="card" style="margin-top:12px"><p class="sub">Одоогоор ном оруулаагүй байна.${S.owner?' «📥 Ном оруулах» дарж Word (.docx) номоо сонгоно уу — гарчиг бүрээр хэсэглэж, өнгө, зурагтай нь хадгална.':''}</p></div>`}
+    <div class="legend"><span>📝 Хэсэг бүрээс AI-аар тест үүсгэж болно</span><span>🔒 Номыг сурагчдад гаргахын өмнө зохиогчийн зөвшөөрлийг шалгана</span></div>`;
+  const q=$('#thQ');if(q)q.oninput=()=>{TH.q=q.value;const p=q.selectionStart;pTheory();const q2=$('#thQ');q2.focus();q2.setSelectionRange(p,p);};
+  const tf=$('#thTf');if(tf)tf.onchange=()=>{TH.tf=tf.value;TH.sec='';pTheory();};
+  document.querySelectorAll('[data-sec]').forEach(a=>a.onclick=ev=>{ev.preventDefault();TH.sec=a.dataset.sec;
+    document.querySelectorAll('[data-sec]').forEach(x=>x.classList.toggle('on',x===a));thRead();});
+  document.querySelectorAll('[data-thdel]').forEach(b=>b.onclick=async()=>{const B=TH.list.find(s=>s.book===b.dataset.thdel);
+    if(!confirm('«'+(B&&B.book_title)+'» номыг бүх хэсэг, зурагтай нь устгах уу?\n\nЭнэ үйлдлийг буцаах боломжгүй. (Компьютер дээрх Word файл хэвээр үлдэнэ.)'))return;
+    try{await rpc('theory_delete_book',{p_book:b.dataset.thdel});await thLoad(true);TH.sec='';pTheory();toast('Номыг устгалаа.');}catch(x){toast('⚠ '+x.message);}});
+  const im=$('#thImp');if(im)im.onclick=thImport;
+  if(TH.sec)thRead();
+}
+async function thGet(id){if(TH.doc[id])return TH.doc[id];const r=await rpc('theory_get',{p_id:id});if(!r)throw new Error('Хэсэг олдсонгүй.');TH.doc[id]=r;return r;}
+async function thRead(){
+  const box=$('#thRead');if(!box)return;const s=TH.list.find(x=>x.id===TH.sec);if(!s){box.innerHTML='';return;}
+  box.innerHTML=`<div class="th-bar"><b style="font-size:1.05rem">${esc(s.title)}</b></div><div class="th-doc"><p class="sub"><span class="spin"></span> Ачаалж байна…</p></div>`;
+  let r;try{r=await thGet(s.id);}catch(x){box.innerHTML=`<div class="err">${esc(x.message)}</div>`;return;}
+  if(TH.sec!==s.id)return;
+  box.innerHTML=`<div class="th-bar">
+      <span class="pill p-soft">${s.chap?s.chap+'-р бүлэг':'Бүлэггүй'}</span>
+      ${S.owner?`<select class="in" id="thTc" style="width:auto;max-width:300px" title="Энэ хэсгийн сэдэв"><option value="">— сэдэвгүй —</option>${TOPIC_GROUPS.map(([g,nm,T])=>`<optgroup label="${g}. ${esc(nm)}">${T.map(([c,x])=>`<option value="${c}"${s.tc===c?' selected':''}>${c} ${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select>
+        <button class="btn sm" id="thHide">${s.hidden?'👁 Харуулах':'🙈 Нуух'}</button>`:(s.tc?`<span class="pill p-vi">${esc(s.tc)} ${esc(TNAME[s.tc]||'')}</span>`:'')}
+      <button class="btn pr" id="thGen" style="margin-left:auto">📝 Энэ хэсгээс тест үүсгэх</button></div>
+    <div class="th-doc"><h2 style="margin-top:0">${esc(r.title)}</h2>${thSafe(r.html,r.img)}
+      <p class="sub" style="margin-top:16px;font-size:.78rem">Эх сурвалж: ${esc(r.source)}</p></div>`;
+  const tc=$('#thTc');if(tc)tc.onchange=async()=>{try{await rpc('theory_set',{p_id:s.id,p_tc:tc.value,p_title:null,p_hidden:null});s.tc=tc.value;toast('Сэдэв хадгалагдлаа.');pTheory();}catch(x){toast('⚠ '+x.message);}};
+  const hd=$('#thHide');if(hd)hd.onclick=async()=>{try{await rpc('theory_set',{p_id:s.id,p_tc:null,p_title:null,p_hidden:!s.hidden});s.hidden=!s.hidden;pTheory();}catch(x){toast('⚠ '+x.message);}};
+  $('#thGen').onclick=()=>{
+    const imgs=(r.html.match(/data-img="([^"]+)"/g)||[]).map(m=>r.img[m.slice(10,-1)]).filter(Boolean).slice(0,5);
+    const text=(r.title+'\n\n'+r.txt).slice(0,30000);
+    sendToApp([{ai:{title:(s.tc?s.tc+' ':'')+r.title.slice(0,90)+' — сорил',text,imgs}}]);};
+}
+
+/* ---- Ном оруулах (эзэн): Word → хэсэглэх → сэдэв (AI) → хадгалах ---- */
+async function thImport(){
+  const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);
+  const st={file:null,book:null,busy:'',err:'',title:'',source:'',rights:false,prog:0,ai:''};
+  const draw=()=>{
+    const B=st.book,n=B?B.secs.length:0,ni=B?new Set(B.secs.flatMap(s=>s.imgs)).size:0,tagged=B?B.secs.filter(s=>s.tc).length:0;
+    const ready=B&&st.title.trim()&&st.source.trim().length>=3&&st.rights&&!st.busy;
+    ov.innerHTML=`<div class="dlg th-imp"><div class="dh"><span style="font-size:1.3rem">📥</span><h2>Ном оруулах</h2><button class="x" data-x>✕</button></div>
+      <div class="db one">
+        ${!B?`<p>Word (.docx) номоо сонгоно уу. <b>Гарчиг 1, 2</b> загвартай мөр бүрээр хэсэглэж, текстийн өнгө, дэвсгэр, хүснэгт, зургийг <b>хэвээр нь</b> хадгална.</p>
+          <label class="btn pr big" style="cursor:pointer">📁 Word файл сонгох<input type="file" id="thFile" accept=".docx" hidden></label>`:''}
+        ${st.busy?`<div class="note" style="margin-top:10px"><span class="spin"></span> ${esc(st.busy)}</div>${st.prog?`<div class="prog"><i style="width:${st.prog}%"></i></div>`:''}`:''}
+        ${st.err?`<div class="err">${esc(st.err)}</div>`:''}
+        ${B?`<div class="g2" style="margin-bottom:12px"><div>
+            <div class="fl"><label for="thT">Номын нэр</label><input class="in" id="thT" value="${esc(st.title)}"></div>
+            <div class="fl"><label for="thS">Эх сурвалж <span style="color:var(--stain)">*</span></label><input class="in" id="thS" value="${esc(st.source)}" placeholder="Зохиогч, хэвлэлийн газар, он"></div>
+            <label class="ok" style="background:var(--iodine-soft);border-radius:10px;padding:8px 10px;cursor:pointer"><input type="checkbox" id="thR"${st.rights?' checked':''} style="width:18px;height:18px;accent-color:var(--leaf)">
+              <span>Энэ номыг санд хадгалах, багш нартай хуваалцах <b>эрхтэйг шалгасан</b>. Сурагчдад гаргахын өмнө зохиогчийн зөвшөөрөл заавал хэрэгтэй.</span></label></div>
+          <div class="card"><h3>Файл</h3><div class="ok"><span class="s g">✓</span>${n} хэсэг (гарчгаар)</div><div class="ok"><span class="s g">✓</span>${ni} зураг</div>
+            <div class="ok"><span class="s ${tagged===n?'g':'w'}">${tagged===n?'✓':'!'}</span>Сэдэв — ${tagged} / ${n}</div>
+            <button class="btn gh" id="thAi"${st.busy?' disabled':''}>🤖 Хэсэг бүрийн сэдвийг AI-аар санал болгох</button>
+            <div class="sub" style="font-size:.78rem;margin-top:4px">${esc(st.ai)||'60 хэсэг тутамд AI-ийн сарын хязгаараас 1 тоологдоно. Сэдвийг дараа нь хэсэг бүр дээр сольж болно.'}</div></div></div>
+          <div class="tgwrap" style="max-height:340px"><table class="tg"><thead><tr><th style="width:40px">№</th><th style="width:60px">Бүлэг</th><th>Гарчиг</th><th style="width:70px">Хэмжээ</th><th style="width:250px">Сэдэв</th><th style="width:60px">Үзэх</th></tr></thead><tbody>
+            ${B.secs.map((s,i)=>`<tr${s.lo?' class="lo"':''}><td>${s.ord}</td><td>${s.chap||'—'}</td><td>${esc(s.title)}</td><td class="sub">${Math.round(s.txt.length/100)/10}к${s.imgs.length?' · 🖼'+s.imgs.length:''}</td>
+              <td><select class="tc" data-ti="${i}"><option value="">—</option>${TOPIC_GROUPS.map(([g,nm,T])=>`<optgroup label="${g}. ${esc(nm)}">${T.map(([c,x])=>`<option value="${c}"${s.tc===c?' selected':''}>${c} ${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select></td>
+              <td><button class="btn sm" data-pv="${i}">👁</button></td></tr>`).join('')}</tbody></table></div>
+          <div id="thPv"></div>`:''}
+      </div>
+      <div class="df"><span class="sub">${B?'Хадгалахад зураг, хэсгийг нэг нэгээр илгээнэ. Тасарвал дахин дарахад үргэлжилнэ.':'Компьютер дээрх файл өөрчлөгдөхгүй.'}</span>
+        <button class="btn" data-x style="margin-left:auto">Хаах</button>${B?`<button class="btn pr big" id="thGo"${ready?'':' disabled'}>📖 Санд хадгалах</button>`:''}</div></div>`;
+  };
+  draw();
+  ov.addEventListener('click',async e=>{
+    if((e.target===ov||e.target.closest('[data-x]'))&&!st.busy){ov.remove();return;}
+    const pv=e.target.closest('[data-pv]');
+    if(pv){const s=st.book.secs[+pv.dataset.pv],img={};
+      for(const nm of s.imgs){const p=st.book.media.get(nm);if(!p)continue;try{const b=await st.book.z.bytes(p);img[nm]=URL.createObjectURL(new Blob([b],{type:mtOf(nm)}));}catch(x){}}
+      $('#thPv').innerHTML=`<h3 style="margin-top:14px">👁 ${esc(s.title)}</h3><div class="th-doc" style="max-height:420px;overflow:auto">${thSafeBlob(s.html,img)}</div>`;
+      $('#thPv').scrollIntoView({behavior:'smooth',block:'nearest'});return;}
+    if(e.target.closest('#thAi')){
+      const B=st.book;if(B.secs.some(s=>s.tc)&&!confirm('Одоо байгаа сэдвийг AI-ийн саналаар солих уу?'))return;
+      st.busy='AI хэсэг бүрийн сэдвийг тодорхойлж байна…';st.ai='';draw();
+      try{const codes=TOPICS.map(([c,n])=>({c,n:n+(TOPIC_HINT[c]?' ('+TOPIC_HINT[c]+')':'')}));let lo=0;
+        for(let k=0;k<B.secs.length;k+=60){st.prog=Math.round(k/B.secs.length*100);draw();
+          const items=B.secs.slice(k,k+60).map((s,j)=>({i:k+j,part:'I',text:(s.title+'\n'+s.txt).slice(0,1800),opts:[],stmts:[],rows:[]}));
+          const r=await fetch(SB_URL+'/functions/v1/ai-gen',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},
+            body:JSON.stringify({mode:'tag',lang:'mn',codes,items:items.map(x=>Object.assign({},x,{i:x.i-k}))})});
+          const j=await r.json().catch(()=>null);
+          if(!j)throw new Error('AI сервер хариу өгсөнгүй ('+r.status+').');
+          if(!j.ok)throw new Error(/Тодорхойгүй горим/.test(j.error||'')?'AI серверт «tag» горим алга — ai-gen функцийг шинэ кодоор дахин байршуулна уу.':(j.error||'AI алдаа.'));
+          (j.items||[]).forEach(it=>{const s=B.secs[k+it.i];if(!s)return;s.tc=it.tc||'';s.lo=!it.sure||!it.tc;if(s.lo)lo++;});
+          st.ai='AI'+(j.used!=null?' (энэ сард '+j.used+'/'+j.limit+')':'')+' санал болголоо.'+(lo?' '+lo+' хэсгийг шалгана уу (шар).':'');}
+      }catch(x){st.ai='⚠ '+x.message;}
+      st.busy='';st.prog=0;draw();return;}
+    if(e.target.closest('#thGo'))thSave(st,draw);
+  });
+  ov.addEventListener('change',async e=>{const t=e.target;
+    if(t.id==='thFile'&&t.files[0]){const f=t.files[0];st.file=f;st.err='';st.busy='«'+f.name+'» уншиж байна…';draw();
+      try{st.book=await docxToBook(f,m=>{st.busy=m;draw();});st.title=f.name.replace(/\.docx$/i,'').replace(/[_]+/g,' ').trim();
+        if(!st.book.secs.length)throw new Error('Гарчиг (Heading 1, 2) загвартай мөр олдсонгүй. Word дээр бүлэг, сэдвийн гарчгуудад «Гарчиг 1/2» загвар тавина уу.');}
+      catch(x){st.err=x.message;st.book=null;}
+      st.busy='';draw();}
+    else if(t.dataset.ti!=null){const s=st.book.secs[+t.dataset.ti];s.tc=t.value;s.lo=false;}
+    else if(t.id==='thR'){st.rights=t.checked;draw();}
+    else if(t.id==='thS'){st.source=t.value;draw();}});
+  ov.addEventListener('input',e=>{const t=e.target;if(t.id==='thT')st.title=t.value;if(t.id==='thS'){st.source=t.value;const g=$('#thGo');if(g)g.disabled=!(st.title.trim()&&st.source.trim().length>=3&&st.rights);}});
+}
+const mtOf=n=>/\.png$/i.test(n)?'image/png':/\.gif$/i.test(n)?'image/gif':/\.webp$/i.test(n)?'image/webp':'image/jpeg';
+/* урьдчилан харахад blob: холбоос зөвшөөрнө */
+function thSafeBlob(html,img){const t=document.createElement('template');t.innerHTML=thSafe(html,{});
+  t.content.querySelectorAll('img[data-img]').forEach(i=>{const s=img[i.getAttribute('data-img')];if(s&&s.startsWith('blob:')){i.src=s;i.className='';}});return t.innerHTML;}
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);};
+async function thSave(st,draw){
+  const B=st.book,key='bagsh-thbook-'+st.file.name+'-'+st.file.size;
+  let book=lsGet(key);if(!book){book=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>(Math.random()*16|0).toString(16)));lsSet(key,book);}
+  const done=new Set(lsJ(key+'-done',[]));const mark=k=>{done.add(k);lsSet(key+'-done',JSON.stringify([...done]));};
+  const names=[...new Set(B.secs.flatMap(s=>s.imgs))],total=names.length+B.secs.length;let n=0;st.err='';
+  const step=m=>{n++;st.prog=Math.round(n/total*100);st.busy=m;draw();};
+  try{
+    /* зураг: эх байдлаар нь (дахин шахахгүй — өнгө үзэмж хэвээр), 4 зэрэг */
+    let qi=0;const worker=async()=>{while(qi<names.length){const nm=names[qi++];
+      if(done.has('i:'+nm)){step('Зураг '+n+' / '+names.length);continue;}
+      const bytes=await B.z.bytes(B.media.get(nm));if(!bytes){step('Зураг');continue;}
+      await rpc('theory_put_img',{p_book:book,p_name:nm,p_mt:mtOf(nm),p_data:b64(bytes)});mark('i:'+nm);step('Зураг '+n+' / '+names.length);}};
+    await Promise.all([worker(),worker(),worker(),worker()]);
+    for(const s of B.secs){
+      await rpc('theory_put_sec',{p:{book,book_title:st.title.trim(),source:st.source.trim(),ord:s.ord,chap:s.chap||'',title:s.title,tc:s.tc||'',html:s.html,txt:s.txt,imgs:s.imgs}});
+      step('Хэсэг '+(n-names.length)+' / '+B.secs.length);}
+    lsSet(key+'-done','[]');st.busy='';st.prog=0;
+    await thLoad(true);TH.doc={};document.querySelector('.ov').remove();toast('📖 «'+st.title+'» — '+B.secs.length+' хэсэг хадгалагдлаа.',6000);location.hash='#theory';pTheory();
+  }catch(x){st.busy='';st.prog=0;st.err='⚠ '+x.message+' — «Санд хадгалах»-ыг дахин дарахад үлдсэнээс нь үргэлжилнэ.';draw();}
+}
+
+/* ==========================================================================
+   🏦 ДААЛГАВРЫН САН — 30 сэдэв × Блумын 6 түвшин × хэлбэр.
+   Номын (📖 Онол) тухайн сэдэвт холбогдсон хэсгүүдээс AI-аар үүсгэж, эзэн батална.
+   Сервер: supabase-setup-21.sql (lib_bank). Сорил болгоход index.html-ийн aiToQ хувиргана.
+   ========================================================================== */
+const QKIND=[['I','Тест'],['III','Үнэн/худал'],['order','Дараалал'],['match','Холбох'],['fill','Нөхөх'],['IV','Задгай (бичгээр)']];const QKNAME=Object.fromEntries(QKIND);
+const TY_DEF=[['I','fill'],['I','III'],['I','order'],['I','match'],['III','order','IV'],['IV']];   /* index.html-ийн AI_TY_DEF-тэй ижил */
+const BK={cnt:null,sql:true,err:'',list:{},f:{b:0,k:'',s:''},sel:new Set(),plan:[3,3,3,2,2,1],optN:4,pic:true,busy:'',msg:'',ai:null};
+async function bkCounts(force){
+  if(BK.cnt&&!force)return;
+  try{BK.cnt=(await rpc('bank_counts'))||[];BK.sql=true;BK.err='';}
+  catch(e){BK.cnt=[];if(missingFn(e))BK.sql=false;else BK.err=e.message;}
+}
+function bkN(tc,b){let ok=0,dr=0;for(const r of BK.cnt||[])if((!tc||r.tc===tc)&&(!b||r.bloom===b)){if(r.ok)ok+=r.n;else dr+=r.n;}return{ok,dr};}
+const bkCls=n=>n===0?'z':n<5?'y':'g';
+const bkCell=v=>{const n=S.owner?v.ok+v.dr:v.ok;return`<td class="n ${bkCls(n)}"><b>${n}</b>${S.owner&&n?`<small>${v.ok?'✓'+v.ok+' батлсан':'ноорог'}</small>`:''}</td>`;};
+async function aiFn(body){
+  const r=await fetch(SB_URL+'/functions/v1/ai-gen',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>null);
+  if(r.status===546)throw new Error('Серверийн нэг удаагийн хүчин чадал хүрэлцсэнгүй (546). Даалгаврын тоог цөөлөөд дахин оролдоно уу.');
+  if(!j)throw new Error('AI сервер хариу өгсөнгүй ('+r.status+').');
+  if(!j.ok&&!j.error&&(j.message||j.msg))j.error=(j.message||j.msg)+' ('+r.status+')';
+  if(j.used!=null)BK.ai={used:j.used,limit:j.limit};
+  if(!j.ok)throw new Error(/Тодорхойгүй горим/.test(j.error||'')?'AI серверт «'+body.mode+'» горим алга — ai-gen функцийг шинэ кодоор дахин байршуулна уу.':(j.error||'AI алдаа.'));
+  return j;
+}
+
+function pBank(){
+  const sub=decodeURIComponent((location.hash||'').split('/')[1]||'');
+  if(BK.cnt==null||TH.list==null){$('#main').innerHTML='<h2>🏦 Даалгаврын сан</h2><p class="sub"><span class="spin"></span> Ачаалж байна…</p>';
+    Promise.all([bkCounts(),thLoad()]).then(()=>{if((location.hash||'').startsWith('#bank'))pBank();});return;}
+  if(!BK.sql){$('#main').innerHTML=`<h2>🏦 Даалгаврын сан</h2><div class="err">Даалгаврын сан хараахан идэвхжээгүй байна. Программын эзэн Supabase дээр <b>supabase-setup-21.sql</b>-ийг ажиллуулна уу.</div>`;return;}
+  if(sub&&TNAME[sub])return pBankTopic(sub);
+  const secN={};TH.list.forEach(s=>{if(s.tc)secN[s.tc]=(secN[s.tc]||0)+1;});
+  const untag=TH.list.filter(s=>!s.tc).length,all=bkN('',0);
+  $('#main').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>🏦 Даалгаврын сан</h2>
+      <span class="sub">${S.owner?(all.ok+all.dr)+' даалгавар · '+all.ok+' батлагдсан, '+all.dr+' ноорог':all.ok+' даалгавар'}</span></div>
+    <p class="sub" style="margin:4px 0 10px">Сэдэв бүрийг Блумын 6 түвшнээр. Мөрөн дээр дарж тухайн сэдвийн даалгавруудыг харна${S.owner?', AI-аар сан бүрдүүлнэ':''}.</p>
+    ${BK.err?`<div class="err">${esc(BK.err)}</div>`:''}
+    ${S.owner&&TH.list.length&&untag?`<div class="card" style="margin-bottom:12px;border-color:var(--iodine)"><b>📖 Номын ${untag} хэсэгт сэдэв тавиагүй байна.</b>
+      <div class="sub">Сан сэдэв бүрийн номын хэсгүүдээс бүрдэнэ. Эхлээд хэсэг бүрийг сэдэвтэй холбоно.</div>
+      <button class="btn pr" id="bkTag" style="margin-top:8px"${BK.busy?' disabled':''}>🤖 AI-аар сэдэв тавих (${Math.ceil(untag/60)} удаа)</button> <span class="sub" id="bkTagMsg">${esc(BK.msg)}</span></div>`:''}
+    ${S.owner&&TH.list.some(s=>/МЭТГЭЛЦ/i.test(s.title))?`<div class="card" style="margin-bottom:12px"><b>📖 Номын бүлэг бүрийн төгсгөлийн асуултууд</b>
+      <div class="sub">«Бодож, мэтгэлцэхэд зориулсан асуултууд»-ыг сан руу <b>үнэгүй</b> (AI-гүйгээр) оруулна. Сэдвийг номын хамгийн төстэй хэсгээр, Блумын түвшинг асуултын үйл үгээр тогтооно. Бүгд «задгай (бичгээр)» даалгавар болж, ноорог байдлаар орно.</div>
+      <button class="btn gh" id="bkBook" style="margin-top:8px"${BK.busy?' disabled':''}>📖 Номын асуултыг сан руу оруулах (үнэгүй)</button> <span class="sub" id="bkBookMsg"></span></div>`:''}
+    ${!TH.list.length?`<div class="card" style="margin-bottom:12px"><span class="sub">Номын агуулга алга. Эхлээд <a href="#theory">📖 Онол</a> хэсэгт номоо оруулна уу.</span></div>`:''}
+    <div style="overflow-x:auto"><table class="bk-m"><thead><tr><th>Сэдэв</th><th title="Номын холбогдсон хэсэг">📖</th>${BLOOM.map(([b,n])=>`<th>${b}. ${esc(n)}</th>`).join('')}<th>Нийт</th></tr></thead><tbody>
+    ${TOPIC_GROUPS.map(([g,nm,T])=>`<tr class="gh"><td colspan="9">${g}. ${esc(nm)}</td></tr>`+T.map(([c,x])=>{const t=bkN(c,0);
+      return`<tr class="r" data-tc="${c}"><td class="t"><i>${c}</i>${esc(x)}</td><td class="sub">${secN[c]||'—'}</td>${BLOOM.map(([b])=>{const v=bkN(c,b);
+        return bkCell(v);}).join('')}${bkCell(t).replace(/class="n [zyg]"/,'class="n"')}</tr>`;}).join('')).join('')}
+    </tbody></table></div>
+    <div class="legend"><span><span class="pill p-st">0</span> даалгаваргүй</span><span><span class="pill p-io">1–4</span> цөөн</span><span><span class="pill p-soft">5+</span> хангалттай</span>${S.owner?'<span>Том тоо — нийт даалгавар (ноорог орно) · «✓N батлсан» — үүнээс батлагдсан</span>':''}<span>🔒 Номоос гаргасан даалгаврыг сурагчдад өгөхийн өмнө зохиогчийн зөвшөөрлийг шалгана</span></div>`;
+  document.querySelectorAll('tr.r[data-tc]').forEach(r=>r.onclick=()=>{location.hash='#bank/'+encodeURIComponent(r.dataset.tc);});
+  const tg=$('#bkTag');if(tg)tg.onclick=bkTagAll;
+  const bb=$('#bkBook');if(bb)bb.onclick=bkBookQs;
+}
+/* Блумын түвшин — асуултын үйл үгээр (AI-гүй, ойролцоо) */
+function bloomGuess(t){t=String(t||'').toLowerCase();
+  if(/төлөвл|зохио|боловсруул|загвар гарга|санал гарга|бүтээ|шинээр.*(гарга|хий)|туршилт.*(хий|тави)/.test(t))return 6;
+  if(/үнэл|хүчин төгөлдөр|зөв үү|буруу юу|санал нийл|та юу гэж бодо|үндэслэ|баталгаа|нотол|зөвтгө|маргаа|шүүмжл/.test(t))return 5;
+  if(/харьцуул|ялгаа|ялгаат|ижил ба|ижил болон|төстэй|шалтгаан|хамаарал|уялдаа|холбоо|задл|ангил|дүгнэ/.test(t))return 4;
+  if(/тооцо|бодлого|жишээ|хэрэглэ|ашигла|шийд|хэрэгжүүл|туршаад|тогтоо/.test(t))return 3;
+  if(/тайлбарла|ойлго|ярилц|учир|хэрхэн|яаж|яагаад|ач холбогдол|мөн чанар|үүрэг|утга/.test(t))return 2;
+  return 1;}
+/* Номын бүлгийн төгсгөлийн асуултыг сан руу (үнэгүй) */
+async function bkBookQs(){
+  const say=m=>{const e=$('#bkBookMsg');if(e)e.textContent=m;};BK.busy='book';const b=$('#bkBook');if(b)b.disabled=true;
+  try{
+    const QS=TH.list.filter(s=>/МЭТГЭЛЦ/i.test(s.title));say('Номыг уншиж байна…');
+    const all=(await rpc('theory_txt'))||[],meta=Object.fromEntries(TH.list.map(s=>[s.id,s]));
+    /* энгийн үг давхцлаар хамгийн төстэй хэсгийг олно (idf жинтэй) */
+    const tok=t=>[...new Set(String(t||'').toLowerCase().match(/[а-яёөү]{4,}/g)||[])].map(w=>w.slice(0,6));
+    const cand=all.filter(s=>!/МЭТГЭЛЦ/i.test(s.title)&&s.tc).map(s=>({id:s.id,tc:s.tc,chap:(meta[s.id]||{}).chap,set:new Set(tok(s.title+' '+s.title+' '+s.txt))}));
+    const df={};cand.forEach(c=>c.set.forEach(w=>{df[w]=(df[w]||0)+1;}));const idf=w=>Math.log((cand.length+1)/((df[w]||0)+1));
+    const best=(text,chap,fb)=>{const ws=tok(text);let top=null,sc=0;
+      for(const c of cand){if(chap&&c.chap!==chap)continue;let s=0;for(const w of ws)if(c.set.has(w))s+=idf(w);if(s>sc){sc=s;top=c;}}
+      return top&&sc>1.5?top.tc:fb;};
+    const items=[];
+    for(const S0 of QS){const d=await thGet(S0.id);
+      /* «а) … б) …» сонголтын мөрийг өмнөх асуултад нь нэгтгэнэ */
+      const lines=[];String(d.txt||'').split(/\n+/).map(x=>x.replace(/^\s*\d{1,3}\s*[.)]\s*/,'').trim()).filter(Boolean).forEach(x=>{
+        if(/^[а-еёa-e]\s*[).]\s*\S/i.test(x)&&lines.length)lines[lines.length-1]+='\n'+x;else lines.push(x);});
+      lines.filter(x=>x.length>=15&&!/МЭТГЭЛЦ/i.test(x)).forEach(text=>{
+        items.push({book:d.book,tc:best(text,S0.chap,S0.tc),bloom:bloomGuess(text),kind:'IV',pic:false,
+          q:{part:'IV',form:'',text:text.slice(0,1500),opts:[],rows:[],key:'',tf:[],stmts:[],topic:'',bloom:bloomGuess(text),points:2,rub:[]},
+          src:(d.book_title||'Ном')+' · '+S0.title.slice(0,80)+' (номын асуулт)'});});}
+    /* давхардлыг алгасна */
+    say('Давхардлыг шалгаж байна…');const seen=new Set();
+    for(const tc of [...new Set(items.map(x=>x.tc))])(await bkLoad(tc,true)).forEach(x=>seen.add(String(x.q&&x.q.text||'').trim()));
+    const fresh=items.filter(x=>{const k=x.q.text.trim();if(seen.has(k))return false;seen.add(k);return true;});
+    for(let k=0;k<fresh.length;k+=40){say('Хадгалж байна… '+k+' / '+fresh.length);await rpc('bank_add',{p:fresh.slice(k,k+40)});}
+    await bkCounts(true);BK.list={};
+    const byB=BLOOM.map(([bl,n])=>n+' '+fresh.filter(x=>x.bloom===bl).length).join(', ');
+    BK.msg='📖 '+fresh.length+' асуулт сан руу орлоо'+(items.length>fresh.length?' ('+(items.length-fresh.length)+' нь өмнө орсон тул алгаслаа)':'')+'. '+byB+'.';toast(BK.msg,9000);
+  }catch(e){BK.msg='⚠ '+(missingFn(e)?'Серверт supabase-setup-21.sql ажиллуулаагүй байна.':e.message);toast(BK.msg,7000);}
+  BK.busy='';if((location.hash||'').startsWith('#bank'))pBank();const m=$('#bkBookMsg');if(m)m.textContent=BK.msg;
+}
+/* Номын сэдэвгүй хэсгүүдэд AI-аар сэдэв тавина (60 хэсэг тутамд 1 удаа) */
+async function bkTagAll(){
+  BK.busy='tag';const m=()=>{const e=$('#bkTagMsg');if(e)e.textContent=BK.msg;};const b=$('#bkTag');if(b)b.disabled=true;
+  try{const L=((await rpc('theory_txt'))||[]).filter(s=>!s.tc);let done=0,lo=0;
+    const codes=TOPICS.map(([c,n])=>({c,n:n+(TOPIC_HINT[c]?' ('+TOPIC_HINT[c]+')':'')}));
+    for(let k=0;k<L.length;k+=60){BK.msg='AI ажиллаж байна… '+k+' / '+L.length;m();
+      const part=L.slice(k,k+60),j=await aiFn({mode:'tag',lang:'mn',codes,items:part.map((s,i)=>({i,part:'I',text:(s.title+'\n'+s.txt).slice(0,1800),opts:[],stmts:[],rows:[]}))});
+      for(const it of j.items||[]){const s=part[it.i];if(!s||!it.tc||!TNAME[it.tc])continue;
+        await rpc('theory_set',{p_id:s.id,p_tc:it.tc,p_title:null,p_hidden:null});done++;if(!it.sure)lo++;
+        const x=TH.list.find(y=>y.id===s.id);if(x)x.tc=it.tc;}}
+    BK.msg='✓ '+done+' хэсэгт сэдэв тавилаа.'+(lo?' '+lo+' нь эргэлзээтэй — 📖 Онол дээр нэг хараарай.':'');toast(BK.msg,7000);}
+  catch(e){BK.msg='⚠ '+(missingFn(e)?'Серверт supabase-setup-21.sql ажиллуулаагүй байна.':e.message);toast(BK.msg,7000);}
+  BK.busy='';await thLoad(true);if((location.hash||'').startsWith('#bank'))pBank();
+}
+
+async function bkLoad(tc,force){
+  if(BK.list[tc]&&!force)return BK.list[tc];
+  BK.list[tc]=(await rpc('bank_list',{p_tc:tc}))||[];return BK.list[tc];
+}
+const safeImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)?s:'';
+function bqHtml(it){
+  const q=it.q||{},L='ABCDE',ab='abcdefgh';let h=`<div class="tx">${esc(q.text)}</div>`;
+  const im=safeImg(q.imgSrc);if(im)h+=`<img src="${im}" alt="">`;
+  if(it.kind==='I')h+='<ol>'+(q.opts||[]).map((o,k)=>`<li class="${L[k]===q.key?'ok':''}"><b>${L[k]}.</b> ${esc(o)}${L[k]===q.key?' ✓':''}</li>`).join('')+'</ol>';
+  else if(it.kind==='III')h+='<ol>'+(q.stmts||[]).map((s,k)=>{const t=(q.tf||[])[k]==='T';return`<li><b>${ab[k]})</b> ${esc(s)} <span class="pill ${t?'p-leaf':'p-st'}">${t?'Үнэн':'Худал'}</span></li>`;}).join('')+'</ol>';
+  else if(it.kind==='IV'){h+=(q.rub||[]).length?'<ol>'+q.rub.map(r=>`<li>• ${esc(r.n)} — ${esc(r.d)} <b>(${+r.m||0} оноо)</b></li>`).join('')+'</ol>':'';h+=`<div class="sub" style="margin-top:4px">${+q.points||0} оноо</div>`;}
+  else{const key=String(q.key||'');
+    if(it.kind!=='order'&&(q.opts||[]).length)h+='<ol>'+(q.opts||[]).map((o,k)=>`<li><b>${k+1}.</b> ${esc(o)}</li>`).join('')+'</ol>';
+    h+='<ol>'+(q.rows||[]).map((r,k)=>`<li><b>${ab[k]})</b> ${esc(r)} <span class="pill p-soft">→ ${esc(key[k]||'?')}</span></li>`).join('')+'</ol>';}
+  if(q.chk)h+=`<div class="wr">⚠ Давхар бодоход «${esc(q.chk)}» гарсан (AI-ийн хариу «${esc(q.key)}») — нэг хараарай</div>`;
+  return h;
+}
+function pBankTopic(tc){
+  const L=BK.list[tc];
+  if(!L){$('#main').innerHTML=`<p><a href="#bank">← Бүх сэдэв</a></p><h2>${esc(tc)} ${esc(TNAME[tc])}</h2><p class="sub"><span class="spin"></span> Ачаалж байна…</p>`;
+    bkLoad(tc).then(()=>pBankTopic(tc)).catch(e=>{$('#main').innerHTML=`<p><a href="#bank">← Бүх сэдэв</a></p><div class="err">${esc(e.message)}</div>`;});return;}
+  if(!(location.hash||'').startsWith('#bank/'))return;
+  const secs=TH.list.filter(s=>s.tc===tc&&!s.hidden),f=BK.f;
+  const vis=L.filter(it=>(!f.b||it.bloom===f.b)&&(!f.k||it.kind===f.k)&&(!f.s||(f.s==='ok')===it.ok));
+  [...BK.sel].forEach(id=>{if(!L.some(x=>x.id===id))BK.sel.delete(id);});
+  const nSel=BK.sel.size,ok=L.filter(x=>x.ok).length,dr=L.length-ok;
+  const chip=(k,v,lab,on)=>`<button class="chip${on?' on':''}" data-f="${k}" data-v="${v}">${lab}</button>`;
+  $('#main').innerHTML=`<p style="margin:0 0 6px"><a href="#bank">← Бүх сэдэв</a></p>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>${esc(tc)} ${esc(TNAME[tc])}</h2><span class="sub">${ok} батлагдсан${S.owner&&dr?' · '+dr+' ноорог':''}</span></div>
+    <div class="bk-lv">${BLOOM.map(([b,n])=>{const c=L.filter(x=>x.bloom===b&&x.ok).length;return`<div class="${c?'':'z'}" style="${c?'':'background:var(--stain-soft)'}"><b>${c}</b><span>${b}. ${esc(n)}</span></div>`;}).join('')}</div>
+    <div class="card" style="margin-bottom:12px"><b>📖 Номын холбогдсон хэсэг (${secs.length})</b>
+      <div class="chips" style="margin-top:6px">${secs.map(s=>`<a class="chip" href="#theory" data-sec2="${esc(s.id)}">${esc(s.title.slice(0,60))}</a>`).join('')||'<span class="sub">Энэ сэдэвт номын хэсэг холбогдоогүй. <a href="#bank">Бүх сэдэв</a> хуудсанд «AI-аар сэдэв тавих» эсвэл 📖 Онол дээр хэсэг бүрийн сэдвийг сонгоно уу.</span>'}</div>
+      ${S.owner&&secs.length?`<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+        <b>🤖 Сан бүрдүүлэх</b> <span class="sub">— Блумын түвшин бүрээс хэдэн даалгавар (нийт ≤30)</span>
+        <div class="bk-plan" style="margin-top:8px">${BLOOM.map(([b,n],k)=>`<div><label for="bkP${k}">${b}. ${esc(n)}</label><input class="in" type="number" min="0" max="10" id="bkP${k}" data-p="${k}" value="${BK.plan[k]}"></div>`).join('')}</div>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px">
+          <label class="sub">Тестийн сонголт <select class="in" id="bkOpt" style="width:auto"><option value="4"${BK.optN===4?' selected':''}>4 (A–D)</option><option value="5"${BK.optN===5?' selected':''}>5 (A–E)</option></select></label>
+          <label class="sub" style="cursor:pointer"><input type="checkbox" id="bkPic"${BK.pic?' checked':''}> 🖼 Номын зургаас ашиглах</label>
+          <button class="btn pr" id="bkGo" style="margin-left:auto"${BK.busy?' disabled':''}>🤖 ${BK.plan.reduce((a,x)=>a+(+x||0),0)} даалгавар үүсгэх</button></div>
+        <div class="sub" id="bkMsg" style="margin-top:6px">${BK.busy?'<span class="spin"></span> ':''}${esc(BK.msg)||'Дарах бүрд номын дараагийн хэсгээс шинэ даалгавар гарна. Гарсныг ноорог болгож хадгална — шалгаад батална. Нэг удаа = AI-ийн сарын хязгаараас 1.'}${BK.ai?' · Энэ сард '+BK.ai.used+' / '+BK.ai.limit:''}</div>`:''}
+    </div>
+    <div class="chips" style="margin-bottom:6px"><em>Түвшин:</em>${chip('b',0,'Бүгд',!f.b)}${BLOOM.map(([b,n])=>chip('b',b,b+'. '+n,f.b===b)).join('')}</div>
+    <div class="chips" style="margin-bottom:6px"><em>Хэлбэр:</em>${chip('k','','Бүгд',!f.k)}${QKIND.map(([k,n])=>chip('k',k,n,f.k===k)).join('')}</div>
+    ${S.owner?`<div class="chips" style="margin-bottom:10px"><em>Төлөв:</em>${chip('s','','Бүгд',!f.s)}${chip('s','dr','📝 Ноорог ('+dr+')',f.s==='dr')}${chip('s','ok','✓ Батласан ('+ok+')',f.s==='ok')}</div>`:''}
+    <div class="tools" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <label class="sub" style="cursor:pointer"><input type="checkbox" id="bkAll"${vis.length&&vis.every(x=>BK.sel.has(x.id))?' checked':''}> Харагдаж буй ${vis.length}-ийг сонгох</label>
+      <span class="sub">· сонгосон ${nSel}</span>
+      <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        ${S.owner?`<button class="btn sm" id="bkOk"${nSel?'':' disabled'}>✓ Батлах</button><button class="btn sm" id="bkUn"${nSel?'':' disabled'}>↩ Ноорог болгох</button><button class="btn sm danger" id="bkDel"${nSel?'':' disabled'}>🗑 Устгах</button>`:''}
+        <button class="btn pr sm" id="bkSoril"${nSel?'':' disabled'}>📝 Сонгосноор сорил үүсгэх</button></span></div>
+    <div id="bkList">${vis.map(it=>`<div class="bq${it.ok?'':' dr'}"><input type="checkbox" data-id="${esc(it.id)}"${BK.sel.has(it.id)?' checked':''} aria-label="Сонгох">
+      <div class="bd"><div class="hd"><span class="pill p-vi">${it.bloom}. ${esc(BNAME[it.bloom])}</span><span class="pill p-bl">${esc(QKNAME[it.kind]||it.kind)}</span>${it.q&&safeImg(it.q.imgSrc)?'<span class="pill p-gr">🖼</span>':''}
+        ${it.ok?'<span class="pill p-soft">✓ батлагдсан</span>':'<span class="pill p-io">📝 ноорог</span>'}<span class="sub" style="font-size:.74rem">${esc(it.src)}</span>${S.owner?`<span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" data-img-add="${esc(it.id)}">🖼 ${it.q&&safeImg(it.q.imgSrc)?'Зураг солих':'Зураг нэмэх'}</button>${it.q&&safeImg(it.q.imgSrc)?`<button class="btn sm danger" data-img-del="${esc(it.id)}" title="Зургийг авах">✕</button>`:''}</span>`:''}</div>${bqHtml(it)}</div></div>`).join('')
+      ||`<p class="sub">${L.length?'Шүүлтэд тохирох даалгавар алга.':'Энэ сэдэвт даалгавар алга.'+(S.owner&&secs.length?' Дээрх «🤖 … үүсгэх» товчийг дарна уу.':'')}</p>`}</div>`;
+  /* үйлдлүүд */
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const k=b.dataset.f;BK.f[k]=k==='b'?+b.dataset.v:b.dataset.v;pBankTopic(tc);});
+  document.querySelectorAll('[data-sec2]').forEach(a=>a.onclick=()=>{TH.sec=a.dataset.sec2;});
+  document.querySelectorAll('#bkList input[data-id]').forEach(c=>c.onchange=()=>{c.checked?BK.sel.add(c.dataset.id):BK.sel.delete(c.dataset.id);pBankTopic(tc);});
+  const all=$('#bkAll');if(all)all.onchange=()=>{vis.forEach(x=>all.checked?BK.sel.add(x.id):BK.sel.delete(x.id));pBankTopic(tc);};
+  document.querySelectorAll('[data-p]').forEach(i=>i.onchange=()=>{BK.plan[+i.dataset.p]=Math.max(0,Math.min(10,Math.round(+i.value||0)));pBankTopic(tc);});
+  const op=$('#bkOpt');if(op)op.onchange=()=>{BK.optN=+op.value;};
+  const pc=$('#bkPic');if(pc)pc.onchange=()=>{BK.pic=pc.checked;};
+  const go=$('#bkGo');if(go)go.onclick=()=>bkGen(tc);
+  const act=async(fn,args,msg)=>{try{await rpc(fn,args);await Promise.all([bkLoad(tc,true),bkCounts(true)]);BK.sel.clear();toast(msg);}catch(e){toast('⚠ '+(missingFn(e)?'Серверт supabase-setup-21.sql ажиллуулаагүй байна.':e.message),7000);}pBankTopic(tc);};
+  const ids=()=>[...BK.sel];
+  const o=$('#bkOk');if(o)o.onclick=()=>act('bank_set',{p_ids:ids(),p_ok:true,p_q:null},'✓ '+nSel+' даалгавар батлагдлаа.');
+  const u=$('#bkUn');if(u)u.onclick=()=>act('bank_set',{p_ids:ids(),p_ok:false,p_q:null},nSel+' даалгавар ноорог боллоо.');
+  const d=$('#bkDel');if(d)d.onclick=()=>{if(confirm(nSel+' даалгаврыг сангаас устгах уу? Буцаах боломжгүй.'))act('bank_del',{p_ids:ids()},'🗑 '+nSel+' даалгавар устгагдлаа.');};
+  $('#bkSoril').onclick=()=>bkSoril(tc);
+  document.querySelectorAll('[data-img-add]').forEach(b=>b.onclick=()=>bkImgPick(tc,b.dataset.imgAdd));
+  document.querySelectorAll('[data-img-del]').forEach(b=>b.onclick=async()=>{const it=L.find(x=>x.id===b.dataset.imgDel);if(!it||!confirm('Энэ даалгаврын зургийг авах уу?'))return;
+    const q=Object.assign({},it.q);delete q.imgSrc;await bkSetQ(tc,it,q,'Зургийг авлаа.');});
+}
+async function bkSetQ(tc,it,q,msg){
+  try{await rpc('bank_set',{p_ids:[it.id],p_ok:null,p_q:q});it.q=q;toast(msg);}catch(e){toast('⚠ '+e.message,7000);}
+  pBankTopic(tc);
+}
+/* ---- 🖼 Даалгаварт зураг: номын зургаас эсвэл өөрийн файл / хуулсан зураг ---- */
+async function bkImgPick(tc,id){
+  const it=(BK.list[tc]||[]).find(x=>x.id===id);if(!it)return;
+  const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);
+  const secs=TH.list.filter(s=>s.tc===tc&&!s.hidden&&s.ni).sort((a,b)=>a.ord-b.ord);
+  ov.innerHTML=`<div class="dlg"><div class="dh"><span style="font-size:1.3rem">🖼</span><h2>Даалгаварт зураг нэмэх</h2><button class="x" data-x>✕</button></div>
+    <div class="db one"><div class="sub" style="margin-bottom:8px">${esc(String(it.q.text||'').slice(0,160))}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <label class="btn pr" style="cursor:pointer">📁 Өөрийн зураг сонгох<input type="file" id="bkImgF" accept="image/*" hidden></label>
+        <span class="sub">эсвэл зургаа хуулаад энд <b>Ctrl + V</b> дарна</span></div>
+      <h3 style="margin:6px 0">📖 Номын зургаас (${secs.length} хэсэг)</h3>
+      <div id="bkImgG" class="sub">${secs.length?'<span class="spin"></span> Зургуудыг ачаалж байна…':'Энэ сэдвийн номын хэсэгт зураг алга.'}</div></div>
+    <div class="df"><span class="sub">Сонгосон зургийг даалгаварт хадгална (860 цэг хүртэл багасгана).</span><button class="btn" data-x style="margin-left:auto">Хаах</button></div></div>`;
+  const close=()=>{ov.remove();document.removeEventListener('paste',onPaste);};
+  const use=async src=>{const big=await imgShrink(src,860,.8);if(!big)return toast('Зураг хэт жижиг эсвэл уншигдсангүй.');close();
+    await bkSetQ(tc,it,Object.assign({},it.q,{imgSrc:big}),'🖼 Зураг нэмэгдлээ.');};
+  const fromFile=f=>{if(!f||!/^image\//.test(f.type))return;const r=new FileReader();r.onload=()=>use(r.result);r.readAsDataURL(f);};
+  const onPaste=e=>{const f=[...((e.clipboardData||{}).files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();fromFile(f);}};
+  document.addEventListener('paste',onPaste);
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]'))return close();const im=e.target.closest('img[data-pick]');if(im)use(im.src);});
+  $('#bkImgF').onchange=e=>fromFile(e.target.files[0]);
+  /* номын зураг: хэсэг бүрээр, жижиг чимэглэлийг алгасна */
+  if(!secs.length)return;let h='';
+  for(const s of secs){if(!document.body.contains(ov))return;let d;try{d=await thGet(s.id);}catch(e){continue;}
+    const names=(d.html.match(/data-img="([^"]+)"/g)||[]).map(m=>m.slice(10,-1)).filter((n,i,a)=>a.indexOf(n)===i&&safeImg(d.img[n]));
+    if(!names.length)continue;
+    h+=`<div style="margin:8px 0 4px;font-weight:700;color:var(--ink)">${esc(s.title.slice(0,80))}</div><div style="display:flex;flex-wrap:wrap;gap:8px">`+
+      names.map(n=>`<img data-pick="1" src="${d.img[n]}" alt="" title="Энэ зургийг сонгох" style="height:110px;max-width:220px;object-fit:contain;border:2px solid var(--line);border-radius:8px;background:#fff;cursor:pointer" onmouseover="this.style.borderColor='var(--leaf)'" onmouseout="this.style.borderColor='var(--line)'">`).join('')+'</div>';
+    const g=$('#bkImgG');if(g)g.innerHTML=h+'<p class="sub"><span class="spin"></span> …</p>';}
+  const g=$('#bkImgG');if(g)g.innerHTML=h||'Энэ сэдвийн номын хэсэгт зураг алга.';
+}
+
+/* ---- AI-аар сан бүрдүүлэх: сэдвийн номын хэсгүүдээс ---- */
+function imgShrink(src,max,qual){return new Promise(res=>{const im=new Image();im.onload=()=>{
+    if((im.naturalWidth||0)<90||(im.naturalHeight||0)<60)return res('');   /* жижиг чимэглэл */
+    const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',qual));};
+  im.onerror=()=>res('');im.src=src;});}
+/* Сэдвийн бүх хэсгийг ≤28000 тэмдэгтийн хэсгүүдэд хуваана; хэсэг бүр өөрийн зурагтай */
+function bkChunks(docs){
+  const out=[];let cur={t:'',imgs:[],src:[]};const push=()=>{if(cur.t.trim())out.push(cur);cur={t:'',imgs:[],src:[]};};
+  for(const d of docs){
+    const names=(d.html.match(/data-img="([^"]+)"/g)||[]).map(m=>m.slice(10,-1)).filter((n,i,a)=>a.indexOf(n)===i&&d.img[n]);
+    const paras=String(d.txt||'').split(/\n+/).filter(p=>p.trim());const total=paras.join('\n').length||1;let pos=0;
+    const head='## '+d.title+'\n';
+    for(const p of paras){
+      if(cur.t.length+p.length+head.length>28000)push();
+      if(!cur.src.includes(d.title)){cur.src.push(d.title);cur.t+=head;}
+      const a=Math.floor(pos/total*names.length),b=Math.floor((pos+p.length+1)/total*names.length);
+      for(let k=a;k<b;k++)if(names[k]&&!cur.imgs.some(x=>x.n===names[k]))cur.imgs.push({n:names[k],src:d.img[names[k]]});
+      cur.t+=p+'\n';pos+=p.length+1;}
+  }
+  push();return out;
+}
+/* «2-р зурагт …» → «Зурагт …» (даалгавар бүр өөрийн ганц зурагтай) */
+const bkPicTxt=t=>String(t||'').replace(/(^|[\s(])\d+\s*-?\s*р\s+(зураг)/gi,(m,a,z)=>a+(a.trim()||!a?'З':'з')+z.slice(1));
+function bkValid(x,optN){
+  const s=v=>String(v==null?'':v).trim();if(!x||!s(x.text))return'Текст хоосон';
+  if(x.part==='I'){const o=(x.opts||[]).map(s);if(o.length!==optN||o.some(v=>!v))return'Сонголт '+o.length;if(!'ABCDE'.slice(0,optN).includes(s(x.key).toUpperCase()))return'Хариулт буруу';}
+  else if(x.part==='III'){if((x.stmts||[]).length!==4||(x.tf||[]).length!==4)return'Ү/Х 4 мэдэгдэл биш';}
+  else if(x.part==='II'){const n=(x.rows||[]).length;if(n<2||n>8||s(x.key).replace(/\D/g,'').length!==n)return'Мөр/хариулт таарахгүй';
+    if(x.form!=='order'&&((x.opts||[]).length<2))return'Жагсаалт дутуу';}
+  else if(x.part!=='IV')return'Хэсэг танигдсангүй';
+  return'';
+}
+async function bkGen(tc){
+  const total=BK.plan.reduce((a,x)=>a+(+x||0),0);if(!total||total>30)return toast('Даалгаврын тоо нийт 1–30 байна.');
+  const secs=TH.list.filter(s=>s.tc===tc&&!s.hidden).sort((a,b)=>a.ord-b.ord);if(!secs.length)return;
+  const say=m=>{BK.msg=m;const e=$('#bkMsg');if(e)e.innerHTML=(BK.busy?'<span class="spin"></span> ':'')+esc(m);};
+  BK.busy='gen';const g=$('#bkGo');if(g)g.disabled=true;
+  try{
+    say('Номын '+secs.length+' хэсгийг уншиж байна…');
+    const docs=[];for(const s of secs)docs.push(await thGet(s.id));
+    const ch=bkChunks(docs),key='bagsh-bkcur-'+tc,cur=(+lsGet(key)||0)%ch.length,C=ch[cur];
+    /* зураг: хэсгийн дотроос жигд 5 хүртэл */
+    let imgs=[];if(BK.pic&&C.imgs.length){const step=Math.max(1,C.imgs.length/5);
+      for(let k=0;k<C.imgs.length&&imgs.length<5;k=Math.floor(k+step)){const im=C.imgs[k];if(!im||!im.src)continue;
+        const small=await imgShrink(im.src,512,.6);if(!small)continue;imgs.push({n:imgs.length+1,small,big:await imgShrink(im.src,860,.75)});}}
+    /* Серверийн нэг удаагийн хүчин чадал (546) хэтрэхгүйн тулд түвшнүүдийг ≤6 даалгавартай бүлгүүдэд хувааж дуудна */
+    const groups=[];let gcur=[],gsum=0;
+    BK.plan.forEach((n,k)=>{n=+n||0;if(!n)return;if(gsum&&gsum+n>6){groups.push(gcur);gcur=[];gsum=0;}gcur.push(k);gsum+=n;});if(gcur.length)groups.push(gcur);
+    const book=docs[0]&&docs[0].book||'',src=(docs[0]&&docs[0].book_title||'Ном')+' · '+C.src.slice(0,2).join(', ').slice(0,200);
+    let bad=0,added=0,fail='';
+    for(let gi=0;gi<groups.length;gi++){const G=groups[gi],gimg=G.some(k=>k<4)?imgs.slice(0,3):[];
+      say('AI даалгавар бичиж байна… '+(gi+1)+' / '+groups.length+' (түвшин '+G.map(k=>k+1).join(', ')+'; номын '+(cur+1)+' / '+ch.length+'-р хэсэг). Нийт 2–4 минут.');
+      const plan=BK.plan.map((n,k)=>G.includes(k)?+n||0:0);
+      const types=plan.map((n,k)=>n?TY_DEF[k].concat(gimg.length&&k<4?['pic']:[]):[]);
+      const parts=[...new Set(types.flat().filter(x=>x!=='pic').map(x=>['order','match','fill'].includes(x)?'II':x))];
+      let j;try{j=await aiFn({mode:'gen',lang:'mn',optN:BK.optN,topics:[TNAME[tc]],vars:1,grade:0,p2max:2,plan,types,parts,
+        req:'Даалгавар бүр зөвхөн өгсөн материалд тулгуурласан, '+TNAME[tc]+' сэдэвт хамаарах байг. Хуудасны дугаар, «дээрх зураг» гэх мэт материалгүйгээр ойлгогдохгүй иш бүү татаарай (зураг хавсаргасан бол болно).',
+        text:C.t.slice(0,30000),images:gimg.map(x=>({n:x.n,mt:'image/jpeg',data:x.small.split(',')[1]||''}))});}
+      catch(e){fail=e.message;break;}
+      const chk=j.chk||{},rows=[];
+      (j.questions||[]).forEach((x,k)=>{const e=bkValid(x,BK.optN);if(e){bad++;return;}
+        const q=Object.assign({},x,{key:x.part==='I'?String(x.key).trim().toUpperCase():x.key});
+        const im=+x.img||0;if(im>0&&gimg[im-1]){q.imgSrc=gimg[im-1].big;q.text=bkPicTxt(q.text);}delete q.img;
+        if(x.part==='I'&&chk[k]&&chk[k]!==q.key)q.chk=chk[k];
+        rows.push({book,tc,bloom:Math.max(1,Math.min(6,+x.bloom||1)),kind:x.part==='II'?(['order','match','fill'].includes(x.form)?x.form:'order'):x.part,pic:!!q.imgSrc,q,src});});
+      for(let k=0;k<rows.length;k+=40)await rpc('bank_add',{p:rows.slice(k,k+40)});   /* бүлэг бүрийг шууд хадгална */
+      added+=rows.length;}
+    if(added)lsSet(key,String(cur+1));
+    BK.busy='';BK.f.s='dr';BK.sel.clear();await Promise.all([bkLoad(tc,true),bkCounts(true)]);
+    BK.msg=(added?'✓ '+added+' даалгавар ноорог болж орлоо'+(bad?' ('+bad+' нь алдаатай тул хасагдлаа)':'')+'. Шалгаад «✓ Батлах» дарна уу.':'')+(fail?' ⚠ '+fail:'');toast(BK.msg,8000);
+  }catch(e){BK.busy='';BK.msg='⚠ '+(missingFn(e)?'Серверт supabase-setup-21.sql ажиллуулаагүй байна.':e.message);}
+  BK.busy='';if(location.hash==='#bank/'+encodeURIComponent(tc)||location.hash==='#bank/'+tc)pBankTopic(tc);
+}
+/* ---- Сонгосон даалгавраар сорил → index.html (aiToQ хувиргана) ---- */
+function bkSoril(tc){
+  const L=(BK.list[tc]||[]).filter(x=>BK.sel.has(x.id));if(!L.length)return;
+  const p2=L.filter(x=>['order','match','fill'].includes(x.kind)).length,dr=L.filter(x=>!x.ok).length;
+  const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);
+  ov.innerHTML=`<div class="dlg" style="max-width:520px"><div class="dh"><span style="font-size:1.3rem">📝</span><h2>Сорил үүсгэх</h2><button class="x" data-x>✕</button></div>
+    <div class="db one"><div class="fl"><label for="bkT">Сорилын нэр</label><input class="in" id="bkT" value="${esc(tc+' '+TNAME[tc]+' — сорил')}"></div>
+      <p class="sub">${L.length} даалгавар · ${BLOOM.map(([b])=>{const n=L.filter(x=>x.bloom===b).length;return n?b+'-р түвшин '+n:'';}).filter(Boolean).join(', ')}</p>
+      ${dr?`<div class="warn">📝 ${dr} нь батлаагүй ноорог байна.</div>`:''}
+      ${p2>4?`<div class="warn">II хэсгийн даалгавар ${p2} байна — нэг шалгалтад 4 хүртэл багтана.</div>`:''}
+      <p class="sub">Анализ программд шинэ шалгалт болж нээгдэнэ. Тэнд засаж, хэвлэж, онлайнаар өгч болно.</p></div>
+    <div class="df"><button class="btn" data-x style="margin-left:auto">Болих</button><button class="btn pr big" id="bkSGo">📝 Үүсгэх</button></div></div>`;
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-x]'))ov.remove();};
+  $('#bkSGo').onclick=()=>{
+    const cnt={};L.filter(x=>x.kind==='I').forEach(x=>{const n=(x.q.opts||[]).length;cnt[n]=(cnt[n]||0)+1;});
+    const optN=+(Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]||[4])[0]||4;
+    const items=L.slice().sort((a,b)=>({I:0,III:1,order:2,match:2,fill:2,IV:3}[a.kind]-{I:0,III:1,order:2,match:2,fill:2,IV:3}[b.kind])||a.bloom-b.bloom)
+      .map(x=>Object.assign({},x.q,{bloom:x.bloom,topicName:tc+' '+TNAME[tc]}));
+    if(sendToApp([{aiq:{title:($('#bkT').value||'Сорил').trim().slice(0,120),optN,items}}]))BK.sel.clear();};
+}
+
+boot().catch(e=>gate('err',e.message));
+</script>
+</body>
+</html>

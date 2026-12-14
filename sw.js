@@ -19,7 +19,8 @@ self.addEventListener('fetch', e => {
   if (r.mode === 'navigate') {
     /* index.html, ?exam=… (сурагчийн QR) — сүлжээ эхэнд */
     e.respondWith(fetch(r).then(res => {
-      if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); }
+      /* зөвхөн index.html-ийг нөөцөлнө (bagsh.html-ийг index.html нэрээр хадгалахгүй) */
+      if (res.ok && /(^|\/)(index\.html)?$/.test(u.pathname)) { const cp = res.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); }
       return res;
     }).catch(() => caches.match('index.html').then(m => m || caches.match('./'))));
     return;
