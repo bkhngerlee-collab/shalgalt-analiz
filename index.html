@@ -769,6 +769,18 @@ td.mx-mk::after{content:'⊗';position:absolute;top:0;right:2px;font-size:.62rem
 }
 .licinfo{font-size:.8rem;opacity:.85;margin-left:6px}
 /* нэвтрэх, бүртгүүлэх */
+/* «Багш · Анализ · Сурагч» хаалга (зөвхөн «Багшийн цэс» нээгдсэн төхөөрөмж дээр, эсвэл ?door=bagsh) */
+.door-box{margin:0 0 14px}.door-box[hidden]{display:none}
+.door-box h3{margin:0 0 8px;font-size:1.05rem}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.door{font:inherit;border:2px solid var(--line);border-radius:14px;padding:10px 6px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:center;position:relative}
+.door i{font-style:normal;display:block;font-size:1.6rem;line-height:1.2}.door b{display:block;font-size:1rem}.door small{display:block;font-size:.74rem;color:var(--muted);line-height:1.25}
+.door[aria-pressed="true"]{border-color:var(--leaf);background:var(--leaf-soft);box-shadow:0 0 0 3px rgba(4,120,87,.12)}
+.door-stu{border:1.5px dashed #A7D7BF;border-radius:12px;padding:12px;background:var(--leaf-soft);margin-top:4px}.door-stu[hidden]{display:none}
+.door-stu p{margin:0 0 8px}
+.bg-back{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;border:2px solid var(--leaf);background:var(--surface);color:var(--leaf);font-weight:800;font-size:.88rem;text-decoration:none;white-space:nowrap;margin-right:8px}
+.bg-back:hover{background:var(--leaf-soft)}
+.t-bio{border-style:dashed}.t-bio.on{background:var(--leaf);border-color:var(--leaf);color:#fff;border-style:solid}
 .auth-tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:14px}
 .auth-tabs[hidden]{display:none}
 .auth-tab{flex:1;font:inherit;font-weight:600;border:0;background:transparent;color:var(--muted);padding:9px;border-radius:7px;cursor:pointer}
@@ -2704,6 +2716,21 @@ body.student #studentApp{display:block}
 
   <section class="lp-sec" id="lp-act">
   <div class="panel" id="authPanel">
+  <div class="door-box" id="doorBox" hidden>
+    <h3>Хаашаа орох вэ?</h3>
+    <div class="doors">
+      <button type="button" class="door" data-door="bagsh" aria-pressed="false"><i>👩‍🏫</i><b>Багш</b><small>Багшийн цэс, материалын сан</small></button>
+      <button type="button" class="door" data-door="analiz" aria-pressed="false"><i>📊</i><b>Анализ</b><small>Шалгалт, хуудас, камер, бүрэн анализ</small></button>
+      <button type="button" class="door" data-door="stu" aria-pressed="false"><i>🎓</i><b>Сурагч</b><small>Шалгалт өгөх</small></button>
+    </div>
+    <div class="door-stu" id="doorStu" hidden>
+      <p><b>Багшийн өгсөн QR-ийг утасныхаа камераар уншуулна.</b> Эсвэл багшийн илгээсэн холбоосыг нээнэ — шалгалт шууд гарч ирнэ. Бүртгэл, нууц үг хэрэггүй.</p>
+      <label for="doorLink">Эсвэл шалгалтын холбоосоо энд буулгана</label>
+      <input id="doorLink" placeholder="https://…/?exam=…" autocomplete="off">
+      <div class="btns"><button type="button" class="btn" id="doorGo">Шалгалт эхлүүлэх →</button></div>
+      <p class="hint" id="doorMsg" style="margin:6px 0 0"></p>
+    </div>
+  </div>
   <div class="auth-tabs" id="authTabs" role="tablist">
     <button type="button" class="auth-tab on" data-auth="in" role="tab">Нэвтрэх</button>
     <button type="button" class="auth-tab" data-auth="up" role="tab">Бүртгүүлэх</button>
@@ -3356,7 +3383,7 @@ function load(){
   try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);
     const o=localStorage.getItem(OLDKEY);if(o){const e=JSON.parse(o);e.id=uid();e.exam.date=e.exam.date||today();return{cur:e.id,exams:[e]};}
   }catch(e){}return mem;}
-function save(){mem=db;try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}renderExams();cloudDirty();}
+function save(){mem=db;try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}renderExams();cloudDirty();bgSumSoon();}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -4596,8 +4623,8 @@ function piKeyTables(pages,minRows){
   const raw=[];let cur=null;
   pages.forEach(pg=>{const rows=pg.rows||piRows(pg.items);
     rows.forEach((r,ri)=>{const k=piKeyRow(r);if(!k)return;
-      if(cur&&k.o>cur.lastO&&k.num<=cur.lastNum+3){cur.rows.push(k);cur.last=k.n;cur.lastO=k.o;cur.lastNum=k.num;return;}
-      cur={p:pg.p,ri,rows:[k],last:k.n,lastO:k.o,lastNum:k.num,pg:{rows}};raw.push(cur);});});
+      if(cur&&k.o>cur.lastO&&k.num<=cur.lastNum+3){cur.rows.push(k);cur.last=k.n;cur.lastO=k.o;cur.lastNum=k.num;cur.pe=pg.p;return;}
+      cur={p:pg.p,pe:pg.p,ri,rows:[k],last:k.n,lastO:k.o,lastNum:k.num,pg:{rows}};raw.push(cur);});});
   return raw.filter(t=>t.rows.length>=minRows).map(t=>{
     t.rows.forEach(k=>k.its.forEach(it=>it.kt=true));
     /* Баганууд: үсгүүдийн x байрлалаар бүлэглэнэ */
@@ -4629,7 +4656,7 @@ function piKeyTables(pages,minRows){
     if(big.length>1)big.forEach((b,i)=>{if(!b.label)b.label='ABCDEFGH'[i];});
     const word=w=>{w=piLegacy(w.s);return/^[A-Za-zА-Яа-яЁёӨөҮү-]{4,}/.test(w)&&!/^(оноо|зөв|хариу|хариулт|answer|marks?|question|хувилбар)/i.test(w);};
     const tl=above.filter(r=>!isHead(r)&&r.tk.some(word)).map(r=>piLegacy(r.txt).trim()),ttl=tl.find(s=>/хичээл|түлхүүр/i.test(s))||tl[0];
-    return{title:(ttl||'').slice(0,70),p:t.p,n:t.rows.length,first:t.rows[0].n,last:t.last,cols:big};
+    return{title:(ttl||'').slice(0,70),p:t.p,pe:t.pe,n:t.rows.length,first:t.rows[0].n,last:t.last,cols:big};
   }).filter(Boolean);
 }
 /* Тайлбартай түлхүүр: асуулт бүрийн доор "Зөв хариулт – В." / "Answer: B" гэж бичсэн PDF */
@@ -4643,6 +4670,12 @@ function piKeyExplain(pages){
   piRegions(pages,s).forEach(r=>{const t=piLegacy(piRegText(pages,r)),m=t.match(re);const p=piPtsOf(t);if(p)pts[r.n]=p;
     if(m){raw[r.n]=m[1];return;}
     const w=t.match(re4);if(w){const set=new Set(w.slice(1,5).map(c=>lk[c]||c));if(set.size===4){const L=[...'ABCDE'].find(c=>!set.has(c));if(L)k4[r.n]=L;}}});
+  /* Асуулт ба "Зөв хариулт – А" хуудасны заагаар тасарсан бол (2019 ЭЕШ 25): бүх хуудсын мөрөөс "N." ба "N+1." хооронд хайна */
+  const miss=s.map(a=>a.v).filter(v=>raw[v]==null&&k4[v]==null);
+  if(miss.length&&Object.keys(raw).length>=5){const L=[];pages.forEach(pg=>(pg.rows||piRows(pg.items)).forEach(r=>{if(!(r.its||[]).every(i=>i.furn))L.push(piLegacy(r.txt));}));
+    miss.forEach(v=>{const a=L.findIndex(t=>new RegExp('^\\s*'+v+'\\s*[.)]\\s').test(t));if(a<0)return;
+      let b=L.findIndex((t,i)=>i>a&&new RegExp('^\\s*'+(v+1)+'\\s*[.)]\\s').test(t));if(b<0)b=Math.min(L.length,a+40);
+      const m=L.slice(a,b).join('\n').match(re);if(m)raw[v]=m[1];});}
   const f=piLetterMap(Object.values(raw)),k=Object.assign({},k4);Object.keys(raw).forEach(n=>{const L=f(raw[n]);if(L)k[n]=L;});
   const n=Object.keys(k).length;
   return n>=5?{title:'Тайлбартай түлхүүр',p:s[0].p,n,first:s[0].v,last:s[s.length-1].v,cols:[{label:piVarOf(pages[0].rows.slice(0,12).map(r=>r.txt).join(' ')),k,pts}]}:null;
@@ -4825,6 +4858,7 @@ async function piRun(){
     /* Асуултын PDF-ийн төгсгөлд түлхүүр байж болно — түүнийг асуулт гэж андуурахгүйн тулд эхэлж олно */
     const own=piKeyTables(pages,10),inl=own.length?null:piInlineKey(pages);
     if(inl)own.push({title:'Хариулт (PDF дотор)',p:inl.p,n:Object.keys(inl.k).length,cols:[{label:'',k:inl.k,pts:{}}]});
+    if(own.length)piP2KeyCols(pages,own,true);   // PDF доторх түлхүүрийн II хэсэг (2006, 2011 ЭЕШ)
     me.tfKeys=piTfScan(pages.flatMap(pg=>pg.rows.map(r=>r.txt)));
     me.secs=piSections(pages);me.cache={};me.q='hi';me.keySrc='';me.tabs=[];
     me.qtxt=piLegacy(pages.slice(0,2).flatMap(pg=>pg.rows.map(r=>r.txt)).join(' ')).toLowerCase();
@@ -4840,7 +4874,9 @@ async function piRun(){
       finally{md.destroy();}
       me.keySrc=mf.name;if(!me.tabs.length)me.keyWarn='"'+mf.name+'" файлаас хариулт олдсонгүй.';}
     else if(own.length){me.tabs=own;me.keySrc=qf.name+' (дотор нь)';}
-    me.typed=kt?kt.split(/[\n,;]+/):null;if(kt)me.keySrc=me.keySrc?me.keySrc+' + бичсэн':'бичсэн хариулт';
+    /* "2.1 663321" / "2.1 a6 b6 c3…" мөрүүд — II хэсгийн бичсэн хариулт; I хэсгийн жагсаалтаас хасна */
+    me.p2typed={};const kt1=kt.replace(/(^|\n)[ \t]*2\.(\d)\.?[ \t]*[:\-–]?[ \t]*([^\n]*)/g,(m0,a,n,v)=>{me.p2typed[+n]=v.trim();return a;}).trim();
+    me.typed=kt1?kt1.split(/[\n,;]+/):null;if(kt)me.keySrc=me.keySrc?me.keySrc+' + бичсэн':'бичсэн хариулт';
     if(kt)Object.assign(me.tfKeys,piTfScan(kt.split(/\n+/)));
     /* Хэд хэдэн хувилбартай бол файлын нэр / бичвэрт заасан хувилбарыг, эс бөгөөс эхнийхийг */
     me.secs.forEach((s,i)=>{s.label=piSecLabel(pages,s);});
@@ -4902,7 +4938,9 @@ function piP2Anchors(pages,anch){
   const X=Math.min(...anch.map(a=>a.x)),out=[];let exp=1;
   for(const pg of pages){if(pg.p<L.p||exp>8)continue;
     for(const r of pg.rows||[]){if(exp>8)break;if(pg.p===L.p&&r.top<=L.bot)continue;
-      const its=r.its.filter(it=>!it.furn&&!it.kt);if(!its.length)continue;const f=its[0],fs=piLegacy(f.s);
+      const its=r.its.filter(it=>!it.furn&&!it.kt);if(!its.length)continue;const f=its[0];let fs=piLegacy(f.s);
+      /* PDF "2." ба "1"-ийг тусдаа хэсэг болгож хадгалсан бол нэгтгэнэ (2014 ЭЕШ) */
+      if(/^2\.$/.test(fs)&&its[1]&&/^\d/.test(piLegacy(its[1].s))&&its[1].x-f.x2<4)fs='2.'+piLegacy(its[1].s);
       const m=fs.match(/^2\.(\d)\.?$/)||fs.match(/^2\.(\d)\.?\s+\S/);if(!m||+m[1]!==exp)continue;
       /* дугаарын баганаас хол (зургийн хажууд, 2022 ЭЕШ 2.3) бол мөр нь даалгаврын текстээр үргэлжилж байх ёстой */
       if(Math.abs(f.x-X)>40&&piLegacy(r.txt).replace(/^\s*2\.\d\.?/,'').trim().length<15)continue;
@@ -4921,12 +4959,57 @@ function piP2Rows(t,pts){t=piLegacy(t);const ix=c=>'abcdefghij'.indexOf(c.toLowe
 /* "a=6 b=2 …" эсвэл "623514" → мөрийн тоотой тэнцүү урттай 0–9 / "-" мөр (хуучин 8 сонголттой шалгалтаас үл хамааран) */
 function piP2Key(v,rows){const s=String(v==null?'':v).trim(),o=Array(rows).fill('-');
   const pr=[...s.matchAll(/([a-jа-к])\s*[=:.)\-]?\s*(\d)/gi)];
-  if(pr.length>=2)pr.forEach(m=>{let i='abcdefghij'.indexOf(m[1].toLowerCase());if(i<0)i='абвгдежзик'.indexOf(m[1].toLowerCase());if(i>=0&&i<rows)o[i]=m[2];});
+  if(pr.length>=2)pr.forEach(m=>{const L=m[1].toLowerCase(),L2={'а':'a','с':'c','е':'e'}[L]||L;let i='abcdefghij'.indexOf(L2);if(i<0)i='абвгдежзик'.indexOf(L);if(i>=0&&i<rows)o[i]=m[2];});
   else[...s.replace(/[^\d\-]/g,'')].slice(0,rows).forEach((c,i)=>{o[i]=c;});
   return o.join('');}
 /* II хэсгийн түлхүүр (хариултын PDF): "a=6", "b=2" … хувилбар бүрийн баганад — I хэсгийн хүснэгтийн баганатай x-ээр нь тааруулна.
    "a" дахин гарах бүрт шинэ даалгавар (2.1, 2.2 …). */
-function piP2KeyCols(pages,tabs){
+/* 2026-12: хүснэгт бүрийг (хичээл бүрийг) зөвхөн өөрийн хуудсуудаас уншина — олон хичээлтэй түлхүүрт бусад хичээлийн
+   II хэсгийг хольж уншихгүй. Хэлбэрүүд: "a=6" (2024), "a = 0" тусдаа үг (2025), "d-2" (2017), "а5,b2,c4" (2012–2013),
+   "a6b5c2d3" (2011), хүснэгт "2.1 2.2 2.3 …" толгой + "a 7 2 2 6 …" мөр (2006). Юу ч олдохгүй бол хуучин аргаар. */
+function piP2KeyCols(pages,tabs,noOld){
+  if(!tabs||!tabs.length)return;
+  const T=tabs.slice().sort((a,b)=>a.p-b.p),lk=c=>{c=c.toLowerCase();c={'а':'a','с':'c','е':'e'}[c]||c;
+    let i='abcdefghij'.indexOf(c);if(i<0)i='абвгдежзик'.indexOf(c);return i;};
+  let any=false;
+  tabs.forEach(t=>{const cols=(t.cols||[]).filter(c=>c.x!=null).sort((a,b)=>a.x-b.x);if(!cols.length)return;
+    const pe=t.pe||t.p,nx=T.find(o=>o!==t&&o.p>t.p),hi=nx?(nx.p>pe?nx.p-1:pe):pe+1;
+    const prs=[],grid=[];let head=null;
+    pages.forEach(pg=>{if(pg.p<t.p||pg.p>hi)return;(pg.rows||piRows(pg.items)).forEach(r=>{
+      const tk=r.tk||[],S=tk.map(w=>piLegacy(w.s));if(!tk.length||(r.its||[]).some(it=>it.kt))return;  // I хэсгийн хариултын мөр биш
+      if(S.length>=2&&S.every(s=>/^2\.\d$/.test(s))){head=tk.map((w,i)=>({n:+S[i].slice(2),x:(w.x+w.x2)/2}));return;}
+      if(head&&S.length>=2&&/^[a-jасе]$/.test(S[0])&&S.slice(1).every(s=>/^\d$/.test(s))){const L=lk(S[0]);if(L<0)return;
+        tk.slice(1).forEach((w,i)=>{const x=(w.x+w.x2)/2;let b=-1,d=1e9;head.forEach((h,j)=>{const e=Math.abs(h.x-x);if(e<d){d=e;b=j;}});
+          if(b>=0)grid.push({h:b,L,d:S[i+1]});});return;}
+      /* мөрийн бичвэрийг үг бүрийн x-тэй нь нэгтгээд "үсэг [=:-] цифр" хосуудыг хайна */
+      let str='';const xs=[];tk.forEach((w,i)=>{if(i){str+=' ';xs.push(w.x);}const s=S[i],cw=(w.x2-w.x)/Math.max(1,s.length);
+        for(let k=0;k<s.length;k++){str+=s[k];xs.push(w.x+k*cw);}});
+      for(const m of str.matchAll(/(?<![A-Za-zА-Яа-яЁёӨөҮү])([a-jасе])\s*[=:\-]?\s*(\d)(?!\d|[.,]\d)/g)){const L=lk(m[1]);
+        if(L>=0)prs.push({p:pg.p,y:r.top,x:xs[m.index],L,d:m[2]});}});});
+    const out=new Map();
+    if(grid.length){let g=-1,prev=99;const hg=head.map(h=>{if(h.n<=prev)g++;prev=h.n;return g;});const G=g+1;
+      const gx=Array.from({length:G},(_,j)=>{const H=head.filter((h,i)=>hg[i]===j);return H.reduce((s,h)=>s+h.x,0)/H.length;});
+      const colOf=j=>G===cols.length?cols[j]:cols.reduce((b,c)=>Math.abs(c.x-gx[j])<Math.abs(b.x-gx[j])?c:b);
+      grid.forEach(e=>{const c=colOf(hg[e.h]),n=head[e.h].n-1;if(!out.has(c))out.set(c,[]);const A=out.get(c);A[n]=A[n]||{};if(A[n][e.L]==null)A[n][e.L]=e.d;});}
+    else if(prs.length){
+      const sp=cols.length>1?Math.min(...cols.slice(1).map((c,i)=>c.x-cols[i].x)):0,mn=Math.min(...prs.map(k=>k.x));
+      /* Нэг мөрөнд "a, b, c …" дараалсан хосуудыг бүлэг болгоод, бүлгийн голын x-ээр баганад ононо — 2012 ЭЕШ шиг
+         хувилбаруудын нүд давхцаж (C-ийн "a8" нь B-ийн баганад ойр) эхэлсэн ч бүхэлдээ зөв баганад орно */
+      const rw=new Map();prs.forEach(k=>{const id=k.p+':'+k.y;if(!rw.has(id))rw.set(id,[]);rw.get(id).push(k);});
+      rw.forEach(ks=>{ks.sort((a,b)=>a.x-b.x);const runs=[];
+        ks.forEach(k=>{const r=runs.find(r=>{const l=r[r.length-1];return l.L===k.L-1&&k.x-l.x<60;});if(r)r.push(k);else runs.push([k]);});
+        runs.forEach(r=>{const cx=r.reduce((s,k)=>s+k.x,0)/r.length;r.forEach(k=>{k.cx=cx;});});});
+      const by=new Map();prs.forEach(k=>{let b=null;const x=k.cx;
+        if(cols.length===1){if(k.x<mn+60)b=cols[0];}   // нэг баганатай: баруун талын тайлбарын "(a = 2)"-г авахгүй
+        else if(x>cols[0].x-sp*.7&&x<cols[cols.length-1].x+sp*.9){let d=1e9;cols.forEach(c=>{const e=Math.abs(c.x-x);if(e<d){d=e;b=c;}});}
+        if(b){if(!by.has(b))by.set(b,[]);by.get(b).push(k);}});
+      by.forEach((ks,c)=>{ks.sort((a,b)=>a.p-b.p||a.y-b.y||a.x-b.x);const A=[];let cur=null,prev=-1;
+        ks.forEach(k=>{if(!cur||k.L<=prev){cur={};A.push(cur);}if(cur[k.L]==null)cur[k.L]=k.d;prev=k.L;});out.set(c,A);});}
+    out.forEach((A,c)=>{const v=A.map(o=>{if(!o)return'';const ks=Object.keys(o).map(Number);const n=Math.max(...ks)+1;
+      return Array.from({length:n},(_,i)=>o[i]!=null?o[i]:'-').join('');});if(v.some(Boolean)){c.p2=v;any=true;}});});
+  if(!any&&!noOld)piP2KeyColsOld(pages,tabs);
+}
+function piP2KeyColsOld(pages,tabs){
   const cols=tabs.flatMap(t=>t.cols);if(!cols.length)return;
   const toks=[];pages.forEach(pg=>(pg.rows||piRows(pg.items)).forEach(r=>(r.tk||[]).forEach(w=>{
     const m=piLegacy(w.s).match(/^([a-jа-к])\s*[=:]\s*(\d)$/i);if(m)toks.push({p:pg.p,y:r.top,x:(w.x+w.x2)/2,L:m[1].toLowerCase(),d:m[2]});})));
@@ -4955,8 +5038,14 @@ function piApplyKeys(){
     if(r.tf!=null)r.key='';
     const kp=c&&c.pts[n];r.points=kp||r.tpts||me.pts||1;});
   (me.p2regs||[]).forEach(r=>{const s=c&&c.p2&&c.p2[r.n2-1];
-    if(s){r.rows=Math.max(r.rows,Math.min(8,s.replace(/-+$/,'').length));r.key=piP2Key(s,r.rows);}else if(!r.keyTyped)r.key='';
-    r.points=r.tpts||r.rows;});
+    /* Түлхүүр a–… бүрэн (завсаргүй) бол мөрийн тоог түлхүүрээс авна — асуултын бичвэрээс тоолсноос найдвартай */
+    if(s){const k=s.replace(/-+$/,'');r.rows=k.length>=2&&!k.includes('-')?Math.min(8,k.length):Math.max(r.rows,Math.min(8,k.length));r.key=piP2Key(s,r.rows);}
+    else if(!r.keyTyped)r.key='';
+    const t=me.p2typed&&me.p2typed[r.n2];   // бичсэн хариулт давуу
+    if(t){const d=t.replace(/\s+/g,'');if(/^[\d-]{2,8}$/.test(d))r.rows=d.length;
+      else{const n=[...t.matchAll(/([a-jасе])\s*[=:.)\-]?\s*\d/gi)].length;if(n>=2)r.rows=Math.min(8,Math.max(r.rows,n));}
+      r.key=piP2Key(t,r.rows);}
+    r.points=(r.tpts>=2?r.tpts:0)||r.rows;});   // "[1 оноо]" дэд хэсгийнх байж болно (2026 ЭШ 2.1.a) — даалгавар бүхэлдээ 1 оноо байхгүй
 }
 /* Асуултын хариулт бүрэн эсэх: тест бол A–E-ийн нэг, Ү/Х бол 4 мэдэгдэл бүгд */
 const piHasKey=(r,O)=>r.tf!=null?!tfNorm(r.tf).includes('-'):O.includes(r.key);
@@ -11811,7 +11900,7 @@ function vTabShown(id){
    Шалгалтыг QR / холбоосоор нийтэлж, сурагчдын утаснаас ирсэн хариултыг энэ шалгалтад сурагч бүрээр нь
    оруулна — анализ, тайлан цаасан хуудастай яг адил бүтнэ. Зөв хариулт серверт очихгүй (supabase-setup-8).
    Тохиргоо нь шалгалт дотроо хадгалагдана: state.exam.online = {id, minutes, login, classes, n, open}. */
-let oeRes=null,oeBusy=false;
+let oeRes=null,oeBusy=false,oeClsF='';
 const OE_ST={started:'Өгч байна',done:'Дуусгасан',time:'Хугацаа дууссан',left:'Гарснаар дууссан'};
 const oeCfg=()=>state.exam.online||null;
 /* Гарах дүрэм, сурагчид харуулах зүйл (17-р алхам). Хуучин нийтлэлд байхгүй бол өмнөх дүрэм: 5 сек, 2 дахь удаад дуусна. */
@@ -12185,8 +12274,13 @@ function oeRenderRes(){
   if(!oeRes){box.innerHTML='<p class="hint">Дүн ачаалж байна…</p>';return;}
   oeGradeRender();
   const A=oeRes.attempts||[],V=vCount(),now=oeRes.now,lim=o.minutes*60000;
-  const fin=A.filter(a=>a.status!=='started'),live=A.filter(a=>a.status==='started');
-  const miss=[];db.classes.filter(c=>o.classes.includes(c.name)).forEach(c=>c.students.forEach(nm=>{
+  /* Ангиар шүүх: хэд хэдэн анги нэг шалгалтыг өөр өөр цагт өгөхөд жагсаалт холилдохгүй */
+  const CL=[...new Set((o.classes||[]).concat(A.map(a=>a.cls)).filter(Boolean))];
+  if(oeClsF&&!CL.includes(oeClsF))oeClsF='';
+  const Af=oeClsF?A.filter(a=>a.cls===oeClsF):A;
+  const fin=Af.filter(a=>a.status!=='started'),live=Af.filter(a=>a.status==='started');
+  const grp=!oeClsF&&CL.length>1,ord=grp?CL.flatMap(c=>live.filter(a=>a.cls===c).concat(fin.filter(a=>a.cls===c))):live.concat(fin);
+  const miss=[];db.classes.filter(c=>o.classes.includes(c.name)&&(!oeClsF||c.name===oeClsF)).forEach(c=>c.students.forEach(nm=>{
     if(!A.some(a=>a.cls===c.name&&a.name===nm))miss.push(c.name+' '+pad2(c.codes[nm])+' '+nm);}));
   const nAns=a=>(a.answers||[]).filter(x=>String(x||'').replace(/-/g,'')).length;
   const row=a=>`<tr><td>${esc(a.cls)}</td><td>${esc(pad2(a.code))}</td><td><b>${esc(a.name)}</b></td>${V>1?`<td>${VNAMES[a.v||0]}</td>`:''}
@@ -12194,14 +12288,17 @@ function oeRenderRes(){
     <td class="num">${nAns(a)} / ${o.n}</td><td class="num">${(()=>{const s=oeScoreOf(a);return s.max?`${s.fixed?"<span title=\"Багш зассан\">✏️</span> ":""}<b>${s.got}</b> / ${s.max} <small>(${Math.round(s.got/s.max*100)}%)</small>`:'–';})()}</td><td class="num">${a.leaves?`<span class="b">${a.leaves}</span>`:'0'}</td>
     <td class="num">${a.status==='started'?'үлдсэн '+mmss(Math.max(0,(a.startMs+lim-now)/1000)):mmss(((a.endMs||now)-a.startMs)/1000)}</td>
     <td style="white-space:nowrap">${a.status!=='started'&&oeStudentOf(a)?`<button class="btn ghost" style="padding:3px 10px" data-fixs="${esc(oeStudentOf(a).id)}" title="Хариулт, дүнг гараар засах">✏️ Засах</button> `:''}${a.status!=='started'?`<button class="btn ghost" style="padding:3px 10px" data-oeresume="${esc(a.attemptId)}" title="Хариулт нь хэвээр, үлдсэн хугацаагаараа (дор хаяж 5 минут) үргэлжлүүлж өгнө">▶ Үргэлжлүүлэх</button> `:''}<button class="btn danger" style="padding:3px 10px" data-oereset="${esc(a.attemptId)}">Дахин өгүүлэх</button></td></tr>`;
-  box.innerHTML=`<div class="stats" style="margin-top:6px">
+  const NC=V>1?10:9,cnt=c=>{const x=Af.filter(a=>a.cls===c);return x.filter(a=>a.status!=='started').length+' дуусгасан'+(x.some(a=>a.status==='started')?', '+x.filter(a=>a.status==='started').length+' өгч байна':'');};
+  const body=grp?CL.filter(c=>ord.some(a=>a.cls===c)).map(c=>`<tr class="oe-grp"><td colspan="${NC}" style="background:var(--soft,#f3efe3);font-weight:700">👥 ${esc(c)} <small style="font-weight:400">· ${cnt(c)}</small></td></tr>`+ord.filter(a=>a.cls===c).map(row).join('')).join(''):ord.map(row).join('');
+  box.innerHTML=`${CL.length>1?`<div class="row" style="margin:6px 0 4px"><div style="max-width:240px"><label for="oeClsSel">Анги</label><select id="oeClsSel"><option value="">🏫 Бүх анги</option>${CL.map(c=>`<option value="${esc(c)}"${c===oeClsF?' selected':''}>👥 ${esc(c)}</option>`).join('')}</select></div></div>`:''}<div class="stats" style="margin-top:6px">
       <div class="stat"><b>${fin.length}</b><span>Дуусгасан</span></div>
       <div class="stat"><b>${live.length}</b><span>Одоо өгч байгаа</span></div>
       <div class="stat"><b>${miss.length}</b><span>Ороогүй</span></div></div>
     <div class="scroll"><table><thead><tr><th>Анги</th><th>Код</th><th>Нэр</th>${V>1?'<th>Хувилбар</th>':''}<th>Төлөв</th><th class="num">Хариулсан</th><th class="num">Оноо</th><th class="num">Гарсан</th><th class="num">Хугацаа</th><th></th></tr></thead>
-      <tbody>${A.length?live.concat(fin).map(row).join(''):`<tr><td colspan="${V>1?10:9}" class="empty">Одоогоор хэн ч эхлээгүй байна.</td></tr>`}</tbody></table></div>
+      <tbody>${Af.length?body:`<tr><td colspan="${NC}" class="empty">${oeClsF?esc(oeClsF)+' ангиас':'Одоогоор'} хэн ч эхлээгүй байна.</td></tr>`}</tbody></table></div>
     <div class="legend">Дууссан хариулт бүр энэ шалгалтын <b>анализд</b> өөрөө орно. "Гарсан" нь өөр цонх руу ${oeLv(o).sec} секундээс удаан гарсан${oeLv(o).reopen?", эсвэл холбоосоо дахин нээсэн":""} тоо. "▶ Үргэлжлүүлэх" нь хариултыг нь хэвээр үлдээж, дахин нээнэ. "Дахин өгүүлэх" нь оролдлогыг устгаж, дахин өгөх боломж олгоно. Жагсаалт 10 секунд тутам шинэчлэгдэнэ.</div>
     ${miss.length?`<h3 style="margin:14px 0 6px">Ороогүй сурагчид (${miss.length})</h3><p style="margin:0">${miss.map(esc).join(', ')}</p>`:''}`;
+  const cs=$('#oeClsSel');if(cs)cs.onchange=()=>{oeClsF=cs.value;oeRenderRes();};
   box.querySelectorAll('[data-oereset]').forEach(b=>b.onclick=async()=>{
     const a=A.find(x=>x.attemptId===b.dataset.oereset);
     if(!confirm((a?a.name:'')+'-ийн оролдлогыг устгаж, шалгалтыг дахин өгөх боломж олгох уу?'))return;
@@ -13590,6 +13687,7 @@ async function authEnter(){
   catch(e){SYNC.err=e.net||netErr(e)?'offline':e.message;}
   renderSetup();syncUi();startSyncLoop();mfaRender();
   setTimeout(contactCheck,1500);
+  bgAfterEnter();
 }
 /* Аймаг/дүүрэг, утсыг бүртгэлд нэмэхээс (11-24) өмнө бүртгүүлсэн багш нарт нэг удаа нөхөж бичүүлнэ.
    Бүртгэлийн мэдээлэлд (user_metadata) хадгална — эзний статистик (admin_teacher_contacts) шууд харна. */
@@ -13694,7 +13792,7 @@ async function authBoot(){
     if(c&&c.uid===AUTH.sess.user.id&&c.approved&&(!c.expires||c.expires>=localDay())){
       Object.assign(AUTH,{approved:true,expires:c.expires,owner:!!c.owner,name:c.name,email:c.email,offline:true});
       const st=syncLoad();if(st&&st.uid===c.uid){SYNC.rev=st.rev;SYNC.base=st.base;SYNC.dirty=!!st.dirty;}
-      $('#lock').hidden=true;authHeader();renderSetup();SYNC.err='offline';syncUi();startSyncLoop();
+      $('#lock').hidden=true;authHeader();renderSetup();SYNC.err='offline';syncUi();startSyncLoop();bgAfterEnter();
       return;
     }
     if(await legacyTry())return;
@@ -13784,7 +13882,10 @@ async function tFetch(){
   /* Хэрэглээний нэгдсэн тоо (15-р алхмын SQL) — байхгүй бол зөвхөн бүтэц, идэвхийг харуулна */
   try{tUsage=await sbRpc('admin_usage_stats');tUsageErr='';}
   catch(e){tUsage=null;tUsageErr=e.status===404||/could not find|schema cache/i.test(e.message)?'need':e.message;}
+  /* «📚 Биологийн сан» эрх (19-р алхмын SQL) — байхгүй бол товч харагдахгүй */
+  try{tBio=new Set(await sbRpc('admin_biolib_ids')||[]);}catch(e){tBio=null;}
 }
+var tBio=null;
 /* ---------- Эзэнд: имэйлийн нэгдсэн жагсаалт ба идэвхийн эрэмбэ ---------- */
 let tStats=null,tStatsErr='',tSort={k:'students',d:-1};
 function tState(t){const today=localDay();if(!t.approved&&!t.expires)return'new';if(!t.approved||(t.expires&&t.expires<today))return'off';return'ok';}
@@ -14015,6 +14116,7 @@ function teachersRender(){
           <span style="align-self:center;font-size:.84rem;color:var(--muted)">${verb}</span>
           ${licBtn}${T_DUR.map(([d,l])=>`<button class="btn ${fresh?'':'ghost'}" data-t="ok" data-d="${d}">${l}</button>`).join('')}
           ${t.approved?'<button class="btn danger" data-t="no">Эрх хаах</button>':''}
+          ${tBio&&t.approved?`<button class="btn ghost t-bio${tBio.has(t.id)?' on':''}" data-t="bio" title="Багшийн цэс ба Биологийн материалын санг энэ багшид нээх / хаах. Хичээлийн талбарыг харгалзахгүй.">📚 Биологийн сан: ${tBio.has(t.id)?'нээлттэй':'хаалттай'}</button>`:''}
           <button class="btn ghost" data-t="pw">Нууц үг сэргээх</button>
           ${fresh?'':'<button class="btn ghost" data-t="nt">📨 Мэдэгдэх</button>'}</div>${tNote[t.id]?tNoteBar(t):''}`}
       </div>`;};
@@ -14120,6 +14222,13 @@ $('#tList').addEventListener('click',async e=>{
       if(tNote[id])delete tNote[id];else tNote[id]={kind:tState(t)==='ok'?'now':'close',until:t.expires||null};
       teachersRender();return;}
     if(b.dataset.t==='ntx'){delete tNote[id];teachersRender();return;}
+    if(b.dataset.t==='bio'){
+      const on=!(tBio&&tBio.has(id));
+      if(on&&!confirm('Багш: '+(t.name||'(нэргүй)')+'\n\n«📚 Биологийн сан» болон Багшийн цэсийг энэ багшид нээх үү?'))return;
+      await sbRpc('admin_set_biolib',{p_id:id,p_on:on});
+      if(tBio){on?tBio.add(id):tBio.delete(id);}
+      m.textContent='📚 '+(t.name||'Багш')+': Биологийн сан '+(on?'нээгдлээ.':'хаагдлаа.');
+      teachersRender();return;}
     if(b.dataset.t==='ntc'){
       const txt=tNoteText(t);
       try{await navigator.clipboard.writeText(txt);}catch(x){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
@@ -14333,6 +14442,127 @@ document.addEventListener('click',e=>{
   if($('#authWait').hidden)authTab(b.dataset.lp==='up'?'up':'in');
   setTimeout(()=>{const f=$(b.dataset.lp==='up'?'#upName':'#inEmail');if(f&&!f.closest('[hidden]'))f.focus();},120);
 });
+
+/* ==========================================================================
+   «Багшийн цэс» (bagsh.html)-тэй холбох хэсэг. Тэр хуудас өгөгдлийг өөрөө өөрчлөхгүй:
+   • товч анализыг ЭНД compute()-оор бодож shalgalt-bagsh-sum-д бичнэ (тэнд дахин тоолохгүй);
+   • сангаас татсан шалгалтыг shalgalt-inbox-оор дамжуулж, ЭНД save() хийнэ (үүлэнд энгийнээр синк болно);
+   • ?open=ID&tab=analysis&from=bagsh — тэр шалгалтыг нээж, «← Багшийн цэс» буцах товч гаргана.
+   save() ачааллын үед ч дуудагддаг тул энд const биш var / function ашиглана.
+   ========================================================================== */
+var BG_SUM='shalgalt-bagsh-sum',BG_INBOX='shalgalt-inbox',BG_DOOR='shalgalt-door',BG_FROM='shalgalt-from-bagsh',bgT=null,bgFromLock=false;
+function bgOn(){try{return!!localStorage.getItem(BG_DOOR)||sessionStorage.getItem(BG_FROM)==='1';}catch(e){return false;}}
+/* bagsh.html-тэй ЯГ ижил гарын үсэг — хураангуй хуучирсан эсэхийг тэр хуудас үүгээр мэднэ */
+function bgSig(e){const s=JSON.stringify([e.students||[],(e.exam.questions||[]).map(q=>[q.key,q.points,q.part,q.topic,q.rows,q.scale,q.tfmode,(q.alt||[]).map(x=>x&&x.key)]),e.exam.p2mode||'',e.exam.variants||null]);
+  let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return(h>>>0).toString(36);}
+function bgSumSoon(){if(!bgOn())return;clearTimeout(bgT);bgT=setTimeout(bgSumAll,1200);}
+/* Анализ табын дүнтэй яг ижил: compute(бүх сурагч) — дундаж, 60%+ авсан тоо, сул агуулга, ⊗ будалтын алдаа */
+function bgSumOne(e){
+  const keep=state;
+  try{state=e;const d=compute(e.students),qs=e.exam.questions,real=new Set(qs.map(q=>(q.topic||'').trim()).filter(Boolean));
+    let mkS=0,mkA=0;d.rows.forEach(r=>{const n=Object.keys(r.s.mk||{}).map(Number).filter(i=>i<qs.length).length;if(n){mkS++;mkA+=n;}});
+    return{n:d.n,avg:Math.round(d.avg*10)/10,pass:d.rows.filter(r=>r.pct>=60).length,
+      weak:d.topics.filter(t=>real.has(t.t)&&t.pct<60).sort((a,b)=>a.pct-b.pct).slice(0,3).map(t=>({t:t.t,p:Math.round(t.pct)})),mkS,mkA};}
+  catch(x){return null;}finally{state=keep;}
+}
+function bgSumAll(){
+  if(!bgOn())return;let old={};try{old=JSON.parse(localStorage.getItem(BG_SUM)||'{}')||{};}catch(e){}
+  const out={};
+  (db.exams||[]).forEach(e=>{if(!(e.students||[]).length)return;const sg=bgSig(e),o=old[e.id];
+    if(o&&o.sig===sg){out[e.id]=o;return;}const v=bgSumOne(e);if(v)out[e.id]=Object.assign({sig:sg},v);});
+  try{localStorage.setItem(BG_SUM,JSON.stringify(out));}catch(e){}
+}
+/* Нэвтэрч, үүлтэй тааруулсны дараа */
+async function bgAfterEnter(){
+  let sp;try{sp=new URLSearchParams(location.search);}catch(e){sp=new URLSearchParams();}
+  if(sp.get('from')==='bagsh')try{sessionStorage.setItem(BG_FROM,'1');}catch(e){}
+  bgInbox();
+  const open=sp.get('open'),tab=sp.get('tab');
+  if(open&&db.exams.some(e=>e.id===open)){openExam(open);
+    const T={analysis:['analysis'],final:['final'],entry:['entry'],sheet:['setup','s-sheet'],online:['setup','s-online'],mat:['setup','s-mat'],cls:['setup','s-cls'],exams:['setup','s-exams']}[tab]||null;
+    if(T){go(T[0]);if(T[1]&&window.secTab)secTab(T[1]);}}
+  else if(tab==='cls'||tab==='exams'){go('setup');if(window.secTab)secTab(tab==='cls'?'s-cls':'s-exams');}
+  if(sp.has('open')||sp.has('tab')||sp.has('from')||sp.has('door')){
+    ['open','tab','from','door'].forEach(k=>sp.delete(k));
+    try{history.replaceState(null,'',location.pathname+(sp.toString()?'?'+sp:'')+location.hash);}catch(e){}}
+  bgBack();bgSumAll();
+  /* «Багш» хаалгаар нэвтэрсэн бол — эрхтэй эсэхийг шалгаад Багшийн цэс рүү */
+  let pick='';try{pick=sessionStorage.getItem('shalgalt-door-pick')||'';}catch(e){}
+  if(pick==='bagsh'&&(bgFromLock||bgRet)){
+    try{sessionStorage.removeItem('shalgalt-door-pick');}catch(e){}
+    let ok=false;try{ok=!!(await sbRpc('lib_access'));}catch(e){ok=!!AUTH.owner;}
+    if(ok){location.href='bagsh.html';return;}
+    toast('Багшийн цэс танд хараахан нээгдээгүй байна — Анализ программ нээгдлээ.');
+  }
+}
+/* bagsh.html-ээс ирсэн бол толгойд «← Багшийн цэс» (Анализаар шууд орсон хүнд хэзээ ч гарахгүй) */
+function bgBack(){
+  let on=false;try{on=sessionStorage.getItem(BG_FROM)==='1';}catch(e){}
+  const top=document.querySelector('header .hdr-top');if(!on||!top||top.querySelector('.bg-back'))return;
+  const a=document.createElement('a');a.className='bg-back';a.href='bagsh.html';a.textContent='← Багшийн цэс';a.title='Багшийн цэс рүү буцах';
+  top.insertBefore(a,top.firstChild);
+}
+/* Сангаас татсан / «Сорил болгох»-оор үүсгэсэн шалгалтуудыг өөрийн шалгалт болгон нэмнэ */
+function bgInbox(){
+  let box=null;try{box=JSON.parse(localStorage.getItem(BG_INBOX)||'null');}catch(e){}
+  if(!box||!Array.isArray(box.exams)||!box.exams.length)return;
+  const me=AUTH.sess&&AUTH.sess.user&&AUTH.sess.user.id;
+  if(box.uid&&me&&box.uid!==me)return;   // өөр багшийнх — хүлээлгэнэ
+  try{localStorage.removeItem(BG_INBOX);}catch(e){}
+  const ids=new Set(db.exams.map(e=>e.id));let last=null;
+  /* «📖 Онол → Энэ хэсгээс тест үүсгэх»: шинэ хоосон шалгалт үүсгээд AI цонхыг тэр хэсгийн агуулгатай нээнэ */
+  const th=box.exams.find(e=>e&&e.ai&&e.ai.text);
+  if(th){const x=blank(0);x.exam.title=String(th.ai.title||'Онолын сорил').slice(0,120);if(+th.ai.grade)x.exam.grade=+th.ai.grade;
+    db.exams.push(x);openExam(x.id);go('setup');if(window.secTab)secTab('s-mat');
+    Object.assign(AI,{tab:'gen',res:null,err:'',text:String(th.ai.text).slice(0,30000),file:'📖 '+String(th.ai.title||'Онол').slice(0,80),fileObj:null,kind:'content',
+      imgs:(th.ai.imgs||[]).filter(s=>/^data:image\//.test(s)).slice(0,12).map(src=>({src,own:false})),useImg:!!(th.ai.imgs||[]).length});
+    AI.lang=aiLangOf(AI.text);
+    setTimeout(()=>{if(aiOn())aiOpen();else toast('AI зөвхөн эзэнд нээлттэй.');},300);
+    toast('📖 «'+x.exam.title+'» — тоо, хэлбэрээ сонгоод «Үүсгэх» дарна уу.');return;}
+  /* «🏦 Даалгаврын сан → Сорил үүсгэх»: AI хэлбэрийн даалгаврыг aiToQ-оор хувиргаж шинэ шалгалт болгоно */
+  const aq=box.exams.find(e=>e&&e.aiq&&Array.isArray(e.aiq.items));
+  if(aq){const x=blank(0);x.exam.title=String(aq.aiq.title||'Сорил').slice(0,120);x.exam.optN=Math.max(2,Math.min(5,+aq.aiq.optN||4));
+    db.exams.push(x);openExam(x.id);let bad=0;const qs=[];
+    aq.aiq.items.forEach(it=>{const r=aiToQ(it);if(!r.q){bad++;return;}const q=r.q;
+      if(it.topicName)q.topic=String(it.topicName).slice(0,60);
+      if(typeof it.imgSrc==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(it.imgSrc))q.img=it.imgSrc;qs.push(q);});
+    x.exam.questions=qs.length?qs:x.exam.questions;save();openExam(x.id);go('setup');if(window.secTab)secTab('s-mat');
+    toast('🏦 «'+x.exam.title+'» — '+qs.length+' даалгавар нэмэгдлээ.'+(bad?' ('+bad+' нь хэлбэр таараагүй тул алгаслаа)':''),6000);return;}
+  box.exams.forEach(e=>{if(!e||!e.exam||!Array.isArray(e.exam.questions)||!e.exam.questions.length)return;
+    const x=JSON.parse(JSON.stringify(e));if(!x.id||ids.has(x.id))x.id=uid();ids.add(x.id);x.students=[];
+    /* сангийн асуултад дутуу талбарыг (topic, opts …) энгийн шинэ асуултын утгаар нөхнө */
+    x.exam.questions=x.exam.questions.map(q=>Object.assign(newQ(q.part),q,{topic:String(q.topic||''),key:String(q.key==null?'':q.key)}));
+    x.exam.date=x.exam.date||today();db.exams.push(x);last=x;});
+  if(!last)return;
+  openExam(last.id);go('setup');if(window.secTab)secTab('s-mat');
+  toast('📚 «'+(last.exam.title||'Шалгалт')+'» таны шалгалтуудад нэмэгдлээ.'+(box.exams.length>1?' (нийт '+box.exams.length+')':''));
+}
+/* Нэвтрэх хэсгийн 3 хаалга: зөвхөн Багшийн цэс ашигласан төхөөрөмж дээр (эсвэл ?door=bagsh) */
+var bgRet=false;
+(function(){
+  let sp;try{sp=new URLSearchParams(location.search);}catch(e){return;}
+  const box=$('#doorBox');if(!box)return;
+  bgRet=sp.get('door')==='bagsh';
+  let saved='';try{saved=localStorage.getItem(BG_DOOR)||'';}catch(e){}
+  if(!saved&&!bgRet)return;   // бусад бүх хүнд нэвтрэх хэсэг өмнөх шигээ
+  box.hidden=false;
+  const set=d=>{box.querySelectorAll('.door').forEach(b=>b.setAttribute('aria-pressed',b.dataset.door===d));
+    try{sessionStorage.setItem('shalgalt-door-pick',d);}catch(e){}
+    if(d!=='stu')try{localStorage.setItem(BG_DOOR,d);}catch(e){}
+    const stu=d==='stu';$('#doorStu').hidden=!stu;
+    if(stu){['#authTabs','#authIn','#authUp'].forEach(s=>$(s).hidden=true);}
+    else if($('#authWait').hidden&&$('#authMfa').hidden){$('#authTabs').hidden=false;authTab($('#authUp').hidden||!$('#authIn').hidden?'in':'up');}};
+  set(bgRet?'bagsh':(saved==='analiz'?'analiz':'bagsh'));
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-door]');if(b)set(b.dataset.door);});
+  ['#authIn','#authUp'].forEach(s=>$(s).addEventListener('submit',()=>{bgFromLock=true;},true));
+  $('#doorGo').addEventListener('click',()=>{
+    const v=$('#doorLink').value.trim(),m=$('#doorMsg');let u=null;
+    try{u=new URL(v,location.href);}catch(e){}
+    const ok=u&&u.origin===location.origin&&(u.searchParams.get('exam')||u.searchParams.get('quiz'));
+    if(!ok){m.style.color='var(--stain)';m.textContent='Энэ нь шалгалтын холбоос биш байна. Багшийн илгээсэн холбоосыг бүтнээр нь буулгана уу.';return;}
+    location.href=u.href;
+  });
+})();
 
 {const sp=new URLSearchParams(location.search);
   if(sp.get('quiz'))startStudent();else if(sp.get('exam'))startExam();else authBoot();}
