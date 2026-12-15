@@ -1279,6 +1279,7 @@ body.student #studentApp{display:block}
 .ex-fb{margin-top:8px;padding:7px 10px;border-radius:8px;font-size:.9rem;background:var(--bg)}.ex-fb.ok{color:var(--leaf)}.ex-fb.pt{color:#a06a00}.ex-fb.no{color:var(--stain)}
 .ox-q.ex-r{scroll-margin-top:10px}
 #studentApp .ox-q img{cursor:zoom-in}
+.ex-scale{margin:10px auto 4px;max-width:420px;padding:10px 12px;border-radius:12px;background:var(--chip,#EEF5EF)}.ex-scale b{font-size:1.5rem}.ex-scale span{font-weight:600}.ex-scale small{display:block;margin-top:4px;color:var(--muted,#667);font-size:.78rem;line-height:1.35}
 .ex-zoom{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;flex-direction:column}
 .ex-zoom .ex-zs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center;justify-content:center}
 .ex-zoom img{width:100%;max-width:none;background:#fff;cursor:zoom-in}
@@ -12828,12 +12829,16 @@ function exRender(){
   if(EX.res){$('#exAgain').onclick=()=>{exDel('a_'+EX.ex.id);exOpen(EX.ex.id);};$('#exHomeB').onclick=exHome;sqEl().onclick=exImgTap;return;}
   exCount();sqEl().onclick=exClick;$('#exSubmit').onclick=exAsk;
 }
+/* Ойролцоо хэмжээст оноо (албан бус): 0→200, улсын дундаж 44→500, 100→800, хооронд нь шулуун. 2023 оны биологийн дундаж (ikon.mn) */
+const ESH_MEAN=44;
+function exScale(raw){raw=Math.max(0,Math.min(100,+raw||0));return Math.round(raw<=ESH_MEAN?200+300*raw/ESH_MEAN:500+300*(raw-ESH_MEAN)/(100-ESH_MEAN));}
 function exSummary(){
   const g=+EX.sum.got,m=+EX.sum.max,pct=m>0?Math.round(g/m*100):0,n=EX.ex.qs.filter(q=>q.p!==3).length,
     right=EX.res.filter((r,i)=>r&&exQ(i).p!==3&&+r.m>0&&+r.g>=+r.m).length;
   return`<div class="panel" style="text-align:center"><h2>✅ Сорил дууслаа</h2><p style="margin:4px 0 0">Нийт <b>${m}</b> онооноос</p>
     <div class="sq-big">${g} оноо</div><div class="ox-pct"><div class="ox-bar"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></div><b>${pct}%</b></div>
     <p class="ox-note">${right} / ${n} асуулт бүрэн зөв · ${exClock(EX.sum.secs)}</p>
+    <div class="ex-scale"><b>≈ ${exScale(g/m*100)}</b> <span>ойролцоо хэмжээст оноо (200–800)</span><small>Албан бус тооцоо: 2023 оны биологийн улсын дундаж (100-аас 44) ≈ 500 гэж бодов. Жинхэнэ оноо тухайн жилийн бүх сурагчийн дүнгээс хамаарч ±50 орчим зөрнө.</small></div>
     <p class="ox-wish">${pct>=90?'🌟 Гайхалтай!':pct>=70?'👏 Сайн байна!':pct>=50?'👍 Болж байна!':'💪 Бүү бууж өг!'}</p>
     <p class="ox-note">Доор асуулт бүрийн зөв хариулт байна. Буруу хариулсан асуултаа сайн уншаарай.</p></div>`;
 }

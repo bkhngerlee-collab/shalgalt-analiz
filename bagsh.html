@@ -566,6 +566,9 @@ function eshLinkCard(){
 /* Нэг шалгалтын товч статистик (жагсаалтад) */
 function eshStat(id){const R=(S.esh&&S.esh.runs||[]).filter(r=>r.lib===id&&+r.max>0);if(!R.length)return null;
   return{n:R.length,avg:Math.round(R.reduce((s,r)=>s+r.got/r.max,0)/R.length*100)};}
+/* Ойролцоо хэмжээст оноо (албан бус) — index.html-ийн exScale-тай ижил: 0→200, 2023 оны биологийн дундаж 44→500, 100→800 */
+const ESH_MEAN=44;
+function eshScale(raw){raw=Math.max(0,Math.min(100,+raw||0));return Math.round(raw<=ESH_MEAN?200+300*raw/ESH_MEAN:500+300*(raw-ESH_MEAN)/(100-ESH_MEAN));}
 function eshActivity(){
   const E=S.esh;if(!E||!E.code||!E.runs)return'';
   const all=E.runs.filter(r=>+r.max>0);
@@ -591,13 +594,13 @@ function eshActivity(){
       <button class="btn sm" id="eshRe" title="Шинэчлэх">🔄</button></div>
     <div class="kpis"><div class="kpi"><span class="ic" style="background:var(--leaf-soft)">📝</span><div><b>${R.length}</b><span>Өгсөн сорил</span></div></div>
       <div class="kpi"><span class="ic" style="background:var(--blue-soft)">🧑‍🎓</span><div><b>${who}</b><span>Сурагч</span></div></div>
-      <div class="kpi"><span class="ic" style="background:var(--iodine-soft)">🎯</span><div><b>${avg}%</b><span>Дундаж гүйцэтгэл</span></div></div>
+      <div class="kpi"><span class="ic" style="background:var(--iodine-soft)">🎯</span><div><b>${avg}%</b><span>Дундаж гүйцэтгэл · ≈ ${eshScale(avg)} оноо</span></div></div>
       <div class="kpi"><span class="ic" style="background:var(--side)">📅</span><div><b>${wk}</b><span>Сүүлийн 7 хоногт</span></div></div></div>
     <div class="tgwrap"><table class="tg"><thead><tr><th>Он</th><th>Өгсөн</th><th>Дундаж</th><th>Хамгийн их алдсан асуулт</th></tr></thead><tbody>
       ${yrs.map(y=>`<tr><td><b>${y.y||'—'}</b>${y.v?' '+esc(y.v):''}</td><td>${y.n}</td><td>${y.avg}%</td><td>${y.weak.length?esc(y.weak.join(', ')):'<span class="sub">—</span>'}</td></tr>`).join('')}</tbody></table></div>
     <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Сүүлийн сорилууд (${R.length})</summary>
-      <div class="tgwrap" style="max-height:360px;overflow:auto;margin-top:6px"><table class="tg"><thead><tr><th>Огноо</th><th>Анги</th><th>Нэр</th><th>Он</th><th>Оноо</th><th>%</th><th>Хугацаа</th><th></th></tr></thead><tbody>
-      ${R.slice(0,300).map(r=>`<tr><td>${dt(r.at)}</td><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${r.year||'—'}${r.variant?' '+esc(r.variant):''}</td><td>${+r.got} / ${+r.max}</td><td><b>${pct(r)}%</b></td><td>${mm(r.secs)}</td>
+      <div class="tgwrap" style="max-height:360px;overflow:auto;margin-top:6px"><table class="tg"><thead><tr><th>Огноо</th><th>Анги</th><th>Нэр</th><th>Он</th><th>Оноо</th><th>%</th><th title="Ойролцоо хэмжээст оноо (200–800), албан бус">≈ 800</th><th>Хугацаа</th><th></th></tr></thead><tbody>
+      ${R.slice(0,300).map(r=>`<tr><td>${dt(r.at)}</td><td>${esc(r.cls)}</td><td>${esc(r.name)}</td><td>${r.year||'—'}${r.variant?' '+esc(r.variant):''}</td><td>${+r.got} / ${+r.max}</td><td><b>${pct(r)}%</b></td><td>${eshScale(r.got/r.max*100)}</td><td>${mm(r.secs)}</td>
         <td><button class="btn sm danger" data-edel="${esc(r.id)}" title="Устгах">🗑</button></td></tr>`).join('')}</tbody></table></div></details></div>`;
 }
 function eshWire(){
