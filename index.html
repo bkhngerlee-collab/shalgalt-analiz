@@ -2757,6 +2757,11 @@ body.student #studentApp{display:block}
   </form>
 
   <form id="authUp" autocomplete="on" novalidate hidden>
+    <label>Юу ашиглах вэ</label>
+    <div class="roster" id="upWant">
+      <button type="button" class="chip done" data-v="">📊 Шалгалтын анализ программ</button>
+      <button type="button" class="chip" data-v="esh">🎓 Зөвхөн Элсэлтийн шалгалт (үнэгүй, биологийн багш)</button></div>
+    <small class="hint" id="upWantHint" hidden>Өмнөх оны элсэлтийн шалгалтыг сурагчдадаа онлайнаар өгч, дүнг нь харна. Шалгалтын анализ программ хаалттай байна.</small>
     <label for="upName">Таны нэр</label>
     <input id="upName" autocomplete="name" placeholder="Жишээ: Б. Сарнай">
     <div class="row">
@@ -13719,7 +13724,7 @@ document.addEventListener('click',e=>{const m=document.getElementById('umenu');i
 /* Эзэнд: батлахыг хүлээж буй багшийн тоог толгойд харуулна */
 function reqBadge(){
   const b=$('#hdrReq');if(!b)return;
-  const n=AUTH.owner?tRows.filter(t=>!t.approved&&!t.expires&&!(AUTH.sess&&t.id===AUTH.sess.user.id)).length:0;
+  const n=AUTH.owner?tRows.filter(t=>!t.approved&&!t.expires&&!(AUTH.sess&&t.id===AUTH.sess.user.id)&&!(tEsh&&tEsh[t.id]&&tEsh[t.id].free)).length:0;
   b.hidden=!AUTH.owner;b.innerHTML='🔔'+(n?'<b class="bdg">'+(+n)+'</b>':'');
   b.title=n?n+' багш таны баталгааг хүлээж байна':'Шинэ хүсэлт алга';b.setAttribute('aria-label',b.title);
   /* Хажуугийн цэс ба хөтчийн табын гарчигт ч тоог харуулна */
@@ -13799,6 +13804,7 @@ function authLock(mode,msg){
       ?'⌛ '+who+': эрхийн хугацаа дууссан. Сунгуулахыг хүлээж байна.'
       :'⏳ '+who+', таны хүсэлтийг хүлээж авлаа. Эрх нээгдэхийг хүлээж байна…';
     waitTimer=setInterval(()=>authRecheck(false),20000);
+    eshOnlyCheck(who,exp);
   }
   if(mode==='mfa')setTimeout(()=>{const c=$('#mfaCode');if(c)c.focus();},50);
 }
@@ -13817,6 +13823,13 @@ async function oldLicHint(){
   const back=$('#legBack');if(back)back.onclick=()=>legacyTry();
   authTab('up');
   if(r.d.n&&!$('#upName').value)$('#upName').value=r.d.n;
+}
+/* «Зөвхөн Элсэлтийн шалгалт» эрх (24-р алхам): эрх нээлттэй бол Багшийн цэс → 🎓 руу */
+async function eshOnlyCheck(who,exp){
+  let r=null;try{r=await sbRpc('esh_status');}catch(e){return;}
+  if(!r||$('#lock').hidden)return;
+  if(r.esh){clearInterval(waitTimer);$('#authWaitMsg').innerHTML=esc('🎓 '+who+', таны Элсэлтийн шалгалтын эрх нээлттэй.')+' <a class="btn" href="bagsh.html#esh">🎓 Элсэлтийн шалгалт руу орох</a>';if(!exp)location.href='bagsh.html#esh';}
+  else if(r.want==='esh')$('#authWaitMsg').textContent='⏳ '+who+', та «Зөвхөн Элсэлтийн шалгалт» эрх хүссэн. Эзэн нээхийг хүлээж байна…';
 }
 async function authRecheck(manual){
   if(manual)$('#authWaitMsg').textContent='Шалгаж байна…';
@@ -13964,6 +13977,8 @@ function pwEyes(root){(root||document).querySelectorAll('input[type=password]:no
   w.appendChild(b);});}
 pwEyes();
 new MutationObserver(ms=>{if(ms.some(m=>m.addedNodes.length))pwEyes();}).observe(document.body,{childList:true,subtree:true});
+$('#upWant').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  document.querySelectorAll('#upWant .chip').forEach(x=>x.classList.toggle('done',x===b));$('#upWantHint').hidden=b.dataset.v!=='esh';});
 ['upGender','upLevel'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{
   const b=e.target.closest('.chip');if(!b)return;
   if(id==='upGender')document.querySelectorAll('#upGender .chip').forEach(x=>{if(x!==b)x.classList.remove('done');});
@@ -13992,7 +14007,7 @@ $('#authUp').addEventListener('submit',async e=>{
   try{
     const lic=lsGet(LIC_KEY).replace(/\s+/g,'').slice(0,600);   // хуучин идэвхжүүлэх код — эзэн шалгана
     const j=await sbAuth('signup',{email:em,password:pw,data:Object.assign({name,subject:$('#upSubject').value.trim(),
-      gender:upPick('upGender')[0]||'',level:upPick('upLevel').join(', '),region:region.slice(0,60),phone:phone.slice(0,16)},lic?{lic}:{})});
+      gender:upPick('upGender')[0]||'',level:upPick('upLevel').join(', '),region:region.slice(0,60),phone:phone.slice(0,16)},lic?{lic}:{},upPick('upWant')[0]==='esh'?{want:'esh'}:{})});
     $('#upPass').value=$('#upPass2').value='';authMsg('');
     await authAfterLogin(j);
   }catch(x){authMsg(x.message);}
@@ -14029,8 +14044,9 @@ async function tFetch(){
   catch(e){tUsage=null;tUsageErr=e.status===404||/could not find|schema cache/i.test(e.message)?'need':e.message;}
   /* «📚 Биологийн сан» эрх (19-р алхмын SQL) — байхгүй бол товч харагдахгүй */
   try{tBio=new Set(await sbRpc('admin_biolib_ids')||[]);}catch(e){tBio=null;}
+  try{tEsh={};(await sbRpc('admin_esh_info')||[]).forEach(x=>{tEsh[x.id]=x;});}catch(e){tEsh=null;}
 }
-var tBio=null;
+var tBio=null,tEsh=null;   /* tEsh: {id:{free,want}} — «Зөвхөн Элсэлтийн шалгалт» (24-р алхам) */
 /* ---------- Эзэнд: имэйлийн нэгдсэн жагсаалт ба идэвхийн эрэмбэ ---------- */
 let tStats=null,tStatsErr='',tSort={k:'students',d:-1};
 function tState(t){const today=localDay();if(!t.approved&&!t.expires)return'new';if(!t.approved||(t.expires&&t.expires<today))return'off';return'ok';}
@@ -14234,10 +14250,13 @@ function teachersRender(){
   const box=$('#tList'),me=AUTH.sess&&AUTH.sess.user.id,today=localDay();
   legRender();tExtraRender();
   if(!tRows.length){box.innerHTML='<p class="hint">Одоогоор бүртгүүлсэн багш алга. Программын холбоосыг багш нартаа илгээхэд тэд энд гарч ирнэ.</p>';return;}
-  const wait=tRows.filter(t=>!t.approved&&!t.expires&&t.id!==me).length;
+  const eOf=t=>tEsh&&tEsh[t.id]||{},eFree=t=>!!eOf(t).free&&!t.approved;
+  const wait=tRows.filter(t=>!t.approved&&!t.expires&&t.id!==me&&!eFree(t)).length;
   const row=t=>{
       const self=t.id===me,exp=t.expires&&t.expires<today,fresh=!t.approved&&!t.expires;
       const st=self?'<b class="g">👑 Эзэн (та)</b>'
+        :eFree(t)?'<b class="g">🎓 Зөвхөн Элсэлтийн шалгалт</b>'
+        :fresh&&eOf(t).want==='esh'?'<b class="m">⏳ Шинэ хүсэлт · 🎓 Зөвхөн Элсэлтийн шалгалт</b>'
         :!t.approved&&t.expires?'<b class="b">⛔ Эрх хаагдсан</b>'
         :fresh?'<b class="m">⏳ Шинэ хүсэлт</b>'
         :exp?`<b class="b">⌛ Хугацаа дууссан (${esc(t.expires)})</b>`
@@ -14262,16 +14281,17 @@ function teachersRender(){
           ${licBtn}${T_DUR.map(([d,l])=>`<button class="btn ${fresh?'':'ghost'}" data-t="ok" data-d="${d}">${l}</button>`).join('')}
           ${t.approved?'<button class="btn danger" data-t="no">Эрх хаах</button>':''}
           ${tBio&&t.approved?`<button class="btn ghost t-bio${tBio.has(t.id)?' on':''}" data-t="bio" title="Багшийн цэс ба Биологийн материалын санг энэ багшид нээх / хаах. Хичээлийн талбарыг харгалзахгүй.">📚 Биологийн сан: ${tBio.has(t.id)?'нээлттэй':'хаалттай'}</button>`:''}
+          ${tEsh?`<button class="btn ${eOf(t).want==='esh'&&!eOf(t).free?'':'ghost '}t-bio${eOf(t).free?' on':''}" data-t="esh" title="Зөвхөн Элсэлтийн шалгалтын хэсгийг үнэгүй, хугацаагүй нээх / хаах. Шалгалтын анализ программд нөлөөлөхгүй.">🎓 Элсэлтийн шалгалт: ${eOf(t).free?'нээлттэй':'хаалттай'}</button>`:''}
           <button class="btn ghost" data-t="pw">Нууц үг сэргээх</button>
           ${fresh?'':'<button class="btn ghost" data-t="nt">📨 Мэдэгдэх</button>'}</div>${tNote[t.id]?tNoteBar(t):''}`}
       </div>`;};
   /* Бүлэг бүр хураагддаг: шинэ хүсэлт нээлттэй, бусад нь хураалттай эхэлнэ. Байдал нь дахин зурахад хадгалагдана */
-  const kind=t=>t.id===me?'ok':!t.approved&&!t.expires?'new':(!t.approved||(t.expires&&t.expires<today))?'off':'ok';
+  const kind=t=>t.id===me?'ok':eFree(t)?'esh':!t.approved&&!t.expires?'new':(!t.approved||(t.expires&&t.expires<today))?'off':'ok';
   const grp=(k,title,open)=>{const rs=tRows.filter(t=>kind(t)===k).sort((a,b)=>(b.id===me)-(a.id===me));
     return rs.length?`<details class="t-grp" data-g="${k}"${(k in tOpen?tOpen[k]:open)?' open':''}>
       <summary>${title} <span class="t-n">${rs.length}</span></summary><div class="t-list">${rs.map(row).join('')}</div></details>`:'';};
   box.innerHTML=(wait?`<div class="avgsum" style="margin-bottom:10px"><b class="m">🔔 ${wait} шинэ хүсэлт ирсэн байна.</b> Доороос хугацааг нь сонгоход эрх нь нээгдэнэ.</div>`:'')
-    +grp('new','⏳ Шинэ хүсэлт',true)+grp('ok','✓ Эрхтэй багш нар',false)+grp('off','⌛ Хугацаа дууссан, хаагдсан',false);
+    +grp('new','⏳ Шинэ хүсэлт',true)+grp('ok','✓ Эрхтэй багш нар',false)+grp('esh','🎓 Зөвхөн Элсэлтийн шалгалт',false)+grp('off','⌛ Хугацаа дууссан, хаагдсан',false);
 }
 let tOpen={};
 ['#tList','#legList'].forEach(s=>$(s).addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.g)tOpen[d.dataset.g]=d.open;},true));
@@ -14367,6 +14387,13 @@ $('#tList').addEventListener('click',async e=>{
       if(tNote[id])delete tNote[id];else tNote[id]={kind:tState(t)==='ok'?'now':'close',until:t.expires||null};
       teachersRender();return;}
     if(b.dataset.t==='ntx'){delete tNote[id];teachersRender();return;}
+    if(b.dataset.t==='esh'){
+      const on=!(tEsh&&tEsh[id]&&tEsh[id].free);
+      if(on&&!confirm('Багш: '+(t.name||'(нэргүй)')+'\n\n«🎓 Зөвхөн Элсэлтийн шалгалт» эрхийг нээх үү? (үнэгүй, хугацаагүй)'))return;
+      await sbRpc('admin_set_esh',{p_id:id,p_on:on});
+      if(tEsh){tEsh[id]=Object.assign(tEsh[id]||{},{free:on});}
+      m.textContent='🎓 '+(t.name||'Багш')+': Элсэлтийн шалгалт '+(on?'нээгдлээ.':'хаагдлаа.');
+      teachersRender();return;}
     if(b.dataset.t==='bio'){
       const on=!(tBio&&tBio.has(id));
       if(on&&!confirm('Багш: '+(t.name||'(нэргүй)')+'\n\n«📚 Биологийн сан» болон Багшийн цэсийг энэ багшид нээх үү?'))return;

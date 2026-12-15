@@ -86,6 +86,9 @@ h2{margin:0 0 4px;font-size:1.3rem}h3{margin:0 0 8px;font-size:1.02rem}
 .it .doc{width:40px;height:48px;border-radius:8px;background:var(--side);border:1px solid var(--line);display:grid;place-items:center;font-size:1.2rem;flex:none}
 .it .t{flex:1;min-width:220px}.it .t b{font-size:.98rem}.it .t .mt{font-size:.8rem;color:var(--muted);margin-top:2px}.it .t .tg{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
 .it.hid{opacity:.6}
+.eo{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer;white-space:nowrap}
+.eo.on{color:var(--leaf);border-color:currentColor;background:var(--leaf-soft,rgba(4,120,87,.08))}
+.eobar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 6px}
 .tp-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;margin-top:12px;align-items:start}
 .topics{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px;font-size:.84rem;position:sticky;top:66px;max-height:calc(100vh - 80px);overflow:auto}
 .topics .gh{font-weight:800;font-size:.74rem;color:var(--muted);padding:8px 8px 3px;letter-spacing:.03em}
@@ -229,6 +232,7 @@ table.bk-m{width:100%;border-collapse:separate;border-spacing:0;font-size:.85rem
     <div class="sep" id="pubSep" hidden></div>
     <a href="#pub" data-r="pub" id="navPub" hidden><span class="i">📤</span>Сан руу нийтлэх<small class="p-io">эзэн</small></a>
     <a class="back" href="index.html" id="toAnaliz">↗ Анализ программ</a>
+    <a class="back" href="index.html" id="eshOut" hidden>↪ Гарах</a>
   </nav>
   <main class="main" id="main"></main>
 </div>
@@ -318,6 +322,7 @@ function gate(kind,msg){
     login:['🔐 Нэвтэрнэ үү','Багшийн цэс нь «Шалгалтын анализ» программын данстай нэг. Эхлээд нэвтэрнэ үү.','<a class="btn pr big" href="index.html?door=bagsh">Нэвтрэх →</a>'],
     wait:['⏳ Эрх хүлээж байна','Программын эзэн таны эрхийг нээмэгц Багшийн цэс ажиллана.','<a class="btn big" href="index.html">Анализ программ руу</a>'],
     closed:['📚 Одоохондоо нээгдээгүй','Багшийн цэс, материалын сан эхний шатанд зөвхөн программын эзний эрх өгсөн багш нарт нээлттэй. Шалгалт, анализ бүгд өмнөх шигээ үндсэн программд байна.','<a class="btn pr big" href="index.html">Анализ программ руу →</a>'],
+    eshwait:['⏳ Эрх хүлээж байна','Та «Зөвхөн Элсэлтийн шалгалт» эрх хүссэн байна. Программын эзэн эрхийг тань нээмэгц энэ хуудас ажиллана.','<button class="btn pr big" onclick="location.reload()">Дахин шалгах</button>'],
     err:['⚠ Ачаалж чадсангүй',msg||'','<button class="btn pr big" onclick="location.reload()">Дахин оролдох</button> <a class="btn big" href="index.html">Анализ программ</a>']}[kind];
   g.innerHTML=`<div class="card"><h2>${T[0]}</h2><p class="sub" style="font-size:.95rem">${esc(T[1])}</p><div style="margin-top:14px">${T[2]}</div></div>`;
 }
@@ -329,15 +334,17 @@ async function boot(){
   catch(e){if(e.status===401)return gate('login');return gate('err',e.message);}
   if(!st)return gate('login');
   if(st.mfa_needed)return gate('login');
-  if(!st.approved)return gate('wait');
   S.me={id:SESS.user.id,name:st.name||'',email:st.email||''};S.owner=!!st.is_owner;
-  try{S.access=!!(await rpc('lib_access'));}
-  catch(e){if(missingFn(e)){S.libSql=false;S.access=S.owner;}else return gate('err',e.message);}
-  if(!S.access)return gate('closed');
+  if(st.approved){try{S.access=!!(await rpc('lib_access'));}
+    catch(e){if(missingFn(e)){S.libSql=false;S.access=S.owner;}else return gate('err',e.message);}}
+  if(!S.access){   /* «Зөвхөн Элсэлтийн шалгалт» эрх (24-р алхам): зөвхөн 🎓 хуудас */
+    let es=null;try{es=await rpc('esh_status');}catch(e){}
+    if(es&&es.esh)S.eshOnly=true;else return gate(st.approved?'closed':es&&es.want==='esh'?'eshwait':'wait');}
   lsSet(K.door,lsGet(K.door)||'bagsh');   // энэ төхөөрөмж дээр нэвтрэх хэсэгт 3 хаалга гарна
   $('#whoName').textContent=(S.me.name||S.me.email)+(S.owner?' · эзэн':'');$('#whoAv').textContent=(S.me.name||S.me.email||'?').trim().charAt(0).toUpperCase();
-  $('#libPill').hidden=false;$('#navPub').hidden=$('#pubSep').hidden=!S.owner;
-  await loadData();
+  $('#libPill').hidden=!!S.eshOnly;$('#navPub').hidden=$('#pubSep').hidden=!S.owner;
+  if(S.eshOnly){document.querySelectorAll('#side a').forEach(a=>{a.hidden=a.dataset.r!=='esh'&&a.id!=='eshOut';});$('#eshOut').onclick=()=>{try{localStorage.removeItem(K.sess);}catch(e){}};S.db={exams:[],classes:[]};if(location.hash!=='#esh')history.replaceState(null,'','#esh');}
+  else await loadData();
   $('#gate').hidden=true;$('#app').hidden=false;
   route();libLoad();
 }
@@ -375,6 +382,7 @@ function route(){
   const r=(location.hash||'#home').slice(1).split('/')[0]||'home';
   document.querySelectorAll('#side a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
   document.body.classList.remove('nav');
+  if(S.eshOnly){document.querySelectorAll('#side a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r==='esh'));return pEsh();}
   const P={home:pHome,theory:pTheory,bank:pBank,esh:pEsh,lib:pLib,exams:pExams,take:pTake,cls:pCls,ana:pAna,prep:pPrep,pub:pPub}[r]||pHome;
   if(r==='pub'&&!S.owner)return pHome();
   P();
@@ -524,16 +532,18 @@ function pEsh(){
     ${eshActivity()}
     <div class="chips" style="margin:14px 0 4px"><span class="pill p-soft">${nY} он</span><span class="pill p-soft">${L.length} хувилбар</span>${S.owner&&missY.length?`<span class="pill p-gr" title="${esc(missY.join(', '))}">Оруулаагүй: ${missY.length} он (${missY[missY.length-1]}–${missY[0]})</span>`:''}
       ${L.some(unoff)?'<span class="pill p-io">⚠ = хариулт албан бус, ашиглахаасаа өмнө шалгана уу</span>':''}</div>
+    ${eshOpenBar(L)}
     ${years.length?`<div class="list">${years.map(y=>{const X=(byY[y]||[]).slice().sort((a,b)=>vOrd(a.variant)-vOrd(b.variant)||String(a.title).localeCompare(String(b.title)));
       return`<div class="yr">${y?y+' он':'Огноогүй'}</div>${X.length?X.map(x=>{const img=(x.idx||[]).filter(q=>q.im).length,pts=libParts(x.idx),st=eshStat(x.id);
         return`<div class="it${x.hidden?' hid':''}"><span class="doc">🎓</span><div class="t"><b>${x.variant?esc(x.variant)+' хувилбар':esc(x.title)}</b>${x.hidden?' <span class="pill p-gr">нуусан</span>':''}${unoff(x)?' <span class="pill p-io" title="Хариултын түлхүүр албан ёсны биш">⚠ хариулт албан бус</span>':''}
           <div class="mt">${x.qn} асуулт${pts?' ('+pts+')':''}${img?' · зураг '+img:''}${st?` · <b>${st.n} удаа өгсөн, дундаж ${st.avg}%</b>`:''}</div>
           <div class="tg"><span class="pill p-gr">Эх сурвалж: ${esc(x.source)}</span></div></div>
-          <button class="btn" data-view-it="${esc(x.id)}">👁 Үзэх</button>${S.esh&&S.esh.code&&!x.hidden?`<a class="btn pr" href="${esc(eshUrl(x.id))}" target="_blank" rel="noopener">📱 Сорил өгөх</a>`:''}<button class="btn" data-take="${esc(x.id)}" title="Миний шалгалтууд руу хуулж, хариултын хуудас хэвлэх, камераар шалгах">🖨 Ангид өгөх</button>
+          ${eshOpenOn()&&!x.hidden?`<label class="eo${eshIsOpen(x.id)?' on':''}" title="Сурагчдад харагдах эсэх"><input type="checkbox" data-eopen="${esc(x.id)}"${eshIsOpen(x.id)?' checked':''}> ${eshIsOpen(x.id)?'Сурагчдад нээлттэй':'Сурагчдад хаалттай'}</label>`:''}
+          <button class="btn" data-view-it="${esc(x.id)}">👁 Үзэх</button>${S.esh&&S.esh.code&&!x.hidden&&eshIsOpen(x.id)?`<a class="btn pr" href="${esc(eshUrl(x.id))}" target="_blank" rel="noopener">📱 Сорил өгөх</a>`:''}${S.eshOnly?'':`<button class="btn" data-take="${esc(x.id)}" title="Миний шалгалтууд руу хуулж, хариултын хуудас хэвлэх, камераар шалгах">🖨 Ангид өгөх</button>`}
           ${S.owner?`<button class="btn sm" data-hide="${esc(x.id)}">${x.hidden?'👁 Харуулах':'🙈 Нуух'}</button><button class="btn sm danger" data-del="${esc(x.id)}">🗑</button>`:''}</div>`;}).join('')
         :''}`;}).join('')}</div>`
       :`<div class="card"><p class="sub">Элсэлтийн шалгалтын материал хараахан нийтлэгдээгүй байна.</p></div>`}
-    <div class="legend"><span>📱 <b>Сорил өгөх</b> — таны холбоосоор (дүн танд ирнэ)</span><span>🖨 <b>Ангид өгөх</b> — «Миний шалгалтууд»-д хуулж цаасаар/QR-ээр</span></div>`;
+    <div class="legend"><span>📱 <b>Сорил өгөх</b> — таны холбоосоор (дүн танд ирнэ)</span>${S.eshOnly?'':'<span>🖨 <b>Ангид өгөх</b> — «Миний шалгалтууд»-д хуулж цаасаар/QR-ээр</span>'}</div>`;
   const a=$('#eshAdd');if(a)a.onclick=()=>{P.pre='elselt';P.eid='';P.v=0;P.meta=null;P.tags=null;P.ai='';location.hash='#pub';};
   const f=$('#eshFile');if(f)f.onclick=eshFiles;
   eshWire();if(!S.esh)eshLoad();
@@ -544,6 +554,7 @@ async function eshLoad(){
   S.esh={code:'',runs:null,err:'',cls:'all',busy:true};
   try{S.esh.code=await rpc('esh_my_code');}
   catch(e){S.esh.err=missingFn(e)?(S.owner?'Сурагчийн сорил идэвхжээгүй — Supabase дээр supabase-setup-22.sql ажиллуулна уу.':'Сурагчийн сорил удахгүй нээгдэнэ.'):e.message;}
+  if(S.esh.code){try{const o=await rpc('esh_open_get');S.esh.open=Array.isArray(o)?o:null;S.esh.openSql=true;}catch(e){S.esh.open=null;S.esh.openSql=false;}}
   if(S.esh.code){try{S.esh.runs=await rpc('esh_runs_my',{p_days:365})||[];}catch(e){S.esh.runs=[];S.esh.err=e.message;}}
   S.esh.busy=false;if((location.hash||'').replace('#','')==='esh')pEsh();
 }
@@ -558,6 +569,22 @@ function eshLinkCard(){
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="eshLink" readonly value="${esc(eshUrl(''))}" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.85rem">
         <button class="btn pr" id="eshCopy">📋 Хуулах</button><a class="btn" href="${esc(eshUrl(''))}" target="_blank" rel="noopener">👁 Сурагчаар харах</a></div>
       <p class="sub" style="margin:6px 0 0">Таны код: <b>${esc(E.code)}</b> · Сурагчийн нэр, дүн зөвхөн танд харагдана.</p></div></div>`;
+}
+/* Сурагчдад нээх шалгалтууд (23-р алхам). open==null → бүгд нээлттэй */
+const eshOpenOn=()=>!!(S.esh&&S.esh.code&&S.esh.openSql);
+const eshIsOpen=id=>!S.esh||S.esh.open==null||S.esh.open.includes(id);
+const eshVisIds=()=>(S.lib||[]).filter(x=>x.kind==='elselt'&&!x.hidden).map(x=>x.id);
+function eshOpenBar(L){
+  if(!eshOpenOn())return'';
+  const ids=eshVisIds(),n=ids.filter(eshIsOpen).length;
+  return`<div class="card eobar"><div style="flex:1;min-width:220px"><b>👥 Сурагчдад нээх шалгалтууд</b> <span class="pill ${n===ids.length?'p-soft':n?'p-io':'p-gr'}">${n} / ${ids.length} нээлттэй</span>
+      <p class="sub" style="margin:4px 0 0">Сурагчид таны холбоосоор зөвхөн чагталсан шалгалтыг харж, өгнө.${S.esh.open==null?' Одоо бүгд нээлттэй — шинээр нэмэгдэх он ч автоматаар нээгдэнэ.':' Шинээр нэмэгдэх он хаалттай байна, хүсвэл чагтална.'}</p></div>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-eall="1">✅ Бүгдийг нээх</button><button class="btn sm" data-eall="0">🔒 Бүгдийг хаах</button></span></div>`;
+}
+async function eshOpenSave(next){
+  const E=S.esh,prev=E.open;E.open=next;pEsh();
+  try{const o=await rpc('esh_open_set',{p_ids:next});E.open=Array.isArray(o)?o:null;pEsh();}
+  catch(e){E.open=prev;pEsh();toast('⚠ Хадгалж чадсангүй: '+e.message);}
 }
 /* Нэг шалгалтын товч статистик (жагсаалтад) */
 function eshStat(id){const R=(S.esh&&S.esh.runs||[]).filter(r=>r.lib===id&&+r.max>0);if(!R.length)return null;
@@ -605,6 +632,10 @@ function eshWire(){
   const q=$('#eshQr');if(q&&E.code)qrInto(q,eshUrl(''));
   document.querySelectorAll('[data-ecls]').forEach(b=>b.onclick=()=>{E.cls=b.dataset.ecls;pEsh();});
   const re=$('#eshRe');if(re)re.onclick=()=>{S.esh=null;pEsh();};
+  document.querySelectorAll('[data-eopen]').forEach(c=>c.onchange=()=>{const id=c.dataset.eopen,cur=E.open==null?eshVisIds():E.open.slice();
+    eshOpenSave(c.checked?[...new Set([...cur,id])]:cur.filter(x=>x!==id));});
+  document.querySelectorAll('[data-eall]').forEach(b=>b.onclick=()=>{if(b.dataset.eall==='1')eshOpenSave(null);
+    else if(confirm('Бүх шалгалтыг сурагчдад хаах уу? Дараа нь хүссэнээ чагталж нээнэ.'))eshOpenSave([]);});
   document.querySelectorAll('[data-edel]').forEach(b=>b.onclick=async()=>{if(!confirm('Энэ сорилын дүнг устгах уу? Буцаах боломжгүй.'))return;
     try{await rpc('esh_run_delete',{p_id:b.dataset.edel});E.runs=E.runs.filter(r=>r.id!==b.dataset.edel);pEsh();}catch(e){toast('⚠ '+e.message);}});
 }
