@@ -782,7 +782,7 @@ async function libTake(id){
 function allQ(){const out=[];(S.lib||[]).forEach(x=>(x.idx||[]).forEach(q=>out.push(Object.assign({id:x.id,x},q))));return out;}
 function libTopic(){
   const tf=S.tf,picks=pickGet(),srcOk=q=>!tf.src||tf.src==='all'||(tf.src==='elselt'?q.x.kind==='elselt':q.x.kind!=='elselt');
-  const all=allQ().filter(srcOk);
+  const all=allQ().filter(q=>srcOk(q)&&!q.x.hidden);
   const cnt={};all.forEach(q=>{cnt[q.tc||'']=(cnt[q.tc||'']||0)+1;});
   const pickT=new Set(picks.map(p=>{const q=all.find(a=>a.id===p.id&&a.i===p.i);return q&&q.tc;}));
   const yrOk=q=>tf.yr==='all'||(tf.yr==='new'?(q.x.year||0)>=2020:(q.x.year||0)<2020);
