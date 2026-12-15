@@ -520,6 +520,9 @@ function pEsh(){
       ${S.owner?'<span style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="eshFile">📥 Файлаас нийтлэх</button><button class="btn" id="eshAdd">📤 Миний шалгалтаас</button></span>':''}</div>
     <div class="sub">Боловсролын үнэлгээний төвийн өмнөх оны <b>биологийн элсэлтийн шалгалтууд</b> — <b>үнэгүй</b>. Сурагч холбоосоор орж он сонгоод сорилоо өгнө,
       оноо болон зөв хариулт шууд гарна. Хэн, хэдэн оноо авсныг та доор харна.</div>
+    <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>🧩 Сэдэвчилсэн агуулга</b>
+      <p class="sub" style="margin:4px 0 0">Бүх оны асуултыг 30 сэдвээр ангилсан — хариутайгаа. Сонгоод «Сорил болгох» боломжтой.</p></div>
+      <button class="btn pr" id="eshTopic">🧩 Сэдвээр харах</button></div>
     ${eshLinkCard()}
     ${eshActivity()}
     <div class="chips" style="margin:14px 0 4px"><span class="pill p-soft">${nY} он</span><span class="pill p-soft">${L.length} хувилбар</span>${S.owner&&missY.length?`<span class="pill p-gr" title="${esc(missY.join(', '))}">Оруулаагүй: ${missY.length} он (${missY[missY.length-1]}–${missY[0]})</span>`:''}
@@ -536,6 +539,7 @@ function pEsh(){
     <div class="legend"><span>📱 <b>Сорил өгөх</b> — таны холбоосоор (дүн танд ирнэ)</span><span>🖨 <b>Ангид өгөх</b> — «Миний шалгалтууд»-д хуулж цаасаар/QR-ээр</span></div>`;
   const a=$('#eshAdd');if(a)a.onclick=()=>{P.pre='elselt';P.eid='';P.v=0;P.meta=null;P.tags=null;P.ai='';location.hash='#pub';};
   const f=$('#eshFile');if(f)f.onclick=eshFiles;
+  const tp=$('#eshTopic');if(tp)tp.onclick=()=>{S.view='topic';S.tf.src='elselt';location.hash='#lib';};
   eshWire();if(!S.esh)eshLoad();
 }
 /* ---------- 📱 Сурагчийн сорил: холбоос, идэвх (22-р алхам) ---------- */
@@ -618,7 +622,7 @@ function libBodyOf(ex,M){
   const Q=(ex.questions||[]).map(q=>{const c={};Object.keys(q).forEach(k=>{if(k==='alt'||k[0]==='_')return;const v=q[k];if(v!=null&&v!=='')c[k]=JSON.parse(JSON.stringify(v));});return c;});
   const data={questions:Q};['optN','p2N','p2mode'].forEach(k=>{if(ex[k]!=null)data[k]=ex[k];});
   const idx=Q.map((q,i)=>({i,p:partOf(q),l:q.lbl||'',t:String(q.text||'').slice(0,300),o:partOf(q)===1?(q.opts||[]).map(o=>String(o||'').slice(0,90)).filter(Boolean):[],
-    k:partOf(q)===1?q.key||'':'',tc:q.tc||'',b:q.bloom||0,im:q.img?1:0}));
+    k:partOf(q)===3?'':String(q.key||''),tc:q.tc||'',b:q.bloom||0,im:q.img?1:0}));
   return{title:M.title.trim(),grade:M.grade||'',kind:M.kind,year:M.year||'',variant:String(M.variant||'').trim(),source:M.source.trim(),idx,data};
 }
 /* 📥 Экспортолсон шалгалтын JSON файлуудаас (он бүр нэг файл) шууд нийтлэх — «Миний шалгалтууд»-ын санах ойг ачаалахгүй */
@@ -777,28 +781,38 @@ async function libTake(id){
 /* --- Сэдвээр --- */
 function allQ(){const out=[];(S.lib||[]).forEach(x=>(x.idx||[]).forEach(q=>out.push(Object.assign({id:x.id,x},q))));return out;}
 function libTopic(){
-  const all=allQ(),tf=S.tf,picks=pickGet();
+  const tf=S.tf,picks=pickGet(),srcOk=q=>!tf.src||tf.src==='all'||(tf.src==='elselt'?q.x.kind==='elselt':q.x.kind!=='elselt');
+  const all=allQ().filter(srcOk);
   const cnt={};all.forEach(q=>{cnt[q.tc||'']=(cnt[q.tc||'']||0)+1;});
   const pickT=new Set(picks.map(p=>{const q=all.find(a=>a.id===p.id&&a.i===p.i);return q&&q.tc;}));
   const yrOk=q=>tf.yr==='all'||(tf.yr==='new'?(q.x.year||0)>=2020:(q.x.year||0)<2020);
   const blOk=q=>tf.bl==='all'||(tf.bl==='12'?q.b>=1&&q.b<=2:tf.bl==='34'?q.b>=3&&q.b<=4:q.b>=5);
-  const L=all.filter(q=>(q.tc||'')===S.topic&&yrOk(q)&&blOk(q)&&(!tf.img||q.im)).sort((a,b)=>(b.x.year||0)-(a.x.year||0)||String(a.x.variant).localeCompare(String(b.x.variant))||a.i-b.i);
+  const L0=all.filter(q=>(q.tc||'')===S.topic&&yrOk(q)&&blOk(q)&&(!tf.img||q.im)).sort((a,b)=>(b.x.year||0)-(a.x.year||0)||String(a.x.variant).localeCompare(String(b.x.variant))||a.i-b.i);
+  /* Ижил асуулт (өөр хувилбар, өөр онд давтагдсан) — нэг карт, эх сурвалжуудыг жагсаана. Зөвхөн зурагтай асуултыг нэгтгэхгүй */
+  const nk=q=>{const t=String(q.t||'').replace(/\s+/g,'').toLowerCase();return t.length>25&&!/зурагтүзүүлсэндаалгавр/.test(t)?t+'|'+(q.o||[]).join('|').replace(/\s+/g,'').toLowerCase():'';};
+  const L=[],seen={};L0.forEach(q=>{const k=nk(q);if(k&&seen[k]){seen[k].dup.push(q);return;}q.dup=[];if(k)seen[k]=q;L.push(q);});
+  const srcTxt=q=>{const all=[q,...q.dup],by={};all.forEach(d=>{(by[d.x.year||'']=by[d.x.year||'']||[]).push(d);});
+    return Object.keys(by).sort((a,b)=>b-a).map(y=>{const D=by[y];return(y||'')+(D[0].x.variant?' · '+D.map(d=>d.x.variant).join(', ')+' хувилбар':'')+' · №'+D.map(d=>d.l||d.i+1).join(', №');}).join(' | ')+(q.x.kind!=='elselt'?' · '+KNAME[q.x.kind]:'');};
+  const onlyL=q=>(q.o||[]).length&&(q.o||[]).every((o,j)=>String(o).trim().replace(/[.)]$/,'').toUpperCase()===L5[j]);
   $('#libBody').innerHTML=`<div class="tp-grid"><div class="topics">${TOPIC_GROUPS.map(([g,n,T])=>`<div class="gh">${g}. ${esc(n.toUpperCase())}</div>${T.map(([c,nm])=>
       `<button data-tc="${c}" class="${S.topic===c?'on':''} ${cnt[c]?'':'zero'}"><i>${c}</i>${esc(nm)}${pickT.has(c)?'<b class="dot"></b>':''}<span>${cnt[c]||0}</span></button>`).join('')}`).join('')}
       ${cnt['']?`<div class="gh">БУСАД</div><button data-tc="" class="${S.topic===''?'on':''}"><i>—</i>Сэдэвгүй<span>${cnt['']}</span></button>`:''}
       <div class="sub" style="font-size:.74rem;padding:8px">● = сонгосон асуулттай</div></div>
-    <div><div class="chips" style="margin-bottom:10px"><em>Он</em>${[['all','Бүгд'],['new','2020 ба хойш'],['old','2020-оос өмнө']].map(([v,l])=>`<button class="chip ${tf.yr===v?'on':''}" data-ty="${v}">${l}</button>`).join('')}
+    <div><div class="chips" style="margin-bottom:6px"><em>Эх сурвалж</em>${[['all','Бүгд'],['elselt','🎓 Элсэлтийн шалгалт'],['other','Бусад материал']].map(([v,l])=>`<button class="chip ${(tf.src||'all')===v?'on':''}" data-tsrc="${v}">${l}</button>`).join('')}</div>
+      <div class="chips" style="margin-bottom:10px"><em>Он</em>${[['all','Бүгд'],['new','2020 ба хойш'],['old','2020-оос өмнө']].map(([v,l])=>`<button class="chip ${tf.yr===v?'on':''}" data-ty="${v}">${l}</button>`).join('')}
         <em style="margin-left:8px">Блум</em>${[['all','Бүгд'],['12','1–2'],['34','3–4'],['56','5–6']].map(([v,l])=>`<button class="chip ${tf.bl===v?'on':''}" data-tb="${v}">${l}</button>`).join('')}
         <button class="chip ${tf.img?'on':''}" data-ti style="margin-left:8px">🖼 зөвхөн зурагтай</button></div>
-      <h3>${S.topic?esc(S.topic)+' '+esc(TNAME[S.topic]||''):'Сэдэвгүй асуултууд'} <span class="sub">· ${L.length} асуулт</span></h3>
+      <h3>${S.topic?esc(S.topic)+' '+esc(TNAME[S.topic]||''):'Сэдэвгүй асуултууд'} <span class="sub">· ${L.length} асуулт${L0.length>L.length?' ('+(L0.length-L.length)+' давтагдсаныг нэгтгэв)':''}</span></h3>
       <div class="list" id="tqList">${L.length?L.map(q=>{const on=pickHas(q.id,q.i);return`<div class="qc${on?' sel':''}"><input type="checkbox" data-pk="${esc(q.id)}" data-pi="${q.i}"${on?' checked':''} aria-label="Сонгох">
-        <div class="t"><div class="src">${esc([q.x.year,q.x.variant&&q.x.variant+' хувилбар','№'+(q.l||q.i+1),KNAME[q.x.kind]].filter(Boolean).join(' · '))}${q.p&&q.p!==1?' · '+PART_LBL[q.p]+' хэсэг':''}</div>
-        ${q.t?`<div class="q">${esc(q.t)}</div>`:''}${q.o&&q.o.length?`<div class="op">${q.o.map((o,j)=>`<span class="${L5[j]===q.k?'k':''}">${L5[j]}. ${esc(o)}${L5[j]===q.k?' ✓':''}</span>`).join('')}</div>`:''}
+        <div class="t"><div class="src">${esc(srcTxt(q))}${q.p&&q.p!==1?' · '+PART_LBL[q.p]+' хэсэг':''}${q.dup.length?` <span class="pill p-soft">${q.dup.length+1} удаа</span>`:''}</div>
+        ${q.t?`<div class="q">${esc(q.t)}</div>`:''}${q.o&&q.o.length&&!onlyL(q)?`<div class="op">${q.o.map((o,j)=>`<span class="${L5[j]===q.k?'k':''}">${L5[j]}. ${esc(o)}${L5[j]===q.k?' ✓':''}</span>`).join('')}</div>`
+          :q.k?`<div class="op"><span class="k">Хариу: ${esc(q.k)} ✓</span></div>`:''}
         <div class="op" style="margin-top:3px">${blTag(q.b)}${q.im?`<button class="btn sm" data-img="${esc(q.id)}" data-ii="${q.i}">🖼 Зураг харах</button>`:''}</div><div class="qimgbox"></div></div></div>`;}).join('')
         :'<p class="sub" style="padding:12px">Энэ сэдэвт (шүүлтүүрт) асуулт алга.</p>'}</div>
       ${cartHtml(picks)}</div></div>`;
   document.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{S.topic=b.dataset.tc;libTopic();});
   document.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{tf.yr=b.dataset.ty;libTopic();});
+  document.querySelectorAll('[data-tsrc]').forEach(b=>b.onclick=()=>{tf.src=b.dataset.tsrc;libTopic();});
   document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{tf.bl=b.dataset.tb;libTopic();});
   const ti=document.querySelector('[data-ti]');if(ti)ti.onclick=()=>{tf.img=!tf.img;libTopic();};
   document.querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{const id=c.dataset.pk,i=+c.dataset.pi;let P=pickGet().filter(p=>!(p.id===id&&p.i===i));
