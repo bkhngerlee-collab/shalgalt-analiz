@@ -520,9 +520,6 @@ function pEsh(){
       ${S.owner?'<span style="margin-left:auto;display:flex;gap:8px"><button class="btn" id="eshFile">📥 Файлаас нийтлэх</button><button class="btn" id="eshAdd">📤 Миний шалгалтаас</button></span>':''}</div>
     <div class="sub">Боловсролын үнэлгээний төвийн өмнөх оны <b>биологийн элсэлтийн шалгалтууд</b> — <b>үнэгүй</b>. Сурагч холбоосоор орж он сонгоод сорилоо өгнө,
       оноо болон зөв хариулт шууд гарна. Хэн, хэдэн оноо авсныг та доор харна.</div>
-    <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>🧩 Сэдэвчилсэн агуулга</b>
-      <p class="sub" style="margin:4px 0 0">Бүх оны асуултыг 30 сэдвээр ангилсан — хариутайгаа. Сонгоод «Сорил болгох» боломжтой.</p></div>
-      <button class="btn pr" id="eshTopic">🧩 Сэдвээр харах</button></div>
     ${eshLinkCard()}
     ${eshActivity()}
     <div class="chips" style="margin:14px 0 4px"><span class="pill p-soft">${nY} он</span><span class="pill p-soft">${L.length} хувилбар</span>${S.owner&&missY.length?`<span class="pill p-gr" title="${esc(missY.join(', '))}">Оруулаагүй: ${missY.length} он (${missY[missY.length-1]}–${missY[0]})</span>`:''}
@@ -539,7 +536,6 @@ function pEsh(){
     <div class="legend"><span>📱 <b>Сорил өгөх</b> — таны холбоосоор (дүн танд ирнэ)</span><span>🖨 <b>Ангид өгөх</b> — «Миний шалгалтууд»-д хуулж цаасаар/QR-ээр</span></div>`;
   const a=$('#eshAdd');if(a)a.onclick=()=>{P.pre='elselt';P.eid='';P.v=0;P.meta=null;P.tags=null;P.ai='';location.hash='#pub';};
   const f=$('#eshFile');if(f)f.onclick=eshFiles;
-  const tp=$('#eshTopic');if(tp)tp.onclick=()=>{S.view='topic';S.tf.src='elselt';location.hash='#lib';};
   eshWire();if(!S.esh)eshLoad();
 }
 /* ---------- 📱 Сурагчийн сорил: холбоос, идэвх (22-р алхам) ---------- */
@@ -689,6 +685,7 @@ const pickSet=L=>lsSet(K.pick,JSON.stringify(L));
 const pickHas=(id,i)=>pickGet().some(p=>p.id===id&&p.i===i);
 
 function pLib(){
+  S.bankEsh=false;
   if(!S.libSql){$('#main').innerHTML=`<h2>📚 Биологийн материалын сан</h2><div class="err">Сан хараахан идэвхжээгүй байна. Программын эзэн Supabase дээр <b>supabase-setup-19.sql</b>-ийг ажиллуулна уу.</div>`;return;}
   if(S.lib==null){$('#main').innerHTML=`<h2>📚 Биологийн материалын сан</h2><p class="sub"><span class="spin"></span> Ачаалж байна…</p>`;return;}
   $('#main').innerHTML=`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><h2>📚 Биологийн материалын сан</h2>
@@ -784,7 +781,7 @@ async function libTake(id){
 /* --- Сэдвээр --- */
 function allQ(){const out=[];(S.lib||[]).forEach(x=>(x.idx||[]).forEach(q=>out.push(Object.assign({id:x.id,x},q))));return out;}
 function libTopic(){
-  const tf=S.tf,picks=pickGet(),srcOk=q=>!tf.src||tf.src==='all'||(tf.src==='elselt'?q.x.kind==='elselt':q.x.kind!=='elselt');
+  const tf=S.tf,picks=pickGet(),srcOk=q=>S.bankEsh?q.x.kind==='elselt':q.x.kind!=='elselt';
   const all=allQ().filter(q=>srcOk(q)&&!q.x.hidden);
   const cnt={};all.forEach(q=>{cnt[q.tc||'']=(cnt[q.tc||'']||0)+1;});
   const pickT=new Set(picks.map(p=>{const q=all.find(a=>a.id===p.id&&a.i===p.i);return q&&q.tc;}));
@@ -801,8 +798,7 @@ function libTopic(){
       `<button data-tc="${c}" class="${S.topic===c?'on':''} ${cnt[c]?'':'zero'}"><i>${c}</i>${esc(nm)}${pickT.has(c)?'<b class="dot"></b>':''}<span>${cnt[c]||0}</span></button>`).join('')}`).join('')}
       ${cnt['']?`<div class="gh">БУСАД</div><button data-tc="" class="${S.topic===''?'on':''}"><i>—</i>Сэдэвгүй<span>${cnt['']}</span></button>`:''}
       <div class="sub" style="font-size:.74rem;padding:8px">● = сонгосон асуулттай</div></div>
-    <div><div class="chips" style="margin-bottom:6px"><em>Эх сурвалж</em>${[['all','Бүгд'],['elselt','🎓 Элсэлтийн шалгалт'],['other','Бусад материал']].map(([v,l])=>`<button class="chip ${(tf.src||'all')===v?'on':''}" data-tsrc="${v}">${l}</button>`).join('')}</div>
-      <div class="chips" style="margin-bottom:10px"><em>Он</em>${[['all','Бүгд'],['new','2020 ба хойш'],['old','2020-оос өмнө']].map(([v,l])=>`<button class="chip ${tf.yr===v?'on':''}" data-ty="${v}">${l}</button>`).join('')}
+    <div><div class="chips" style="margin-bottom:10px"><em>Он</em>${[['all','Бүгд'],['new','2020 ба хойш'],['old','2020-оос өмнө']].map(([v,l])=>`<button class="chip ${tf.yr===v?'on':''}" data-ty="${v}">${l}</button>`).join('')}
         <em style="margin-left:8px">Блум</em>${[['all','Бүгд'],['12','1–2'],['34','3–4'],['56','5–6']].map(([v,l])=>`<button class="chip ${tf.bl===v?'on':''}" data-tb="${v}">${l}</button>`).join('')}
         <button class="chip ${tf.img?'on':''}" data-ti style="margin-left:8px">🖼 зөвхөн зурагтай</button></div>
       <h3>${S.topic?esc(S.topic)+' '+esc(TNAME[S.topic]||''):'Сэдэвгүй асуултууд'} <span class="sub">· ${L.length} асуулт${L0.length>L.length?' ('+(L0.length-L.length)+' давтагдсаныг нэгтгэв)':''}</span></h3>
@@ -815,7 +811,6 @@ function libTopic(){
       ${cartHtml(picks)}</div></div>`;
   document.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{S.topic=b.dataset.tc;libTopic();});
   document.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{tf.yr=b.dataset.ty;libTopic();});
-  document.querySelectorAll('[data-tsrc]').forEach(b=>b.onclick=()=>{tf.src=b.dataset.tsrc;libTopic();});
   document.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>{tf.bl=b.dataset.tb;libTopic();});
   const ti=document.querySelector('[data-ti]');if(ti)ti.onclick=()=>{tf.img=!tf.img;libTopic();};
   document.querySelectorAll('[data-pk]').forEach(c=>c.onchange=()=>{const id=c.dataset.pk,i=+c.dataset.pi;let P=pickGet().filter(p=>!(p.id===id&&p.i===i));
@@ -1372,6 +1367,15 @@ async function aiFn(body){
 
 function pBank(){
   const sub=decodeURIComponent((location.hash||'').split('/')[1]||'');
+  const seg=`<div class="seg" style="margin:8px 0 10px"><button data-bsrc="book" class="${BK.src!=='esh'?'on':''}">📖 Номын даалгавар</button><button data-bsrc="esh" class="${BK.src==='esh'?'on':''}">🎓 Элсэлтийн шалгалт · сэдвээр</button></div>`;
+  const segWire=()=>document.querySelectorAll('[data-bsrc]').forEach(b=>b.onclick=()=>{BK.src=b.dataset.bsrc;if(sub)location.hash='#bank';else pBank();});
+  if(BK.src==='esh'&&!sub){S.bankEsh=true;
+    if(S.lib==null){$('#main').innerHTML='<h2>🏦 Даалгаврын сан</h2>'+seg+'<p class="sub"><span class="spin"></span> Ачаалж байна…</p>';segWire();
+      libLoad().then(()=>{if((location.hash||'').startsWith('#bank'))pBank();});return;}
+    $('#main').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>🏦 Даалгаврын сан</h2></div>${seg}
+      <p class="sub" style="margin:0 0 10px">Өмнөх оны элсэлтийн шалгалтын асуултууд 30 сэдвээр, Блумын түвшин, хариутайгаа. Ижил асуултыг нэгтгэсэн. Чагтлаад «Сорил болгох».</p><div id="libBody"></div>`;
+    segWire();libTopic();return;}
+  S.bankEsh=false;
   if(BK.cnt==null||TH.list==null){$('#main').innerHTML='<h2>🏦 Даалгаврын сан</h2><p class="sub"><span class="spin"></span> Ачаалж байна…</p>';
     Promise.all([bkCounts(),thLoad()]).then(()=>{if((location.hash||'').startsWith('#bank'))pBank();});return;}
   if(!BK.sql){$('#main').innerHTML=`<h2>🏦 Даалгаврын сан</h2><div class="err">Даалгаврын сан хараахан идэвхжээгүй байна. Программын эзэн Supabase дээр <b>supabase-setup-21.sql</b>-ийг ажиллуулна уу.</div>`;return;}
@@ -1380,7 +1384,7 @@ function pBank(){
   const untag=TH.list.filter(s=>!s.tc).length,all=bkN('',0);
   $('#main').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>🏦 Даалгаврын сан</h2>
       <span class="sub">${S.owner?(all.ok+all.dr)+' даалгавар · '+all.ok+' батлагдсан, '+all.dr+' ноорог':all.ok+' даалгавар'}</span></div>
-    <p class="sub" style="margin:4px 0 10px">Сэдэв бүрийг Блумын 6 түвшнээр. Мөрөн дээр дарж тухайн сэдвийн даалгавруудыг харна${S.owner?', AI-аар сан бүрдүүлнэ':''}.</p>
+    ${seg}<p class="sub" style="margin:4px 0 10px">Сэдэв бүрийг Блумын 6 түвшнээр. Мөрөн дээр дарж тухайн сэдвийн даалгавруудыг харна${S.owner?', AI-аар сан бүрдүүлнэ':''}.</p>
     ${BK.err?`<div class="err">${esc(BK.err)}</div>`:''}
     ${S.owner&&TH.list.length&&untag?`<div class="card" style="margin-bottom:12px;border-color:var(--iodine)"><b>📖 Номын ${untag} хэсэгт сэдэв тавиагүй байна.</b>
       <div class="sub">Сан сэдэв бүрийн номын хэсгүүдээс бүрдэнэ. Эхлээд хэсэг бүрийг сэдэвтэй холбоно.</div>
@@ -1395,7 +1399,7 @@ function pBank(){
         return bkCell(v);}).join('')}${bkCell(t).replace(/class="n [zyg]"/,'class="n"')}</tr>`;}).join('')).join('')}
     </tbody></table></div>
     <div class="legend"><span><span class="pill p-st">0</span> даалгаваргүй</span><span><span class="pill p-io">1–4</span> цөөн</span><span><span class="pill p-soft">5+</span> хангалттай</span>${S.owner?'<span>Том тоо — нийт даалгавар (ноорог орно) · «✓N батлсан» — үүнээс батлагдсан</span>':''}<span>🔒 Номоос гаргасан даалгаврыг сурагчдад өгөхийн өмнө зохиогчийн зөвшөөрлийг шалгана</span></div>`;
-  document.querySelectorAll('tr.r[data-tc]').forEach(r=>r.onclick=()=>{location.hash='#bank/'+encodeURIComponent(r.dataset.tc);});
+  segWire();document.querySelectorAll('tr.r[data-tc]').forEach(r=>r.onclick=()=>{location.hash='#bank/'+encodeURIComponent(r.dataset.tc);});
   const tg=$('#bkTag');if(tg)tg.onclick=bkTagAll;
   const bb=$('#bkBook');if(bb)bb.onclick=bkBookQs;
 }
