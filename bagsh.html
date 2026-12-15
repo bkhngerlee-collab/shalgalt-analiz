@@ -792,7 +792,7 @@ function libTopic(){
   const blOk=q=>tf.bl==='all'||(tf.bl==='12'?q.b>=1&&q.b<=2:tf.bl==='34'?q.b>=3&&q.b<=4:q.b>=5);
   const L0=all.filter(q=>(q.tc||'')===S.topic&&yrOk(q)&&blOk(q)&&(!tf.img||q.im)).sort((a,b)=>(b.x.year||0)-(a.x.year||0)||String(a.x.variant).localeCompare(String(b.x.variant))||a.i-b.i);
   /* Ижил асуулт (өөр хувилбар, өөр онд давтагдсан) — нэг карт, эх сурвалжуудыг жагсаана. Зөвхөн зурагтай асуултыг нэгтгэхгүй */
-  const nk=q=>{const t=String(q.t||'').replace(/\s+/g,'').toLowerCase();return t.length>25&&!/зурагтүзүүлсэндаалгавр/.test(t)?t+'|'+(q.o||[]).join('|').replace(/\s+/g,'').toLowerCase():'';};
+  const nk=q=>{const t=String(q.t||'').replace(/\s+/g,'').toLowerCase();return t.length>25&&!/зурагтүзүүлсэндаалгавр/.test(t)?t+'|'+[...(q.o||[])].map(o=>String(o).replace(/\s+/g,'').toLowerCase()).sort().join('|').replace(/\s+/g,'').toLowerCase():'';};
   const L=[],seen={};L0.forEach(q=>{const k=nk(q);if(k&&seen[k]){seen[k].dup.push(q);return;}q.dup=[];if(k)seen[k]=q;L.push(q);});
   const srcTxt=q=>{const all=[q,...q.dup],by={};all.forEach(d=>{(by[d.x.year||'']=by[d.x.year||'']||[]).push(d);});
     return Object.keys(by).sort((a,b)=>b-a).map(y=>{const D=by[y];return(y||'')+(D[0].x.variant?' · '+D.map(d=>d.x.variant).join(', ')+' хувилбар':'')+' · №'+D.map(d=>d.l||d.i+1).join(', №');}).join(' | ')+(q.x.kind!=='elselt'?' · '+KNAME[q.x.kind]:'');};
