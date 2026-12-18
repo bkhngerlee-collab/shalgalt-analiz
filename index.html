@@ -14163,11 +14163,18 @@ function legacyHeader(){
   const b=$('#legUp');if(b)b.onclick=e=>{e.preventDefault();authLock('in');};
   const o=$('#legOut');if(o)o.onclick=e=>{e.preventDefault();authLogout();};
 }
+/* ?elselt — бусад багшид өгөх урилгын линк: бүртгүүлэх хэсэг «🎓 Зөвхөн Элсэлтийн шалгалт» сонгогдсон нээгдэнэ */
+const ESH_INVITE=location.origin+location.pathname.replace(/[^/]*$/,'')+'?elselt';
+function eshInvite(){
+  let sp;try{sp=new URLSearchParams(location.search);}catch(e){return;}
+  if(!sp.has('elselt'))return;
+  authTab('up');const b=document.querySelector('#upWant .chip[data-v="esh"]');if(b)b.click();
+}
 async function authBoot(){
   try{AUTH.sess=JSON.parse(lsGet(SESS_KEY)||'null');}catch(e){AUTH.sess=null;}
   if(!AUTH.sess||!AUTH.sess.user){
     if(await legacyTry())return toast('Программ шинэчлэгдлээ. Өгөгдлөө үүлэнд хадгалахын тулд дээд талын "☁ Үүлэнд холбох"-ийг дарж бүртгүүлээрэй.');
-    return authLock('in');}
+    authLock('in');return eshInvite();}
   try{await authStatus();}
   catch(e){
     if(e.status===401||/refresh token/i.test(e.message))return authExpired();
@@ -14517,8 +14524,13 @@ function teachersRender(){
     return rs.length?`<details class="t-grp" data-g="${k}"${(k in tOpen?tOpen[k]:open)?' open':''}>
       <summary>${title} <span class="t-n">${rs.length}</span></summary><div class="t-list">${rs.map(row).join('')}</div></details>`:'';};
   box.innerHTML=(wait?`<div class="avgsum" style="margin-bottom:10px"><b class="m">🔔 ${wait} шинэ хүсэлт ирсэн байна.</b> Доороос хугацааг нь сонгоход эрх нь нээгдэнэ.</div>`:'')
-    +grp('new','⏳ Шинэ хүсэлт',true)+grp('ok','✓ Эрхтэй багш нар',false)+grp('esh','🎓 Зөвхөн Элсэлтийн шалгалт',false)+grp('off','⌛ Хугацаа дууссан, хаагдсан',false);
+    +grp('new','⏳ Шинэ хүсэлт',true)+grp('ok','✓ Эрхтэй багш нар',false)+grp('esh','🎓 Зөвхөн Элсэлтийн шалгалт',false)+grp('off','⌛ Хугацаа дууссан, хаагдсан',false)
+    +`<div class="avgsum" style="margin-top:10px">🎓 <b>Элсэлтийн шалгалтын урилга</b> — бусад багшид энэ линкийг илгээнэ. Нээхэд бүртгүүлэх хэсэг «Зөвхөн Элсэлтийн шалгалт» сонгогдсон гарна.<br>
+      <input readonly value="${esc(ESH_INVITE)}" style="width:min(100%,420px);margin:6px 6px 0 0" onfocus="this.select()"> <button type="button" class="btn ghost" id="eshInvCopy">📋 Хуулах</button></div>`;
 }
+document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#eshInvCopy'))return;
+  const done=()=>toast('Урилгын линк хуулагдлаа: '+ESH_INVITE);
+  if(navigator.clipboard)navigator.clipboard.writeText(ESH_INVITE).then(done,()=>prompt('Линкийг хуулна уу:',ESH_INVITE));else prompt('Линкийг хуулна уу:',ESH_INVITE);});
 let tOpen={};
 ['#tList','#legList'].forEach(s=>$(s).addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.g)tOpen[d.dataset.g]=d.open;},true));
 $('#tRefresh').addEventListener('click',teachersLoad);
