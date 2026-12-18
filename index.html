@@ -13858,10 +13858,15 @@ async function oldLicHint(){
   if(r.d.n&&!$('#upName').value)$('#upName').value=r.d.n;
 }
 /* «Зөвхөн Элсэлтийн шалгалт» эрх (24-р алхам): эрх нээлттэй бол Багшийн цэс → 🎓 руу */
+/* Анализ эрхгүй (хүлээгдэж буй, хаагдсан, хугацаа дууссан) ч 🎓 Элсэлтийн шалгалтын эрхтэй багш — шууд 🎓 хуудас руу.
+   Хуучин идэвхжүүлэх кодоос өмнө шалгана. */
+async function eshGo(){
+  if(!AUTH.sess)return false;let r=null;try{r=await sbRpc('esh_status');}catch(e){return false;}
+  if(!r||!r.esh)return false;location.href='bagsh.html#esh';return true;}
 async function eshOnlyCheck(who,exp){
   let r=null;try{r=await sbRpc('esh_status');}catch(e){return;}
   if(!r||$('#lock').hidden)return;
-  if(r.esh){clearInterval(waitTimer);$('#authWaitMsg').innerHTML=esc('🎓 '+who+', таны Элсэлтийн шалгалтын эрх нээлттэй.')+' <a class="btn" href="bagsh.html#esh">🎓 Элсэлтийн шалгалт руу орох</a>';if(!exp)location.href='bagsh.html#esh';}
+  if(r.esh){clearInterval(waitTimer);$('#authWaitMsg').innerHTML=esc('🎓 '+who+', таны Элсэлтийн шалгалтын эрх нээлттэй.')+' <a class="btn" href="bagsh.html#esh">🎓 Элсэлтийн шалгалт руу орох</a>';location.href='bagsh.html#esh';}
   else if(r.want==='esh')$('#authWaitMsg').textContent='⏳ '+who+', та «Зөвхөн Элсэлтийн шалгалт» эрх хүссэн. Эзэн нээхийг хүлээж байна…';
 }
 async function authRecheck(manual){
@@ -13990,7 +13995,7 @@ async function authBoot(){
     return authLock('in',e.message);
   }
   if(AUTH.mfa)return authLock('mfa');
-  if(!AUTH.approved){if(await legacyTry())return;return authLock('wait');}
+  if(!AUTH.approved){if(await eshGo())return;if(await legacyTry())return;return authLock('wait');}
   authEnter();
 }
 const upPick=id=>[...document.querySelectorAll('#'+id+' .chip.done')].map(b=>b.dataset.v);
