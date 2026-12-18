@@ -1336,7 +1336,16 @@ body.student #studentApp{display:block}
 .oeg-q{margin:6px 0 8px;padding:8px 10px;border-radius:8px;background:var(--bg);font-size:.92rem;white-space:pre-wrap}
 .oeg-t{width:100%}.oeg-t td{vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
 .oeg-n{width:120px;font-size:.88rem}.oeg-a{white-space:pre-wrap;line-height:1.45}.oeg-a small{color:var(--muted)}
-.oeg-c{width:200px}.oeg-c select{width:100%}
+.oeg-c{width:270px}.oeg-c select{width:100%}
+.oeg-cr{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:.85rem}.oeg-cr>span:first-child{flex:1;min-width:0}
+.oeg-bs{display:inline-flex;gap:4px;flex-wrap:nowrap;flex:none;justify-content:flex-end}
+.oeg-b{min-width:34px;height:34px;padding:0 8px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+.oeg-b:hover{border-color:var(--leaf)}.oeg-b.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.oeg-ft{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:2px}
+.oeg-qk{display:flex;gap:6px;margin-top:6px}
+.oeg-qb{flex:1;padding:5px 8px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;color:var(--ink,inherit)}
+.oeg-qb.ok{color:var(--leaf);border-color:var(--leaf)}.oeg-qb.no{color:var(--stain);border-color:var(--stain)}
+.oeg-ft .oeg-qb{flex:none}
 .oeg-rb{display:flex;flex-direction:column;gap:4px}.oeg-rb label{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:.85rem;margin:0}
 .oeg-rb select{width:64px}.oeg-sum{text-align:right}
 .oeg-why{margin-top:4px;font-size:.84rem;color:var(--muted)}
@@ -12329,15 +12338,38 @@ function oeRenderRes(){
 /* ---------- Бичгээр ирсэн хариултыг үнэлэх (богино хариулт, задгай даалгавар) ----------
    Багш уншаад оноо (эсвэл рубрикийн шалгуур бүрийн оноо) сонгоно. AI эрхтэй багш «🤖 AI-аар үнэлэх» дарж санал авна —
    AI руу зөвхөн даалгавар, зөв хариулт, рубрик, сурагчийн бичсэн текст очно (нэр очихгүй). Санал нь багш засах хүртэл «🤖» тэмдэгтэй. */
-const OEG={sig:'',busy:-1,msg:{}};
+const OEG={sig:'',busy:-1,msg:{},part:{}};   /* part['сурагч|асуулт'] — дутуу сонгосон шалгуурууд (бүгдийг сонгоход оноо бичигдэнэ) */
 function oeGradeRows(i){const st=state.students.filter(s=>s.ot&&String(s.ot[i]||'').trim());
   return st.sort((a,b)=>(a.cls+a.name).localeCompare(b.cls+b.name,'mn'));}
 function oeGradeSig(){const qs=state.exam.questions;return JSON.stringify(qs.map((q,i)=>isP3(q)?oeGradeRows(i).map(s=>[s.id,s.ot[i].length,sAns(s,i),s.ag&&s.ag[i],s.rb&&s.rb[i]]):0));}
 function oeGradeCtl(s,i,q){
   const sid=esc(s.id),cur=String(sAns(s,i)==null?'':sAns(s,i));
-  if(hasRub(q)){const rb=rubOf(s,i,q)||q.rub.map(()=>'');
-    return`<div class="oeg-rb">${q.rub.map((c,k)=>`<label title="${esc(c.d||'')}"><span>${esc(c.n||(k+1)+'-р шалгуур')}</span><select data-gr="${sid}|${i}|${k}"><option value=""${rb[k]===''?' selected':''}>–</option>${Array.from({length:(+c.m||1)+1},(_,v)=>`<option value="${v}"${String(rb[k])===String(v)?' selected':''}>${v}</option>`).join('')}</select></label>`).join('')}<b class="oeg-sum">${cur===''?'–':p3Steps(q)[+cur]?p3Steps(q)[+cur].pts:'–'} / ${p3Max(q)}</b></div>`;}
-  return`<select data-g="${sid}|${i}"><option value=""${cur===''?' selected':''}>Оноо…</option>${p3Steps(q).map((t,k)=>`<option value="${k}"${cur===String(k)?' selected':''}>${esc(t.label===String(t.pts)?t.pts+' оноо':t.label+' — '+t.pts+' оноо')}</option>`).join('')}</select>`;
+  /* Хурдан товч: «✓ Бүгд зөв» — дээд оноо, «✗ 0» — тэг */
+  const quick=`<div class="oeg-qk"><button type="button" class="oeg-qb ok" data-gall="${sid}|${i}|1" title="Бүх шалгуурт дээд оноо">✓ Бүгд зөв</button><button type="button" class="oeg-qb no" data-gall="${sid}|${i}|0" title="Бүх шалгуурт 0">✗ 0</button></div>`;
+  if(hasRub(q)){const saved=rubOf(s,i,q),rb=saved||OEG.part[s.id+'|'+i]||q.rub.map(()=>''),some=!saved&&rb.some(v=>v!=='');
+    return`<div class="oeg-rb">${q.rub.map((c,k)=>`<div class="oeg-cr" title="${esc(c.d||'')}"><span>${esc(c.n||(k+1)+'-р шалгуур')}</span><span class="oeg-bs">${Array.from({length:(+c.m||1)+1},(_,v)=>`<button type="button" class="oeg-b${String(rb[k])===String(v)?' on':''}" data-gb="${sid}|${i}|${k}|${v}">${v}</button>`).join('')}</span></div>`).join('')}
+      <div class="oeg-ft">${some?`<button type="button" class="oeg-qb" data-grest="${sid}|${i}" title="Сонгоогүй шалгууруудад 0 тавьж оноог хадгална">Үлдсэнийг 0</button>`:''}<b class="oeg-sum">${cur===''?'–':p3Steps(q)[+cur]?p3Steps(q)[+cur].pts:'–'} / ${p3Max(q)}</b></div>${quick}</div>`;}
+  const st=p3Steps(q);
+  if(st.length<=6)return`<div class="oeg-bs">${st.map((t,k)=>`<button type="button" class="oeg-b w${cur===String(k)?' on':''}" data-gk="${sid}|${i}|${k}" title="${esc(t.label===String(t.pts)?t.pts+' оноо':t.label+' — '+t.pts+' оноо')}">${t.pts}</button>`).join('')}</div>${quick}`;
+  return`<select data-g="${sid}|${i}"><option value=""${cur===''?' selected':''}>Оноо…</option>${p3Steps(q).map((t,k)=>`<option value="${k}"${cur===String(k)?' selected':''}>${esc(t.label===String(t.pts)?t.pts+' оноо':t.label+' — '+t.pts+' оноо')}</option>`).join('')}</select>${quick}`;
+}
+/* Товчоор оноо тавих: шалгуур, алхам, «Бүгд зөв / 0», «Үлдсэнийг 0» */
+function oeGradeBtn(e){
+  const b=e.currentTarget,d=(b.dataset.gb||b.dataset.gk||b.dataset.gall||b.dataset.grest).split('|'),sid=d[0],i=+d[1];
+  const q=state.exam.questions[i],s=state.students.find(x=>x.id===sid);if(!s||!q)return;
+  const pk=sid+'|'+i,st=p3Steps(q);
+  if(b.dataset.gk!=null)oeGradePut(s,i,q,String(+d[2]),null);
+  else if(b.dataset.gall!=null){const full=d[2]==='1';
+    if(hasRub(q)){const rb=q.rub.map(c=>full?(+c.m||1):0);oeGradePut(s,i,q,p3IdxOf(q,rb.reduce((a,v)=>a+v,0)),rb);}
+    else{let k=0;st.forEach((t,j)=>{if(full?t.pts>st[k].pts:t.pts<st[k].pts)k=j;});oeGradePut(s,i,q,String(k),null);}
+    delete OEG.part[pk];}
+  else{const rb=(rubOf(s,i,q)||OEG.part[pk]||q.rub.map(()=>'')).slice();
+    if(b.dataset.gb!=null)rb[+d[2]]=+d[3];else for(let k=0;k<rb.length;k++)if(rb[k]==='')rb[k]=0;
+    if(rb.some(v=>v==='')){OEG.part[pk]=rb;oeGradeRender(true);return;}   // бүх шалгуурыг сонгоход л оноо бичигдэнэ
+    delete OEG.part[pk];const n=rb.map(Number);oeGradePut(s,i,q,p3IdxOf(q,n.reduce((a,v)=>a+v,0)),n);}
+  if(s.ag)delete s.ag[i];if(s.aiw)delete s.aiw[i];
+  save();oeGradeRender(true);
+  const so=$('#oeRes');if(so&&oeRes)oeRenderRes();
 }
 function oeGradeTag(s,i){const g=s.ag&&s.ag[i];
   return g==='ok'?'<span class="oeg-tag ok" title="Зөв хариулттай яг таарсан">✓ таарсан</span>':g==='near'?'<span class="oeg-tag near" title="Үсгийн бага зэргийн алдаатай — шалгана уу">≈ ойролцоо</span>'
@@ -12360,6 +12392,7 @@ function oeGradeRender(force){
           <td class="oeg-a">${esc(s.ot[i])}<small> · ${wcOf(s.ot[i])} үг</small>${s.aiw&&s.aiw[i]?`<div class="oeg-why">🤖 ${esc(s.aiw[i])}</div>`:''}</td>
           <td class="oeg-c">${oeGradeCtl(s,i,q)}<div>${oeGradeTag(s,i)}</div></td></tr>`).join('')}</tbody></table></div></div>`;}).join('');
   box.querySelectorAll('select[data-g],select[data-gr]').forEach(el=>el.onchange=oeGradeSet);
+  box.querySelectorAll('[data-gb],[data-gk],[data-gall],[data-grest]').forEach(el=>el.onclick=oeGradeBtn);
   box.querySelectorAll('[data-aig]').forEach(b=>b.onclick=()=>oeAiGrade(+b.dataset.aig));
 }
 function oeGradePut(s,i,q,idx,rb){
@@ -14262,7 +14295,7 @@ function teachersRender(){
         :exp?`<b class="b">⌛ Хугацаа дууссан (${esc(t.expires)})</b>`
         :`<b class="g">✓ Эрхтэй · ${t.expires?esc(t.expires)+' хүртэл':'хугацаагүй'}</b>`;
       const info=[t.subject,t.level,t.gender].filter(Boolean).map(esc).join(' · ');
-      const verb=fresh?'Эрх нээх:':(!t.approved?'Дахин нээх:':'Сунгах:');
+      const verb='📊 Анализ програм — '+(fresh?'эрх нээх:':(!t.approved?'дахин нээх:':'сунгах:'));
       /* хуучин системийн багш (кодоор эсвэл хуучин жагсаалтаар): хуучин хугацаагаар нь нэг товчоор сэргээнэ */
       const lt=legOf(t.email),v=t.licv,ld=v&&v.d&&v.d.e,lnm=v&&v.d&&v.d.n?esc(v.d.n)+', ':'';
       const lic=(!v?'':v.ok?`<small style="color:var(--leaf)">🔑 Хуучин код баталгаатай: ${lnm}${esc(ld)} хүртэл</small>`
@@ -14279,7 +14312,7 @@ function teachersRender(){
         ${self?'':`<div class="t-act">
           <span style="align-self:center;font-size:.84rem;color:var(--muted)">${verb}</span>
           ${licBtn}${T_DUR.map(([d,l])=>`<button class="btn ${fresh?'':'ghost'}" data-t="ok" data-d="${d}">${l}</button>`).join('')}
-          ${t.approved?'<button class="btn danger" data-t="no">Эрх хаах</button>':''}
+          ${t.approved?'<button class="btn danger" data-t="no" title="Шалгалтын анализ програм (ба 📚 Биологийн сан) хаагдана. 🎓 Элсэлтийн шалгалтын эрх хэвээр үлдэнэ.">📊 Анализ програмын эрх хаах</button>':''}
           ${tBio&&t.approved?`<button class="btn ghost t-bio${tBio.has(t.id)?' on':''}" data-t="bio" title="Багшийн цэс ба Биологийн материалын санг энэ багшид нээх / хаах. Хичээлийн талбарыг харгалзахгүй.">📚 Биологийн сан: ${tBio.has(t.id)?'нээлттэй':'хаалттай'}</button>`:''}
           ${tEsh?`<button class="btn ${eOf(t).want==='esh'&&!eOf(t).free?'':'ghost '}t-bio${eOf(t).free?' on':''}" data-t="esh" title="Зөвхөн Элсэлтийн шалгалтын хэсгийг үнэгүй, хугацаагүй нээх / хаах. Шалгалтын анализ программд нөлөөлөхгүй.">🎓 Элсэлтийн шалгалт: ${eOf(t).free?'нээлттэй':'хаалттай'}</button>`:''}
           <button class="btn ghost" data-t="pw">Нууц үг сэргээх</button>
@@ -14411,7 +14444,7 @@ $('#tList').addEventListener('click',async e=>{
       tNote[id]={kind:t.approved&&!(t.expires&&t.expires<localDay())?'ext':'open',until};tOpen.ok=true;
       m.textContent='✓ '+(t.name||'Багш')+': '+(until?until+' хүртэл':'хугацаагүй')+' эрх нээлээ. Доорх ногоон хэсгийн товчоор багшид мэдэгдээрэй.';
     }else if(b.dataset.t==='no'){
-      if(!confirm('Багш: '+(t.name||'(нэргүй)')+'\n\nЭрхийг нь хаах уу?\n\nТүүний шалгалт, дүн устахгүй — дахин нээхэд яг хэвээрээ үргэлжилнэ.'))return;
+      if(!confirm('Багш: '+(t.name||'(нэргүй)')+'\n\nШалгалтын анализ програмын эрхийг нь хаах уу?\n(📚 Биологийн сан ч хаагдана. 🎓 Элсэлтийн шалгалтын эрх хэвээр үлдэнэ.)\n\nТүүний шалгалт, дүн устахгүй — дахин нээхэд яг хэвээрээ үргэлжилнэ.'))return;
       /* хугацааг нь хадгална — "Эрх хаагдсан" гэж "Шинэ хүсэлт"-ээс ялгагдана */
       await sbRpc('admin_set_access',{p_id:id,p_approved:false,p_expires:t.expires||localDay()});
       tNote[id]={kind:'close'};tOpen.off=true;
