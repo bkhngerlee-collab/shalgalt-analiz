@@ -14807,6 +14807,8 @@ document.querySelectorAll('.lp-mx[data-k]').forEach(el=>{el.innerHTML=[...el.dat
   /* Android: жинхэнэ Chrome уу, эсвэл Xiaomi (Mi Browser), Opera, Firefox г.м. өөр хөтөч үү */
   const andOther=/MiuiBrowser|XiaoMi|OPR\/|Opera|EdgA|Firefox|UCBrowser|YaBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser|; wv\)/i.test(ua)||!/Chrome\/\d/.test(ua);
   const kind=inapp?(ios?'inapp-ios':'inapp-android'):ios?(/CriOS/.test(ua)&&osv>=16.4?'ios-chrome':/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)?'ios-other':'ios'):/SamsungBrowser/i.test(ua)?'samsung':/Android/i.test(ua)?(andOther?'android-other':'android'):'desktop';
+  /* MacBook-ийн Safari: «File → Add to Dock» (macOS Sonoma 14+). Mac дээрх Chrome, Edge нь энгийн компьютерын заавраар */
+  const macSafari=kind==='desktop'&&/Macintosh/.test(ua)&&/Safari\//.test(ua)&&!/Chrome|Chromium|Edg|Firefox|OPR/.test(ua);
   const here=location.origin+location.pathname;
   let ev=null;
   const show=on=>document.querySelectorAll('.pwaBtn').forEach(b=>b.hidden=!on);
@@ -14829,7 +14831,11 @@ document.querySelectorAll('.lp-mx[data-k]').forEach(el=>{el.innerHTML=[...el.dat
       `${K('Share ⬆️')} (Хуваалцах) товч дарна.<small>Safari: доод хэсэгт. Шинэ iPhone (iOS 26): эхлээд доод баруун ${K('•••')}, дараа нь ${K('Share')}. iPad, Chrome: дээд хэсэгт.</small>`,
       `Жагсаалтыг доош гүйлгээд ${K('Add to Home Screen')} сонгоно.<small>Харагдахгүй бол ${K('View More')} / ${K('More')} дарна.</small>`,
       `Баруун дээд ${K('Add')} дарна. Нүүр дэлгэцэд ногоон <b>«Шалгалт»</b> дүрс гарна.`]},
-    desktop:{t:'💻 Компьютер — Chrome, Edge',s:[
+    mac:{t:'🍎 MacBook — Safari',s:[
+      `Сайтыг ${K('Safari')}-д нээнэ.`,
+      `Дэлгэцийн хамгийн дээд цэснээс ${K('File')} (Файл) → ${K('Add to Dock')} дарна.<small>Энэ цэс macOS Sonoma (14) ба түүнээс шинэд байдаг. Байхгүй бол Chrome-оор суулгана.</small>`,
+      `${K('Add')} дарна. Апп ${K('Dock')}-д гарч, тусдаа цонхоор нээгдэнэ.`]},
+    desktop:{t:'💻 Компьютер (Windows, MacBook) — Chrome, Edge',s:[
       `Хаягийн мөрний баруун талд гарах ${K('⊕')} (суулгах) дүрс, эсвэл ${K('📲 Суулгах')} товчийг дарна.`,
       `${K('Суулгах / Install')} дарна.`,'Программ апп шиг тусдаа цонхоор нээгдэж, ширээ (desktop)-нд дүрс нь гарна.']}};
   const sec=(k,big)=>{const x=STEPS[k];return`<${big?'h3':'h4'}>${x.t}</${big?'h3':'h4'}><ol class="pwa-steps">${x.s.map(s=>`<li>${s}</li>`).join('')}</ol>`;};
@@ -14839,7 +14845,7 @@ document.querySelectorAll('.lp-mx[data-k]').forEach(el=>{el.innerHTML=[...el.dat
       d.addEventListener('click',async e=>{if(e.target===d||e.target.closest('[data-pwa-x]')){d.close();return;}
         if(e.target.closest('[data-pwa-go]')&&ev){ev.prompt();try{const c=await ev.userChoice;if(c&&c.outcome==='accepted'){show(false);d.close();}}catch(x){}ev=null;guide();return;}
         if(e.target.closest('[data-pwa-copy]')){try{await navigator.clipboard.writeText(location.origin+location.pathname);e.target.textContent='✓ Хуулагдлаа';}catch(x){}}});}
-    const main=kind.includes('ios')?'ios':kind.includes('android')?'android':kind;
+    const main=kind.includes('ios')?'ios':kind.includes('android')?'android':macSafari?'mac':kind;
     /* Facebook / Messenger-ээс нэг товчоор жинхэнэ хөтөч рүү гаргана (?install=1 → тэнд заавар өөрөө нээгдэнэ) */
     const toSafari=`<a class="pwaBtn" href="x-safari-${esc(here)}?install=1" style="font-size:1.1rem;padding:11px 22px;text-decoration:none">🧭 Safari-д нээх</a>`;
     const toChrome=`<a class="pwaBtn" href="intent://${esc(location.host+location.pathname)}?install=1#Intent;scheme=${location.protocol.slice(0,-1)};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(here+'?install=1')};end" style="font-size:1.1rem;padding:11px 22px;text-decoration:none">🌐 Chrome-д нээх</a>`;
@@ -14863,7 +14869,7 @@ document.querySelectorAll('.lp-mx[data-k]').forEach(el=>{el.innerHTML=[...el.dat
       ${coachPlan()?`<div style="text-align:center;margin:4px 0 2px"><button type="button" class="pwaBtn" data-pwa-coach style="font-size:1.1rem;padding:11px 24px">👇 Хаана дарахыг зааж өгөх</button></div>`:''}
       <div class="pwa-now">${sec(main,true)}</div>
       <p class="hint" style="margin:6px 0 0">Суулгасны дараа дүрс дээр дарахад хаягийн мөргүй, апп шиг бүтэн дэлгэцээр нээгдэнэ. Нэг удаа нэвтэрмэгц таны шалгалт, дүн үүлнээс өөрөө татагдана.</p>
-      <details><summary>Бусад төхөөрөмжийн заавар</summary>${['android','samsung','ios','desktop'].filter(k=>k!==main).map(k=>sec(k,false)).join('')}</details>
+      <details><summary>Бусад төхөөрөмжийн заавар</summary>${['android','samsung','ios','desktop','mac'].filter(k=>k!==main).map(k=>sec(k,false)).join('')}</details>
       <div class="btns" style="margin:12px 0 0;justify-content:flex-end"><button type="button" class="btn" data-pwa-x>Ойлголоо</button></div>`;
     if(!d.open)d.showModal();
     const qb=d.querySelector('#pwaQR');
