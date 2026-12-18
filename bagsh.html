@@ -89,6 +89,19 @@ h2{margin:0 0 4px;font-size:1.3rem}h3{margin:0 0 8px;font-size:1.02rem}
 .eo{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;color:var(--muted);padding:6px 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer;white-space:nowrap}
 .eo.on{color:var(--leaf);border-color:currentColor;background:var(--leaf-soft,rgba(4,120,87,.08))}
 .eobar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 6px}
+.ehd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ecl{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:8px;background:var(--card)}
+.ecl>summary{cursor:pointer;padding:2px 0}
+.btns2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.etk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.etk .t{flex:1;min-width:220px}
+.efl{display:grid;gap:10px}.efl label{display:grid;gap:4px;font-weight:700;font-size:.88rem}
+.efl input,.efl select,.efl textarea{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.eck{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px}
+.eck label{display:flex;gap:6px;align-items:center;font-weight:400}
+.erad{display:flex;gap:8px;flex-wrap:wrap}.erad label{display:flex;gap:6px;align-items:flex-start;font-weight:400;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;flex:1;min-width:200px}
+.eqp{display:flex;flex-wrap:wrap;gap:4px}.eqp span{font-size:.78rem;padding:3px 7px;border-radius:8px;background:var(--side)}
+.eqp span.lo{background:var(--stain-soft,#fde8e8);color:var(--stain)}.eqp span.hi{background:var(--leaf-soft);color:var(--leaf)}
 .tp-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;margin-top:12px;align-items:start}
 .topics{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px;font-size:.84rem;position:sticky;top:66px;max-height:calc(100vh - 80px);overflow:auto}
 .topics .gh{font-weight:800;font-size:.74rem;color:var(--muted);padding:8px 8px 3px;letter-spacing:.03em}
@@ -529,6 +542,8 @@ function pEsh(){
     <div class="sub">Боловсролын үнэлгээний төвийн өмнөх оны <b>биологийн элсэлтийн шалгалтууд</b> — <b>үнэгүй</b>. Сурагч холбоосоор орж он сонгоод сорилоо өгнө,
       оноо болон зөв хариулт шууд гарна. Хэн, хэдэн оноо авсныг та доор харна.</div>
     ${eshLinkCard()}
+    ${eshClassCard()}
+    ${eshTaskCard()}
     ${eshActivity()}
     <div class="chips" style="margin:14px 0 4px"><span class="pill p-soft">${nY} он</span><span class="pill p-soft">${L.length} хувилбар</span>${S.owner&&missY.length?`<span class="pill p-gr" title="${esc(missY.join(', '))}">Оруулаагүй: ${missY.length} он (${missY[missY.length-1]}–${missY[0]})</span>`:''}
       ${L.some(unoff)?'<span class="pill p-io">⚠ = хариулт албан бус, ашиглахаасаа өмнө шалгана уу</span>':''}</div>
@@ -556,6 +571,7 @@ async function eshLoad(){
   catch(e){S.esh.err=missingFn(e)?(S.owner?'Сурагчийн сорил идэвхжээгүй — Supabase дээр supabase-setup-22.sql ажиллуулна уу.':'Сурагчийн сорил удахгүй нээгдэнэ.'):e.message;}
   if(S.esh.code){try{const o=await rpc('esh_open_get');S.esh.open=Array.isArray(o)?o:null;S.esh.openSql=true;}catch(e){S.esh.open=null;S.esh.openSql=false;}}
   if(S.esh.code){try{S.esh.runs=await rpc('esh_runs_my',{p_days:365})||[];}catch(e){S.esh.runs=[];S.esh.err=e.message;}}
+  if(S.esh.code)await eshT25();
   S.esh.busy=false;if((location.hash||'').replace('#','')==='esh')pEsh();
 }
 function eshLinkCard(){
@@ -565,7 +581,7 @@ function eshLinkCard(){
   return`<div class="card" style="margin-top:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
     <div id="eshQr" style="width:132px;height:132px;flex:none;display:grid;place-items:center;background:#fff;border-radius:10px;border:1px solid var(--line)"><span class="spin"></span></div>
     <div style="flex:1;min-width:240px"><b style="font-size:1.05rem">📱 Сурагчдад өгөх холбоос</b>
-      <p class="sub" style="margin:4px 0 8px">Сурагч QR уншуулж (эсвэл холбоосоор) орно → анги, нэрээ бичнэ → он сонгоод сорилоо өгнө. Нэвтрэх шаардлагагүй, утсан дээр ажиллана.</p>
+      <p class="sub" style="margin:4px 0 8px">${(E.classes||[]).some(c=>c.st.length)?"Сурагч QR уншуулж (эсвэл холбоосоор) орно → ангиа, нэрээ сонгоод кодоо оруулна → өгсөн даалгавраа хийнэ.":"Сурагч QR уншуулж (эсвэл холбоосоор) орно → анги, нэрээ бичнэ → он сонгоод сорилоо өгнө."} Нэвтрэх шаардлагагүй, утсан дээр ажиллана.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="eshLink" readonly value="${esc(eshUrl(''))}" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.85rem">
         <button class="btn pr" id="eshCopy">📋 Хуулах</button><a class="btn" href="${esc(eshUrl(''))}" target="_blank" rel="noopener">👁 Сурагчаар харах</a></div>
       <p class="sub" style="margin:6px 0 0">Таны код: <b>${esc(E.code)}</b> · Сурагчийн нэр, дүн зөвхөн танд харагдана.</p></div></div>`;
@@ -602,7 +618,7 @@ function eshActivity(){
   const pct=r=>Math.round(r.got/r.max*100),avg=R.length?Math.round(R.reduce((s,r)=>s+r.got/r.max,0)/R.length*100):0;
   const who=new Set(R.map(r=>r.cls+'|'+r.name)).size,wk=R.filter(r=>Date.now()-new Date(r.at)<7*864e5).length;
   /* Оноор: өгсөн тоо, дундаж, хамгийн их алдсан асуултууд */
-  const byL={};R.forEach(r=>{(byL[r.lib||'?']=byL[r.lib||'?']||[]).push(r);});
+  const byL={};R.forEach(r=>{if(!r.lib)return;(byL[r.lib]=byL[r.lib]||[]).push(r);});
   const libOf=id=>(S.lib||[]).find(x=>x.id===id);
   const yrs=Object.keys(byL).map(id=>{const X=byL[id],it=libOf(id),r0=X[0],n=(r0.res||[]).length,acc=[];
     for(let i=0;i<n;i++){let g=0,m=0;X.forEach(r=>{const v=r.res&&r.res[i];if(v){g+=+v[0];m+=+v[1];}});if(m>0)acc.push({i,p:g/m});}
@@ -628,6 +644,7 @@ function eshActivity(){
 }
 function eshWire(){
   const E=S.esh;if(!E)return;
+  eshT25Wire();
   const c=$('#eshCopy');if(c)c.onclick=async()=>{const v=$('#eshLink').value;try{await navigator.clipboard.writeText(v);}catch(e){$('#eshLink').select();document.execCommand('copy');}toast('📋 Холбоос хуулагдлаа.');};
   const q=$('#eshQr');if(q&&E.code)qrInto(q,eshUrl(''));
   document.querySelectorAll('[data-ecls]').forEach(b=>b.onclick=()=>{E.cls=b.dataset.ecls;pEsh();});
@@ -638,6 +655,182 @@ function eshWire(){
     else if(confirm('Бүх шалгалтыг сурагчдад хаах уу? Дараа нь хүссэнээ чагталж нээнэ.'))eshOpenSave([]);});
   document.querySelectorAll('[data-edel]').forEach(b=>b.onclick=async()=>{if(!confirm('Энэ сорилын дүнг устгах уу? Буцаах боломжгүй.'))return;
     try{await rpc('esh_run_delete',{p_id:b.dataset.edel});E.runs=E.runs.filter(r=>r.id!==b.dataset.edel);pEsh();}catch(e){toast('⚠ '+e.message);}});
+}
+/* ---------- 👥 Анги, сурагчид, 📝 даалгавар, дүн (25-р алхам) ---------- */
+async function eshT25(){const E=S.esh;
+  try{const r=await Promise.all([rpc('esh_cls_list'),rpc('esh_task_list')]);E.classes=Array.isArray(r[0])?r[0]:[];E.tasks=Array.isArray(r[1])?r[1]:[];E.sql25=Array.isArray(r[0]);E.err25='';}
+  catch(e){E.classes=[];E.tasks=[];E.sql25=!missingFn(e);E.err25=E.sql25?e.message:'';}}
+async function eshT25Re(){await eshT25();if((location.hash||'').replace('#','')==='esh')pEsh();}
+const eshLibOf=id=>(S.lib||[]).find(x=>x.id===id);
+const eshTName=t=>(t.year||'')+(t.variant?' · '+t.variant+' хувилбар':'');
+const eshDt=s=>{if(!s)return'';const d=new Date(s);return d.toLocaleDateString('mn-MN',{month:'2-digit',day:'2-digit'})+' '+d.toTimeString().slice(0,5);};
+function eshDlg(title,body,okTxt,onOk,wide){
+  const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);
+  ov.innerHTML=`<div class="dlg" style="max-width:${wide||620}px"><div class="dh"><h2>${title}</h2><button class="x" data-x>✕</button></div>
+    <div class="db one">${body}<div class="msg" id="edMsg" style="color:var(--stain);margin-top:8px"></div></div>
+    <div class="df"><button class="btn" data-x style="margin-left:auto">${okTxt?'Болих':'Хаах'}</button>${okTxt?`<button class="btn pr" id="edOk">${okTxt}</button>`:''}</div></div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]'))ov.remove();});
+  const ok=ov.querySelector('#edOk');if(ok)ok.onclick=async()=>{ok.disabled=true;
+    try{const r=await onOk(ov);if(r!==false)ov.remove();}catch(e){ov.querySelector('#edMsg').textContent='⚠ '+e.message;}ok.disabled=false;};
+  return ov;}
+/* Нэрсийг мөр мөрөөр: «1. Бат», «1) Бат», Excel-ээс «Овог<tab>Нэр» — бүгдийг цэвэрлэнэ */
+const eshNames=t=>String(t||'').split(/\r?\n/).map(x=>x.replace(/^\s*\d+\s*[.)\-]?\s+/,'').split('\t').map(s=>s.trim()).filter(Boolean).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+const ESH_NAME_HINT='<p class="sub" style="margin:0">Нэг мөрөнд нэг сурагч. Excel-ээс хуулж буулгаж болно. Холбоос авсан хүн нэрсийг харж болох тул <b>овгийн эхний үсэг + нэр</b> (жишээ нь: Б.Тэмүүлэн) хангалттай.</p>';
+function eshClassCard(){
+  const E=S.esh;if(!E||!E.code||E.busy)return'';
+  if(!E.sql25)return S.owner?'<div class="card" style="margin-top:12px"><p class="sub" style="margin:0">👥 Анги, даалгавар идэвхжээгүй — Supabase дээр <b>supabase-setup-25.sql</b> ажиллуулна уу.</p></div>':'';
+  const C=E.classes||[];E.openC=E.openC||{};
+  return`<div class="card" style="margin-top:12px"><div class="ehd"><b style="font-size:1.05rem">👥 Ангиуд, сурагчид</b><span class="pill p-soft">${C.length} анги · ${C.reduce((s,c)=>s+c.st.length,0)} сурагч</span>
+      <button class="btn pr sm" id="ecAdd" style="margin-left:auto">＋ Анги нэмэх</button></div>
+    <p class="sub" style="margin:4px 0 0">Сурагч холбоосоор ороод ангиа, нэрээ <b>жагсаалтаас сонгоно</b>, өөрийн <b>4 оронтой кодоор</b> нэвтэрнэ. Кодыг «🖨 Кодын хуудас»-аар хэвлэж өгнө.
+      ${C.length?'':' Анги нэмээгүй бол сурагчид өмнөх шигээ анги, нэрээ бичиж чөлөөт сорил өгнө.'}</p>
+    ${E.err25?`<p class="sub" style="color:var(--stain)">⚠ ${esc(E.err25)}</p>`:''}
+    ${C.map(c=>`<details class="ecl" data-ec="${esc(c.id)}"${E.openC[c.id]?' open':''}><summary><b>${esc(c.name)}</b> <span class="sub">· ${c.st.length} сурагч</span></summary>
+      <div class="tgwrap" style="margin-top:6px"><table class="tg"><thead><tr><th>№</th><th>Нэр</th><th>Код</th><th></th></tr></thead><tbody>
+      ${c.st.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.name)}${s.locked?' <span class="pill p-io" title="Код 5 удаа буруу орсон — «🔄 Код» дарж тайлна">🔒 түгжигдсэн</span>':''}</td>
+        <td><b style="font-family:ui-monospace,monospace;font-size:1rem;letter-spacing:.08em">${esc(s.pin)}</b></td>
+        <td style="white-space:nowrap;text-align:right"><button class="btn sm" data-espin="${esc(s.id)}" title="Шинэ код өгөх (түгжээг тайлна)">🔄 Код</button> <button class="btn sm" data-esren="${esc(s.id)}" title="Нэр засах">✎</button> <button class="btn sm danger" data-esdel="${esc(s.id)}" title="Жагсаалтаас хасах">🗑</button></td></tr>`).join('')
+        ||'<tr><td colspan="4" class="sub">Сурагч нэмээгүй байна.</td></tr>'}</tbody></table></div>
+      <div class="btns2"><button class="btn sm pr" data-esadd="${esc(c.id)}">＋ Нэр нэмэх</button><button class="btn sm" data-ecpr="${esc(c.id)}"${c.st.length?'':' disabled'}>🖨 Кодын хуудас</button>
+        <button class="btn sm" data-ecren="${esc(c.id)}">✎ Ангийн нэр</button><button class="btn sm danger" data-ecdel="${esc(c.id)}" style="margin-left:auto">🗑 Анги устгах</button></div></details>`).join('')}</div>`;
+}
+function eshTaskStat(t){const R=t.runs||[],n=R.length,avg=n?Math.round(R.reduce((s,r)=>s+(+r.max>0?r.got/r.max:0),0)/n*100):0;
+  const over=t.closed||(t.due&&new Date(t.due)<new Date());return{n,avg,over};}
+function eshTaskCard(){
+  const E=S.esh;if(!E||!E.code||E.busy||!E.sql25)return'';
+  const T=E.tasks||[],C=E.classes||[];
+  return`<div class="card" style="margin-top:12px"><div class="ehd"><b style="font-size:1.05rem">📝 Даалгавар</b><span class="pill p-soft">${T.length}</span>
+      <button class="btn pr sm" id="etAdd" style="margin-left:auto"${C.some(c=>c.st.length)?'':' disabled title="Эхлээд анги, сурагчдаа нэмнэ үү"'}>＋ Даалгавар өгөх</button></div>
+    <p class="sub" style="margin:4px 0 0">Он, хувилбараа сонгоод ангидаа эсвэл сонгосон сурагчдад өгнө. Сурагч дээрх холбоосоор нэвтрэхэд зөвхөн өөрт нь өгсөн даалгавар харагдана.</p>
+    ${T.length?T.map(t=>{const st=eshTaskStat(t),it=eshLibOf(t.lib);
+      return`<div class="etk"><span style="font-size:1.4rem">${t.mode==='prac'?'🏋':'📝'}</span><div class="t"><b>${esc(eshTName(t))}</b> → <b>${esc(t.clsName)}</b>${t.students?` <span class="sub">(${t.students.length} сурагч)</span>`:''}
+          <div class="mt sub">${t.mode==='prac'?'Дасгал · хариу шууд':'Шалгалт · нэг удаа'}${t.mins?' · '+t.mins+' мин':''}${t.due?' · '+eshDt(t.due)+' хүртэл':''}${t.mode==='exam'&&t.leave?' · гарах хязгаар '+t.leave:''}${it?'':' · <span style="color:var(--stain)">шалгалт санд алга</span>'}</div></div>
+        <span class="pill ${st.n>=t.n&&t.n?'p-soft':'p-io'}">${st.n} / ${t.n} өгсөн</span>${st.n?`<span class="pill p-soft">дундаж ${st.avg}%</span>`:''}
+        <span class="pill ${st.over?'p-gr':'p-soft'}">${t.closed?'хаасан':st.over?'хугацаа дууссан':'нээлттэй'}</span>
+        <button class="btn sm pr" data-etr="${esc(t.id)}">📊 Дүн</button><button class="btn sm" data-etc="${esc(t.id)}">${t.closed?'🔓 Нээх':'🔒 Хаах'}</button><button class="btn sm danger" data-etd="${esc(t.id)}" title="Устгах">🗑</button></div>`;}).join('')
+      :'<p class="sub" style="margin:8px 0 0">Одоохондоо даалгавар өгөөгүй байна.</p>'}</div>`;
+}
+function eshPrintCodes(c){
+  const w=window.open('','_blank');if(!w)return toast('⚠ Шинэ цонх нээгдсэнгүй — хөтчийн pop-up зөвшөөрнө үү.');
+  const url=eshUrl('');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(c.name)} — сурагчийн код</title><style>
+    body{font-family:system-ui,sans-serif;margin:12mm}h1{font-size:16px;margin:0 0 8px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+    .c{border:1px dashed #999;padding:10px 12px;break-inside:avoid}.c b{font-size:15px}.p{font-size:26px;font-weight:800;letter-spacing:.2em;font-family:monospace;margin:4px 0}
+    .u{font-size:10px;color:#444;word-break:break-all}</style></head><body><h1>🎓 Элсэлтийн шалгалтын сорил · ${esc(c.name)} · сурагчийн код</h1><div class="g">
+    ${c.st.map(s=>`<div class="c"><div>${esc(c.name)}</div><b>${esc(s.name)}</b><div class="p">${esc(s.pin)}</div><div class="u">Холбоос: ${esc(url)}<br>Ангиа, нэрээ сонгоод энэ кодоо оруулна. Кодоо бусдад бүү хэл.</div></div>`).join('')}
+    </div><script>onload=()=>print()<\/script></body></html>`);
+  w.document.close();
+}
+function eshClsDlg(c){
+  eshDlg(c?'✎ Ангийн нэр':'＋ Анги нэмэх',`<div class="efl"><label>Ангийн нэр<input id="ecN" maxlength="30" placeholder="Жишээ нь: 12А" value="${c?esc(c.name):''}"></label>
+    ${c?'':`<label>Сурагчдын нэрс<textarea id="ecS" rows="9" placeholder="Б.Тэмүүлэн&#10;Д.Анужин&#10;…"></textarea></label>${ESH_NAME_HINT}`}</div>`,c?'Хадгалах':'Үүсгэх',async ov=>{
+    const n=ov.querySelector('#ecN').value.trim();if(!n)throw new Error('Ангийн нэрээ бичнэ үү.');
+    const id=await rpc('esh_cls_save',{p_id:c?c.id:null,p_name:n});
+    if(!c){const L=eshNames(ov.querySelector('#ecS').value);if(L.length)await rpc('esh_stu_add',{p_class:id,p_names:L});S.esh.openC=S.esh.openC||{};S.esh.openC[id]=true;}
+    await eshT25Re();toast(c?'✓ Хадгаллаа.':'👥 '+n+' анги нэмэгдлээ.');});
+  setTimeout(()=>{const i=document.querySelector('#ecN');if(i)i.focus();},50);
+}
+function eshStuAddDlg(c){
+  eshDlg('＋ '+esc(c.name)+' — нэр нэмэх',`<div class="efl"><label>Сурагчдын нэрс<textarea id="ecS" rows="9"></textarea></label>${ESH_NAME_HINT}</div>`,'Нэмэх',async ov=>{
+    const L=eshNames(ov.querySelector('#ecS').value);if(!L.length)throw new Error('Нэр бичнэ үү.');
+    const n=await rpc('esh_stu_add',{p_class:c.id,p_names:L});await eshT25Re();toast('👥 '+n+' сурагч нэмэгдлээ'+(n<L.length?' ('+(L.length-n)+' нэр давхардсан)':'')+'.');});
+}
+function eshTaskDlg(){
+  const E=S.esh,C=(E.classes||[]).filter(c=>c.st.length);
+  const L=(S.lib||[]).filter(x=>x.kind==='elselt'&&!x.hidden).sort((a,b)=>(b.year||0)-(a.year||0)||String(a.variant).localeCompare(String(b.variant)));
+  const d=new Date(Date.now()+3*864e5);d.setHours(23,59,0,0);
+  const loc=x=>new Date(x.getTime()-x.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  const ov=eshDlg('📝 Даалгавар өгөх',`<div class="efl">
+    <label>Он, хувилбар<select id="etL">${L.map(x=>`<option value="${esc(x.id)}">${x.year||''} он${x.variant?' · '+esc(x.variant)+' хувилбар':''} · ${x.qn} асуулт${/албан бус/i.test(x.source||'')?' ⚠ хариулт албан бус':''}</option>`).join('')}</select></label>
+    <label>Анги<select id="etC">${C.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} (${c.st.length})</option>`).join('')}</select></label>
+    <div><b style="font-size:.88rem">Хэнд</b><div class="erad" style="margin-top:4px"><label><input type="radio" name="etW" value="all" checked> Бүх анги</label><label><input type="radio" name="etW" value="sel"> Сонгосон сурагчид</label></div>
+      <div id="etS" style="margin-top:6px" hidden></div></div>
+    <div><b style="font-size:.88rem">Горим</b><div class="erad" style="margin-top:4px">
+      <label><input type="radio" name="etM" value="exam" checked><span><b>📝 Шалгалт</b><br><small>Нэг удаа өгнө, хугацаатай. Хуулах, өөр цонх руу гарахыг хязгаарлана. Зөв хариулт эцсийн хугацааны дараа харагдана.</small></span></label>
+      <label><input type="radio" name="etM" value="prac"><span><b>🏋 Дасгал</b><br><small>Дуусмагц зөв хариулт шууд харагдана, дахин өгч болно.</small></span></label></div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
+      <label>Үргэлжлэх хугацаа (минут)<input id="etMin" type="number" min="5" max="300" value="100"></label>
+      <label>Эцсийн хугацаа<input id="etDue" type="datetime-local" value="${loc(d)}"></label>
+      <label id="etLvW">Өөр цонх руу гарах хязгаар<select id="etLv"><option value="0">Хязгааргүй (зөвхөн тоолно)</option><option value="1">1 удаа гарвал дуусна</option><option value="2">2 удаа</option><option value="3" selected>3 удаа</option><option value="5">5 удаа</option></select></label></div>
+    <p class="sub" style="margin:0">Сурагч эхэлснээс хойш тоолно. Эцсийн хугацаа болоход эхэлсэн сурагчийн хариулт ч автоматаар илгээгдэнэ.</p></div>`,'Даалгавар өгөх',async ov=>{
+      const q=s=>ov.querySelector(s),sel=q('[name=etW]:checked').value==='sel',mode=q('[name=etM]:checked').value;
+      const ids=sel?[...ov.querySelectorAll('[data-ets]:checked')].map(x=>x.dataset.ets):null;
+      if(sel&&!ids.length)throw new Error('Сурагч сонгоно уу.');
+      const due=q('#etDue').value?new Date(q('#etDue').value):null;if(due&&due<new Date())throw new Error('Эцсийн хугацаа өнгөрсөн байна.');
+      await rpc('esh_task_create',{p_lib:q('#etL').value,p_class:q('#etC').value,p_students:ids,p_mode:mode,p_mins:+q('#etMin').value||null,
+        p_due:due?due.toISOString():null,p_leave:mode==='exam'?+q('#etLv').value:0});
+      await eshT25Re();toast('📝 Даалгавар өглөө. Сурагчид таны холбоосоор нэвтэрч харна.',6000);},720);
+  const drawS=()=>{const c=C.find(x=>x.id===ov.querySelector('#etC').value),box=ov.querySelector('#etS');
+    box.hidden=ov.querySelector('[name=etW]:checked').value!=='sel';
+    box.innerHTML=c?`<div class="eck">${c.st.map(s=>`<label><input type="checkbox" data-ets="${esc(s.id)}"> ${esc(s.name)}</label>`).join('')}</div>`:'';};
+  ov.querySelector('#etC').onchange=drawS;ov.querySelectorAll('[name=etW]').forEach(r=>r.onchange=drawS);
+  ov.querySelectorAll('[name=etM]').forEach(r=>r.onchange=()=>{ov.querySelector('#etLvW').hidden=ov.querySelector('[name=etM]:checked').value!=='exam';});
+  drawS();
+}
+/* Даалгаврын дүн: сурагч бүр, асуулт бүр, сэдэв бүр, CSV */
+function eshTaskRes(id){
+  const E=S.esh,t=(E.tasks||[]).find(x=>x.id===id);if(!t)return;
+  const c=(E.classes||[]).find(x=>x.id===t.cls)||{st:[]},it=eshLibOf(t.lib),idx=it&&it.idx||[];
+  const roster=t.students?c.st.filter(s=>t.students.includes(s.id)):c.st;
+  const runOf=sid=>(t.runs||[]).filter(r=>r.s===sid).pop(),startOf=sid=>(t.started||[]).find(x=>x.s===sid);
+  const extra=(t.runs||[]).filter(r=>!roster.some(s=>s.id===r.s));
+  const pct=r=>+r.max>0?Math.round(r.got/r.max*100):0,mm=s=>s==null?'—':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const rows=roster.map(s=>({s,r:runOf(s.id),st:startOf(s.id)})).concat(extra.map(r=>({s:{id:r.s,name:r.name+' (хасагдсан)'},r})));
+  rows.sort((a,b)=>(b.r?pct(b.r):-1)-(a.r?pct(a.r):-1)||String(a.s.name).localeCompare(String(b.s.name),'mn'));
+  const R=(t.runs||[]),n=R.length,avg=n?Math.round(R.reduce((x,r)=>x+pct(r),0)/n):0;
+  const nq=Math.max(0,...R.map(r=>(r.res||[]).length)),qs=[];
+  for(let i=0;i<nq;i++){let g=0,m=0;R.forEach(r=>{const v=r.res&&r.res[i];if(v){g+=+v[0];m+=+v[1];}});if(m>0)qs.push({i,l:idx[i]&&idx[i].l||String(i+1),p:Math.round(g/m*100)});}
+  const tp={};R.forEach(r=>(r.res||[]).forEach((v,i)=>{const tc=idx[i]&&idx[i].tc;if(!tc||!v||!(+v[1]>0))return;tp[tc]=tp[tc]||{g:0,m:0};tp[tc].g+=+v[0];tp[tc].m+=+v[1];}));
+  const T=Object.keys(tp).map(k=>({k,p:Math.round(tp[k].g/tp[k].m*100)})).sort((a,b)=>a.p-b.p);
+  const lo=p=>p<50?'lo':p>=80?'hi':'';
+  const ov=eshDlg('📊 '+esc(eshTName(t))+' → '+esc(t.clsName),`
+    <div class="kpis" style="margin-top:0"><div class="kpi"><span class="ic" style="background:var(--leaf-soft)">📝</span><div><b>${n} / ${t.n}</b><span>Өгсөн</span></div></div>
+      <div class="kpi"><span class="ic" style="background:var(--iodine-soft)">🎯</span><div><b>${avg}%</b><span>Дундаж · ≈ ${eshScale(avg)} оноо</span></div></div>
+      <div class="kpi"><span class="ic" style="background:var(--side)">🚪</span><div><b>${R.filter(r=>+r.leaves>0).length}</b><span>Цонхноос гарсан сурагч</span></div></div></div>
+    <div class="tgwrap" style="max-height:340px;overflow:auto"><table class="tg"><thead><tr><th>Сурагч</th><th>Төлөв</th><th>Оноо</th><th>%</th><th>Хугацаа</th><th title="Шалгалтын үеэр өөр цонх, апп руу гарсан тоо">🚪 Гарсан</th><th></th></tr></thead><tbody>
+    ${rows.map(({s,r,st})=>`<tr><td><b>${esc(s.name)}</b></td><td>${r?'✓ өгсөн'+(r.late?' <span class="pill p-io">хоцорсон</span>':''):st?'⏳ эхэлсэн '+eshDt(st.at):'<span class="sub">— өгөөгүй</span>'}</td>
+      <td>${r?(+r.got)+' / '+(+r.max):''}</td><td>${r?'<b>'+pct(r)+'%</b>':''}</td><td>${r?mm(r.secs):''}</td>
+      <td>${r?(+r.leaves?'<b style="color:var(--stain)">'+r.leaves+' ⚠</b>':'0'):''}</td>
+      <td>${r||st?`<button class="btn sm" data-etre="${esc(s.id)}" title="Өмнөх дүнг устгаад дахин өгөх боломж олгоно">↺ Дахин өгүүлэх</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+    ${qs.length?`<h3 style="margin:14px 0 6px">Асуулт бүрийн зөв хувь</h3><div class="eqp">${qs.map(q=>`<span class="${lo(q.p)}">${esc(q.l)}: ${q.p}%</span>`).join('')}</div>`:''}
+    ${T.length?`<h3 style="margin:14px 0 6px">Сэдэв бүрийн гүйцэтгэл</h3><div class="tgwrap"><table class="tg"><tbody>${T.map(x=>`<tr><td><b>${esc(x.k)}</b> ${esc(TNAME[x.k]||'')}</td>
+      <td style="width:45%"><div style="height:10px;border-radius:6px;background:var(--side);overflow:hidden"><i style="display:block;height:100%;width:${x.p}%;background:${x.p<50?'var(--stain)':x.p>=80?'var(--leaf)':'var(--iodine)'}"></i></div></td><td><b>${x.p}%</b></td></tr>`).join('')}</tbody></table></div>
+      <p class="sub">50%-аас доош сэдвүүдийг сурагчид «🎯 Сул сэдвээ давтах»-аар давтана.</p>`:''}
+    <div class="btns2"><button class="btn sm" id="etCsv"${n?'':' disabled'}>⬇ Excel (CSV) татах</button><button class="btn sm" id="etRe">🔄 Шинэчлэх</button></div>`,'',null,860);
+  ov.querySelectorAll('[data-etre]').forEach(b=>b.onclick=async()=>{const s=rows.find(x=>x.s.id===b.dataset.etre);
+    if(!confirm((s?s.s.name:'')+' — өмнөх дүнг нь устгаад дахин өгөх боломж олгох уу?'))return;
+    try{await rpc('esh_task_reset',{p_task:t.id,p_sid:b.dataset.etre});ov.remove();await eshT25Re();eshTaskRes(t.id);toast('↺ Дахин өгөх боломжтой боллоо.');}catch(e){toast('⚠ '+e.message);}});
+  ov.querySelector('#etRe').onclick=async()=>{ov.remove();await eshT25Re();eshTaskRes(t.id);};
+  ov.querySelector('#etCsv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const head=['Сурагч','Оноо','Дээд','%','Хугацаа (мин)','Гарсан','Хоцорсон'].concat(Array.from({length:nq},(_,i)=>idx[i]&&idx[i].l||String(i+1)));
+    const lines=[head.map(q).join(',')].concat(rows.filter(x=>x.r).map(({s,r})=>[s.name,+r.got,+r.max,pct(r),r.secs==null?'':Math.round(r.secs/60),r.leaves||0,r.late?'тийм':'']
+      .concat(Array.from({length:nq},(_,i)=>r.res&&r.res[i]?+r.res[i][0]:'')).map(q).join(',')));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}));
+    a.download=(t.clsName+' '+eshTName(t)).replace(/[\\/:*?"<>|·]+/g,' ').trim()+'.csv';a.click();};
+}
+function eshT25Wire(){
+  const E=S.esh;if(!E||!E.sql25)return;
+  const cOf=id=>(E.classes||[]).find(c=>c.id===id),sOf=id=>{for(const c of E.classes||[]){const s=c.st.find(x=>x.id===id);if(s)return s;}return null;};
+  const run=async(f,msg)=>{try{await f();await eshT25Re();if(msg)toast(msg);}catch(e){toast('⚠ '+e.message);}};
+  const a=$('#ecAdd');if(a)a.onclick=()=>eshClsDlg(null);
+  const t=$('#etAdd');if(t)t.onclick=eshTaskDlg;
+  document.querySelectorAll('details[data-ec]').forEach(d=>d.ontoggle=()=>{E.openC=E.openC||{};E.openC[d.dataset.ec]=d.open;});
+  document.querySelectorAll('[data-esadd]').forEach(b=>b.onclick=()=>eshStuAddDlg(cOf(b.dataset.esadd)));
+  document.querySelectorAll('[data-ecpr]').forEach(b=>b.onclick=()=>eshPrintCodes(cOf(b.dataset.ecpr)));
+  document.querySelectorAll('[data-ecren]').forEach(b=>b.onclick=()=>eshClsDlg(cOf(b.dataset.ecren)));
+  document.querySelectorAll('[data-ecdel]').forEach(b=>b.onclick=()=>{const c=cOf(b.dataset.ecdel);
+    if(confirm(c.name+' ангийг устгах уу?\n\nСурагчдын нэрс, код, энэ ангид өгсөн даалгаврууд устна. Сурагчдын өгсөн дүн «Сурагчдын идэвх»-д үлдэнэ.'))run(()=>rpc('esh_cls_delete',{p_id:c.id}),'🗑 Анги устлаа.');});
+  document.querySelectorAll('[data-espin]').forEach(b=>b.onclick=()=>{const s=sOf(b.dataset.espin);
+    if(confirm(s.name+' — шинэ код өгөх үү? Хуучин код ажиллахаа болино.'))run(()=>rpc('esh_stu_set',{p_id:s.id,p_name:null,p_newpin:true}),'🔄 Шинэ код өглөө.');});
+  document.querySelectorAll('[data-esren]').forEach(b=>b.onclick=()=>{const s=sOf(b.dataset.esren),n=prompt('Сурагчийн нэр',s.name);
+    if(n&&n.trim()&&n.trim()!==s.name)run(()=>rpc('esh_stu_set',{p_id:s.id,p_name:n.trim(),p_newpin:false}),'✓ Хадгаллаа.');});
+  document.querySelectorAll('[data-esdel]').forEach(b=>b.onclick=()=>{const s=sOf(b.dataset.esdel);
+    if(confirm(s.name+' — жагсаалтаас хасах уу? Өгсөн дүн нь үлдэнэ.'))run(()=>rpc('esh_stu_delete',{p_id:s.id}),'🗑 Хаслаа.');});
+  document.querySelectorAll('[data-etr]').forEach(b=>b.onclick=()=>eshTaskRes(b.dataset.etr));
+  document.querySelectorAll('[data-etc]').forEach(b=>b.onclick=()=>{const k=(E.tasks||[]).find(x=>x.id===b.dataset.etc);
+    run(()=>rpc('esh_task_set',{p_id:k.id,p_closed:!k.closed,p_due:k.due}),k.closed?'🔓 Даалгавар нээгдлээ.':'🔒 Даалгавар хаагдлаа. Шинээр эхлэх боломжгүй.');});
+  document.querySelectorAll('[data-etd]').forEach(b=>b.onclick=()=>{const k=(E.tasks||[]).find(x=>x.id===b.dataset.etd);
+    if(confirm(eshTName(k)+' → '+k.clsName+' даалгаврыг устгах уу? Сурагчдын өгсөн дүн «Сурагчдын идэвх»-д үлдэнэ.'))run(()=>rpc('esh_task_delete',{p_id:k.id}),'🗑 Даалгавар устлаа.');});
 }
 /* QR (index.html-тэй ижил qrcode-generator, хэрэгтэй үед л ачаална) */
 let qrLib=null;
