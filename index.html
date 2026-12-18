@@ -12887,7 +12887,7 @@ function exRender(){
       :'<button class="btn" id="exSubmit" style="width:100%;padding:14px;font-size:1.1rem">Дуусгаж илгээх</button>'}</div>
       <div class="msg" id="exMsgB" style="color:var(--stain)"></div><p class="ox-note">Эх сурвалж: ${esc(EX.ex.source||'Боловсролын үнэлгээний төв')}</p></div>`;
   if(EX.res){const ag=$('#exAgain');
-    if(fr){ag.onclick=()=>{exDel('a_'+EX.ex.id);exOpen(EX.ex.id);};$('#exHomeB').onclick=EX.stu?exMeHome:exHome;}
+    if(fr){ag.onclick=()=>{exDel('a_'+EX.ex.id);exOpen(EX.ex.id);};$('#exHomeB').onclick=EX.stu?()=>exLogin(EX.stu.sid,EX.stu.pin):exHome;}
     else{if(ag)ag.onclick=()=>EX.mode==='prac'?exPrac(EX.pracTcs):exTaskGo(EX.task);$('#exHomeB').onclick=()=>exLogin(EX.stu.sid,EX.stu.pin);}
     sqEl().onclick=exImgTap;return;}
   exCount();sqEl().onclick=exClick;$('#exSubmit').onclick=exAsk;
@@ -12939,7 +12939,11 @@ async function exSend(reason){
   if(EX.done)return;EX.done=true;clearInterval(EX.tick);
   const secs=Math.round((Date.now()-EX.t0)/1000),body={p_t:EX.t,p_id:EX.ex.id,p_cls:EX.me.cls,p_name:EX.me.name,p_ans:EX.ans,p_secs:secs};
   exSave('pending',body);const b=$('#exSubmit');if(b){b.disabled=true;b.textContent='Илгээж байна...';}
-  let r;try{r=await oxCall('esh_submit',body,true);}catch(e){r=null;}
+  let r=null;
+  if(EX.stu){   /* нэвтэрсэн сурагч: сурагчийн нэр дээр хадгална (26-р алхам). SQL байхгүй бол хуучин аргаар */
+    try{r=await oxCall('esh_submit_s',{p_t:EX.t,p_sid:EX.stu.sid,p_pin:EX.stu.pin,p_id:EX.ex.id,p_ans:EX.ans,p_secs:secs},true);}catch(e){r=null;}
+    if(r&&!r.ok&&/could not find|schema cache/i.test(r.error||''))r=undefined;}
+  if(r===undefined||!EX.stu){try{r=await oxCall('esh_submit',body,true);}catch(e){r=null;}}
   if(!r||!r.ok){EX.done=false;if(b){b.disabled=false;b.textContent='Дахин илгээх';}
     $('#exMsgB').textContent=r&&r.error?r.error:'Илгээж чадсангүй — хариулт тань утсан дээр хадгалагдсан. Интернэтээ шалгаад дахин дарна уу.';
     if(r&&r.error)exDel('pending');return;}
@@ -12998,8 +13002,9 @@ async function exLogin(sid,pin,auto){
   exUnlock();exMsg('Ачаалж байна...');
   let r;try{r=await oxCall('esh_me',{p_t:EX.t,p_sid:sid,p_pin:pin});}catch(e){r=null;}
   if(!r){return exMsg('Ачаалж чадсангүй','<p>Интернэт холболтоо шалгаад дахин оролдоно уу.</p><div class="btns" style="justify-content:center"><button class="btn" id="exRe">Дахин</button></div>','b'),$('#exRe').onclick=()=>exLogin(sid,pin,auto);}
-  if(!r.ok){exDel('stu');const c=EX.classes.find(x=>x.st.some(s=>s.id===sid));return exPick(c&&c.id,c&&sid,r.error);}
-  EX.stu={sid,pin};exSave('stu',EX.stu);EX.me={cls:r.cls||'',name:r.name||''};EX.meR=r;EX.off=Date.parse(r.now)-Date.now()||0;
+  if(!r.ok){exDel('stu');if(EX.self){selfForget();return selfHome('in',r.error);}
+    const c=EX.classes.find(x=>x.st.some(s=>s.id===sid));return exPick(c&&c.id,c&&sid,r.error);}
+  EX.stu={sid,pin};exSave('stu',EX.stu);if(EX.self)try{localStorage.setItem('esh_self',JSON.stringify({t:EX.t,sid,pin}));}catch(e){}EX.me={cls:r.cls||'',name:r.name||''};EX.meR=r;EX.off=Date.parse(r.now)-Date.now()||0;
   exMeHome();
 }
 function exMeHome(){
@@ -13009,7 +13014,7 @@ function exMeHome(){
   EX.pick=EX.pick||weak.slice(0,3).map(x=>x.tc);
   const L=EX.list||[],byY={};L.forEach(x=>{(byY[x.year||0]=byY[x.year||0]||[]).push(x);});const ys=Object.keys(byY).map(Number).sort((a,b)=>b-a);
   const due=t=>t.due?new Date(t.due).toLocaleString('mn-MN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  sqEl().innerHTML=exHead(esc(EX.me.name)+', '+esc(EX.me.cls)+' · <a href="#" id="exOut">Гарах</a>')+`<div class="panel"><h2>📝 Багшийн өгсөн даалгавар</h2>
+  sqEl().innerHTML=exHead(esc(EX.me.name)+', '+esc(EX.me.cls)+' · <a href="#" id="exOut">Гарах</a>')+`${EX.self&&!T.length?'':`<div class="panel"><h2>📝 Багшийн өгсөн даалгавар</h2>
     ${T.length?T.map(t=>{const pc=t.done&&+t.max>0?Math.round(t.got/t.max*100):null,run=t.started&&!t.done&&!t.closed&&(!t.ends||Date.parse(t.ends)>now),late=t.started&&!t.done&&!run;
       return`<div class="ex-task${t.done?' done':t.closed?' over':''}"><span style="font-size:1.5rem">${t.mode==='prac'?'🏋':'📝'}</span><div class="t"><b>${t.year||''} он${t.variant?' · '+esc(t.variant)+' хувилбар':''}</b>
         <small>${t.mode==='prac'?'Дасгал':'Шалгалт · нэг удаа'}${t.mins?' · '+t.mins+' минут':''}${t.due?' · '+due(t)+' хүртэл':''}</small>
@@ -13017,7 +13022,7 @@ function exMeHome(){
         ${t.done&&t.show?`<button class="btn" data-tr="${esc(t.id)}">👁 Хариу</button>`:''}
         ${late?`<button class="btn" data-tl="${esc(t.id)}">📤 Хариултаа илгээх</button>`:''}
         ${!late&&!t.closed&&(!t.done||t.mode==='prac')?`<button class="btn" data-tg="${esc(t.id)}">${run?'▶ Үргэлжлүүлэх':t.done?'🔁 Дахин':'▶ Эхлэх'}</button>`:''}</div>`;}).join('')
-      :'<p class="ox-note">Одоохондоо даалгавар алга.</p>'}</div>
+      :'<p class="ox-note">Одоохондоо даалгавар алга.</p>'}</div>`}
     <div class="panel"><h2>🎯 Сул сэдвээ давтах</h2>${weak.length?`<p class="ox-note" style="margin:0 0 4px">Таны өгсөн сорилоос 70%-аас доош гарсан сэдвүүд. Сонгоод давтана — хариу шууд гарна.</p>
       <div class="ex-tp">${weak.map(x=>`<button type="button" data-tc="${esc(x.tc)}" aria-pressed="${EX.pick.includes(x.tc)}">${esc(exTn(x.tc))} · <b>${x.p}%</b></button>`).join('')}</div>
       <div class="btns" style="margin:8px 0 0"><button class="btn" id="exPr"${EX.pick.length?'':' disabled'}>▶ 10 асуулт давтах</button></div>`
@@ -13026,7 +13031,7 @@ function exMeHome(){
       ${L.some(x=>x.unoff)?'<p class="ox-note">⚠ — хариултын түлхүүр албан ёсны биш (бодож гаргасан).</p>':''}</div>`:''}
     <p class="ox-note" style="text-align:center">Эх сурвалж: Боловсролын үнэлгээний төв.</p>`;
   sqEl().onclick=null;
-  $('#exOut').onclick=e=>{e.preventDefault();if(!confirm('Гарах уу? Дараа нь кодоо дахин оруулна.'))return;exDel('stu');EX.stu=null;EX.pick=null;exPick();};
+  $('#exOut').onclick=e=>{e.preventDefault();if(!confirm('Гарах уу? Дараа нь кодоо дахин оруулна.'))return;exDel('stu');EX.stu=null;EX.pick=null;if(EX.self){selfForget();return selfHome('in');}exPick();};
   sqEl().querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>exTaskGo(b.dataset.tg));
   sqEl().querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>exReview(b.dataset.tr));
   sqEl().querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>exTaskLate(b.dataset.tl));
@@ -13102,6 +13107,72 @@ async function exPracSend(){
   let r;try{r=await oxCall('esh_prac_submit',{p_t:EX.t,p_sid:EX.stu.sid,p_pin:EX.stu.pin,p_refs:EX.ex.qs.map(q=>q.ref),p_ans:EX.ans},true);}catch(e){r=null;}
   if(!r||!r.ok){EX.done=false;if(b){b.disabled=false;b.textContent='Дахин илгээх';}const m=$('#exMsgB');if(m)m.textContent=r&&r.error||'Илгээж чадсангүй — интернэтээ шалгана уу.';return;}
   exDel(EX.akey);EX.res=r.res;EX.sum={got:r.got,max:r.max,secs:Math.round((Date.now()-EX.t0)/1000)};exRender();window.scrollTo(0,0);
+}
+
+/* ---------- 🙋 26-р алхам: бие даан суралцагч (…/?bie-daan) ----------
+   Сурагч хүсэлт өгнө (нэр, анги, утас, аймаг/дүүрэг, өөрийн 4 оронтой код) → эзэн зөвшөөрнө → утас + кодоор нэвтэрнэ.
+   Нэвтэрсний дараа 25-р алхмын сурагчийн нүүр (чөлөөт сорил, сул сэдвийн давтлага) яг хэвээр ажиллана. */
+const SELF_GR=['8-р анги','9-р анги','10-р анги','11-р анги','12-р анги','Төгссөн','Бусад'];
+const selfForget=()=>{try{localStorage.removeItem('esh_self');}catch(e){}};
+const selfErr=e=>/could not find|schema cache/i.test(e||'')?'Энэ хэсэг одоогоор бэлэн болоогүй байна.':e;
+async function startSelf(){
+  document.body.classList.add('student');document.title='Элсэлтийн шалгалт — бие даан суралцах';
+  EX.self=true;EX.classes=[];exMsg('Ачаалж байна...');
+  let s=null;try{s=JSON.parse(localStorage.getItem('esh_self')||'null');}catch(e){}
+  if(s&&s.t&&s.sid&&s.pin){EX.t=s.t;if(await selfList())exLogin(s.sid,s.pin,true);return;}
+  selfHome('in');
+}
+async function selfList(){
+  try{const r=await oxCall('esh_home',{p_t:EX.t});if(!r||!r.ok){exMsg(esc(r&&r.error||'Одоогоор хаалттай байна.'),'','b');return false;}EX.list=r.list||[];return true;}
+  catch(e){exMsg('Ачаалж чадсангүй','<p>Интернэт холболтоо шалгаад хуудсаа дахин ачаална уу.</p>','b');return false;}
+}
+function selfHome(tab,err,note){
+  exUnlock();EX.ex=null;EX.res=null;clearInterval(EX.tick);EX.stu=null;
+  let ph='';try{ph=localStorage.getItem('esh_self_ph')||'';}catch(e){}
+  const pin=(id,ph2)=>`<input class="ex-pin" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${ph2||'••••'}">`;
+  sqEl().innerHTML=exHead('Багшгүйгээр өөрөө бэлдэнэ: өмнөх оны элсэлтийн шалгалтыг утсаараа өгч, оноо, зөв хариултаа шууд харна.')
+    +`<div class="panel"><div class="clsbtns" style="margin-bottom:12px"><button type="button" class="clsbtn" data-st="in" aria-pressed="${tab==='in'}">🔑 Нэвтрэх</button>
+      <button type="button" class="clsbtn" data-st="up" aria-pressed="${tab==='up'}">✍️ Хүсэлт өгөх</button></div>
+    ${tab==='in'?`<div class="bubgrp"><b>Утасны дугаар</b><input class="ox-txt" id="sfPh" inputmode="tel" maxlength="14" placeholder="8 оронтой" value="${esc(ph)}" autocomplete="tel"></div>
+      <div class="bubgrp"><b>Таны код</b>${pin('sfPin')}</div>
+      <div class="btns"><button class="btn" id="sfGo" style="min-width:12rem">Нэвтрэх</button></div>
+      <p class="ox-note">Бүртгэлгүй бол «✍️ Хүсэлт өгөх» дарна. Кодоо мартсан бол дахин хүсэлт өгөх боломжгүй тул программын эзэнд хандана уу.</p>`
+    :`<div class="bubgrp"><b>Овог нэр</b><input class="ox-txt" id="sfName" maxlength="60" autocomplete="name" placeholder="Жишээ: Б. Сарнай"></div>
+      <div class="bubgrp"><b>Анги</b><select class="ox-txt" id="sfGr"><option value="">— Сонгоно уу —</option>${SELF_GR.map(g=>`<option>${g}</option>`).join('')}</select></div>
+      <div class="bubgrp"><b>Утасны дугаар</b><input class="ox-txt" id="sfPh" inputmode="tel" maxlength="14" placeholder="8 оронтой" value="${esc(ph)}" autocomplete="tel"></div>
+      <div class="bubgrp"><b>Аймаг, дүүрэг</b><select class="ox-txt" id="sfReg"><option value="">— Сонгоно уу —</option>${MN_REGIONS.map(([g,L])=>`<optgroup label="${esc(g)}">${L.map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+      <div class="bubgrp"><b>Өөртөө 4 оронтой код сонгоно</b>${pin('sfPin')}${pin('sfPin2','давт')}</div>
+      <p class="ox-note" style="margin:4px 0 0">Кодоо цээжилнэ — нэвтрэхдээ утас, кодоо оруулна. Бусдад бүү хэл.</p>
+      <div class="btns"><button class="btn" id="sfSend" style="min-width:12rem">Хүсэлт илгээх</button></div>
+      <p class="ox-note">Хүсэлтийг шалгаад зөвшөөрнө. Зөвшөөрөгдмөгц «🔑 Нэвтрэх» хэсгээр орно.</p>`}
+    <div class="msg" id="sfMsg" style="color:${note&&!err?'var(--leaf)':'var(--stain)'}">${esc(err||note||'')}</div></div>
+    <p class="ox-note" style="text-align:center">Эх сурвалж: Боловсролын үнэлгээний төв.</p>`;
+  sqEl().onclick=null;
+  const msg=(t,ok)=>{const m=$('#sfMsg');m.style.color=ok?'var(--leaf)':'var(--stain)';m.textContent=t;};
+  const dig=(id,n)=>{const e=$('#'+id);if(e)e.oninput=()=>{e.value=e.value.replace(/\D/g,'').slice(0,n);};};
+  ['sfPin','sfPin2'].forEach(id=>dig(id,4));
+  sqEl().querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>selfHome(b.dataset.st));
+  const phv=()=>$('#sfPh').value.replace(/\D/g,'').replace(/^976(\d{8})$/,'$1');
+  if(tab==='in'){
+    const go=async()=>{const p=phv(),c=$('#sfPin').value;
+      if(p.length!==8)return msg('Утасны дугаараа 8 оронтойгоор бичнэ үү.');if(c.length!==4)return msg('4 оронтой кодоо оруулна уу.');
+      $('#sfGo').disabled=true;msg('Шалгаж байна...',true);
+      let r;try{r=await oxCall('esh_self_login',{p_phone:p,p_pin:c});}catch(e){r=null;}
+      if(!r||!r.ok){$('#sfGo').disabled=false;return msg(r?selfErr(r.error):'Интернэт холболтоо шалгана уу.');}
+      try{localStorage.setItem('esh_self_ph',p);}catch(e){}
+      EX.t=r.t;if(await selfList())exLogin(r.sid,c);};
+    $('#sfGo').onclick=go;$('#sfPin').onkeydown=e=>{if(e.key==='Enter')go();};
+  }else{
+    $('#sfSend').onclick=async()=>{const nm=$('#sfName').value.trim(),gr=$('#sfGr').value,p=phv(),rg=$('#sfReg').value,c=$('#sfPin').value;
+      if(nm.length<2)return msg('Овог нэрээ бичнэ үү.');if(!gr)return msg('Ангиа сонгоно уу.');
+      if(p.length!==8)return msg('Утасны дугаараа 8 оронтойгоор бичнэ үү.');if(!rg)return msg('Аймаг, дүүргээ сонгоно уу.');
+      if(c.length!==4)return msg('4 оронтой код сонгоно уу.');if(c!==$('#sfPin2').value)return msg('Хоёр код таарахгүй байна.');
+      $('#sfSend').disabled=true;msg('Илгээж байна...',true);
+      let r;try{r=await oxCall('esh_self_req',{p_name:nm,p_grade:gr,p_phone:p,p_region:rg,p_pin:c});}catch(e){r=null;}
+      if(!r||!r.ok){$('#sfSend').disabled=false;return msg(r?selfErr(r.error):'Интернэт холболтоо шалгана уу.');}
+      try{localStorage.setItem('esh_self_ph',p);}catch(e){}
+      selfHome('in','','✅ Хүсэлт илгээгдлээ. Зөвшөөрөгдмөгц энэ утас, кодоороо нэвтэрнэ.');};
+  }
 }
 
 /* ---------- vocabulary quiz: student page ---------- */
@@ -14278,7 +14349,33 @@ async function tFetch(){
   /* «📚 Биологийн сан» эрх (19-р алхмын SQL) — байхгүй бол товч харагдахгүй */
   try{tBio=new Set(await sbRpc('admin_biolib_ids')||[]);}catch(e){tBio=null;}
   try{tEsh={};(await sbRpc('admin_esh_info')||[]).forEach(x=>{tEsh[x.id]=x;});}catch(e){tEsh=null;}
+  try{tSelf=await sbRpc('esh_self_list')||[];}catch(e){tSelf=null;}   /* 🙋 бие даан суралцагчид (26-р алхам) */
 }
+var tSelf=null;
+function selfPanelHtml(){
+  const url=ESH_INVITE.replace(/\?elselt$/,'?bie-daan'),L=tSelf;
+  const row=x=>`<div class="t-row" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line,#e5e5e5)">
+    <span style="flex:1;min-width:14rem"><b>${esc(x.name)}</b> · ${esc(x.grade||'')} · ${esc(x.region||'')} · 📞 ${esc(x.phone||'')} · <small>${tAgo(x.at)}</small>
+    ${x.status==='ok'?`<br><small>${+x.runs||0} сорил${x.avg!=null?' · дундаж '+x.avg+'%':''}${x.last?' · сүүлд '+tAgo(x.last):''}</small>`:''}</span>
+    ${x.status==='wait'?`<button class="btn" data-self="ok" data-id="${esc(x.id)}">✓ Зөвшөөрөх</button><button class="btn ghost" data-self="no" data-id="${esc(x.id)}">✗ Татгалзах</button>`
+      :x.status==='ok'?`<button class="btn ghost" data-self="no" data-id="${esc(x.id)}">Хаах</button>`
+      :`<button class="btn ghost" data-self="ok" data-id="${esc(x.id)}">Нээх</button><button class="btn ghost danger" data-self="del" data-id="${esc(x.id)}">Устгах</button>`}</div>`;
+  const grp=(st,title,open)=>{const R=(L||[]).filter(x=>x.status===st);
+    return R.length?`<details${open?' open':''} style="margin-top:6px"><summary>${title} <span class="t-n">${R.length}</span></summary>${R.map(row).join('')}</details>`:'';};
+  return`<div class="avgsum" style="margin-top:10px">🙋 <b>Бие даан суралцагч</b> — багшгүй сурагчдад өгөх линк. Сурагч хүсэлт өгөөд таныг зөвшөөрсний дараа утас, кодоороо орно.<br>
+    <input readonly value="${esc(url)}" style="width:min(100%,420px);margin:6px 6px 0 0" onfocus="this.select()"> <button type="button" class="btn ghost" data-self-copy="${esc(url)}">📋 Хуулах</button>
+    ${L===null?'<p class="hint" style="margin:6px 0 0">Хүсэлтүүдийг харахын тулд «04 Supabase SQL\\supabase-setup-26.sql»-г ажиллуулна.</p>'
+      :L.length?grp('wait','⏳ Шинэ хүсэлт',true)+grp('ok','✓ Зөвшөөрсөн',false)+grp('no','✗ Татгалзсан, хаасан',false)
+      :'<p class="hint" style="margin:6px 0 0">Одоогоор хүсэлт ирээгүй байна.</p>'}</div>`;
+}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-self],[data-self-copy]');if(!b)return;
+  if(b.dataset.selfCopy){const u=b.dataset.selfCopy;if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>toast('Линк хуулагдлаа: '+u),()=>prompt('Линкийг хуулна уу:',u));else prompt('Линкийг хуулна уу:',u);return;}
+  const a=b.dataset.self,id=b.dataset.id;
+  if(a==='del'&&!confirm('Энэ сурагчийн бүртгэлийг устгах уу? Өгсөн сорилын дүн нь хэвээр үлдэнэ.'))return;
+  b.disabled=true;
+  try{if(a==='del')await sbRpc('esh_self_del',{p_id:id});else await sbRpc('esh_self_set',{p_id:id,p_status:a});tSelf=await sbRpc('esh_self_list')||[];}
+  catch(err){toast('Алдаа: '+(err.message||err));}
+  teachersRender();});
 var tBio=null,tEsh=null;   /* tEsh: {id:{free,want}} — «Зөвхөн Элсэлтийн шалгалт» (24-р алхам) */
 /* ---------- Эзэнд: имэйлийн нэгдсэн жагсаалт ба идэвхийн эрэмбэ ---------- */
 let tStats=null,tStatsErr='',tSort={k:'students',d:-1};
@@ -14526,7 +14623,8 @@ function teachersRender(){
   box.innerHTML=(wait?`<div class="avgsum" style="margin-bottom:10px"><b class="m">🔔 ${wait} шинэ хүсэлт ирсэн байна.</b> Доороос хугацааг нь сонгоход эрх нь нээгдэнэ.</div>`:'')
     +grp('new','⏳ Шинэ хүсэлт',true)+grp('ok','✓ Эрхтэй багш нар',false)+grp('esh','🎓 Зөвхөн Элсэлтийн шалгалт',false)+grp('off','⌛ Хугацаа дууссан, хаагдсан',false)
     +`<div class="avgsum" style="margin-top:10px">🎓 <b>Элсэлтийн шалгалтын урилга</b> — бусад багшид энэ линкийг илгээнэ. Нээхэд бүртгүүлэх хэсэг «Зөвхөн Элсэлтийн шалгалт» сонгогдсон гарна.<br>
-      <input readonly value="${esc(ESH_INVITE)}" style="width:min(100%,420px);margin:6px 6px 0 0" onfocus="this.select()"> <button type="button" class="btn ghost" id="eshInvCopy">📋 Хуулах</button></div>`;
+      <input readonly value="${esc(ESH_INVITE)}" style="width:min(100%,420px);margin:6px 6px 0 0" onfocus="this.select()"> <button type="button" class="btn ghost" id="eshInvCopy">📋 Хуулах</button></div>`
+    +selfPanelHtml();
 }
 document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#eshInvCopy'))return;
   const done=()=>toast('Урилгын линк хуулагдлаа: '+ESH_INVITE);
@@ -14975,7 +15073,7 @@ var bgRet=false;
 })();
 
 {const sp=new URLSearchParams(location.search);
-  if(sp.get('quiz'))startStudent();else if(sp.get('exam'))startExam();else if(sp.get('esh'))startEsh();else authBoot();}
+  if(sp.get('quiz'))startStudent();else if(sp.get('exam'))startExam();else if(sp.get('esh'))startEsh();else if(sp.has('bie-daan'))startSelf();else authBoot();}
 </script>
 </body>
 </html>
